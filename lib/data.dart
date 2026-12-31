@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+SupabaseClient get db => Supabase.instance.client;
+
+class Profile {
+  Profile(Map<String, dynamic> m)
+      : id = m['id'] as String,
+        fullName = (m['full_name'] ?? '') as String,
+        phone = (m['phone'] ?? '') as String,
+        email = (m['email'] ?? '') as String,
+        neighbourhood = (m['neighbourhood'] ?? '') as String,
+        status = (m['status'] ?? 'accepted') as String,
+        rejectionReason = m['rejection_reason'] as String?,
+        isSuperAdmin = (m['is_super_admin'] ?? false) as bool,
+        adminTitle = m['admin_title'] as String?,
+        permissions = List<String>.from((m['permissions'] ?? const []) as List);
+
+  final String id, fullName, phone, email, neighbourhood, status;
+  final String? rejectionReason, adminTitle;
+  final bool isSuperAdmin;
+  final List<String> permissions;
+
+  bool get accepted => status == 'accepted';
+  bool can(String p) => accepted && (isSuperAdmin || permissions.contains(p));
+}
+
+class Commission {
+  Commission(Map<String, dynamic> m)
+      : id = m['id'] as String,
+        name = m['name'] as String,
+        roles = {
+          for (final r in (m['commission_members'] ?? const []) as List)
+            (r as Map)['member_id'] as String: r['role'] as String,
+        };
+
+  final String id, name;
+
+  /// identifiant du membre -> head, deputy ou member
+  final Map<String, String> roles;
+}
+
+/// Identifiant du compte connecté. La session est conservée sur l'appareil.
+final userIdProvider = StreamProvider<String?>(
+  (ref) => db.auth.onAuthStateChange.map((e) => e.session?.user.id).distinct(),
+);
+
+final profileProvider = FutureProvider<Profile?>((ref) async {
+  // Au démarrage, la session enregistrée est lue avant le premier événement.
+  final id = ref.watch(userIdProvider).valueOrNull ?? db.auth.currentUser?.id;
+  if (id == null) return null;
+  return Profile(await db.from('profiles').select().eq('id', id).single());
+});
+
+/// Toutes les fiches (réservé aux administrateurs par la base).
+final allProfilesProvider = FutureProvider.autoDispose<List<Profile>>((ref) async {
+  final rows = await db.from('profiles').select().order('full_name');
+  return rows.map(Profile.new).toList();
+});
+
+/// Annuaire sans coordonnées privées.
+final directoryProvider = FutureProvider.autoDispose<List<Profile>>((ref) async {
+  final rows = await db.rpc('member_directory') as List;
+  return rows.map((r) => Profile(Map<String, dynamic>.from(r as Map))).toList();
+});
+
+final commissionsProvider = FutureProvider.autoDispose<List<Commission>>((ref) async {
+  final rows = await db
+      .from('commissions')
+      .select('id, name, commission_members(member_id, role)')
+      .order('name');
+  return rows.map(Commission.new).toList();
+});
+
+class Settings {
+  const Settings(this.locale, this.theme);
+  final Locale locale;
+  final ThemeMode theme;
+}
+
+class SettingsNotifier extends StateNotifier<Settings> {
+  SettingsNotifier(this.prefs)
+      : super(Settings(
+          Locale(prefs.getString('locale') ?? 'fr'),
+          ThemeMode.values[prefs.getInt('theme') ?? 0],
+        ));
+
+  final SharedPreferences prefs;
+
+  void setLocale(String code) {
+    prefs.setString('locale', code);
+    state = Settings(Locale(code), state.theme);
+  }
+
+  void setTheme(ThemeMode mode) {
+    prefs.setInt('theme', mode.index);
+    state = Settings(state.locale, mode);
+  }
+}
+
+final prefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
+
+final settingsProvider = StateNotifierProvider<SettingsNotifier, Settings>(
+  (ref) => SettingsNotifier(ref.watch(prefsProvider)),
+);
