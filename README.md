@@ -1,23 +1,34 @@
-# Fathoul Wahab — فتح الوهاب (phase 1)
+# Fathoul Wahab — فتح الوهاب (phase 1, version 0.2.0)
 
 Adhésion validée par un administrateur, connexion par e-mail, rôles, commissions,
 français / arabe / wolof, thème clair ou sombre.
 
-**État : la base de données est testée ; l'application Flutter n'a pas encore été compilée.**
-La première compilation se fait à l'étape 3.
+Acteurs : visiteur, membre, responsable de cellule, dieuwrigne et adjoints de commission,
+dieuwrigne du dahira, trésorier, collecteur, commissaire aux comptes, administrateur, super admin.
 
 ## 1. Supabase (gratuit)
 1. Créer un projet sur supabase.com (région Europe).
 2. SQL Editor : coller tout `supabase/migrations/0001_phase1.sql`, puis Run.
+   Ensuite, dans une nouvelle requête, `0002_roles_cellules.sql`, puis Run.
 3. Authentication > Sign In / Providers > Email : désactiver « Confirm email »
    (l'adhésion est validée par un administrateur).
-4. Authentication > Emails > « Reset password » : ajouter `{{ .Token }}` dans le message,
-   pour que le membre reçoive un code à saisir dans l'application.
+4. Pour « mot de passe oublié », suivre la section « E-mails avec Brevo » ci-dessous.
 5. Noter l'URL du projet et la clé publique « anon » (ou « publishable »).
    Ne jamais utiliser la clé `service_role` / `secret` dans l'application.
 
-Le service d'e-mail intégré de Supabase est très limité : configurer Brevo (SMTP)
-avant d'inviter les membres.
+### E-mails avec Brevo (nécessaire pour modifier le modèle)
+1. Créer un compte gratuit sur brevo.com et vérifier une adresse d'expéditeur (Senders).
+2. Brevo > SMTP & API > onglet SMTP : noter le « Login » et générer une clé SMTP.
+3. Supabase > Authentication > Emails > SMTP Settings : activer « Enable custom SMTP ».
+   Host `smtp-relay.brevo.com`, port `587`, Username = le Login, Password = la clé SMTP,
+   Sender email = l'adresse vérifiée, Sender name = Fathoul Wahab.
+4. Templates > Reset password, onglet Source, remplacer le corps puis enregistrer :
+
+        <h2>Fathoul Wahab</h2>
+        <p>Votre code pour changer le mot de passe :</p>
+        <p style="font-size:28px"><strong>{{ .Token }}</strong></p>
+
+La clé SMTP ne va que dans Supabase, jamais dans le code.
 
 ## 2. GitHub
 Créer un dépôt, puis dans Git Bash, depuis ce dossier :
@@ -30,6 +41,14 @@ Créer un dépôt, puis dans Git Bash, depuis ce dossier :
 
 Dans le dépôt : Settings > Secrets and variables > Actions > onglet **Variables** :
 `SUPABASE_URL` et `SUPABASE_ANON_KEY`.
+
+## Lancer en local (Windows, Git Bash)
+Il faut Flutter et Android Studio (SDK Android) installés ; `flutter doctor` doit être vert.
+Copier `env.example.json` en `env.json` (déjà rempli dans l'archive), brancher un
+téléphone Android en mode développeur, puis :
+
+    bash tool/run_local.sh        # lancer
+    bash tool/run_local.sh apk    # construire l'APK
 
 ## 3. Obtenir l'APK
 Onglet Actions > « APK Android » > Run workflow. À la fin, télécharger

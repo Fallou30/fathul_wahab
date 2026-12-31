@@ -59,5 +59,22 @@
   "theme": "Thème",
   "themeSystem": "Celui du téléphone",
   "themeLight": "Clair",
-  "themeDark": "Sombre"
+  "themeDark": "Sombre",
+  "welcomeText": "Le dahira se retrouve chaque jeudi. Pour accéder à l'application, demandez votre adhésion.",
+  "cell": "Cellule",
+  "cells": "Cellules",
+  "newCell": "Nouvelle cellule",
+  "noLeader": "Sans responsable",
+  "chooseLeader": "Choisir le responsable",
+  "myRoles": "Mes rôles",
+  "superAdmin": "Super administrateur",
+  "administrator": "Administrateur",
+  "dieuwrigne": "Dieuwrigne du dahira",
+  "treasurer": "Trésorier",
+  "collector": "Collecteur",
+  "auditor": "Commissaire aux comptes",
+  "cellLeader": "Responsable de cellule",
+  "adminHelp": "Vous gérez les adhésions ou les commissions selon vos droits.",
+  "dieuwrigneHelp": "Vous consultez toutes les fiches des membres. Les annonces arrivent en phase 2.",
+  "moneyHelp": "Ce rôle est enregistré. La gestion des cotisations arrive en phase 4."
 }

@@ -89,6 +89,8 @@ class _AuthScreenState extends State<AuthScreen> {
       body: Form(
         key: form,
         child: ListView(padding: const EdgeInsets.all(24), children: [
+          Image.asset('assets/logo.png', height: 140),
+          const SizedBox(height: 16),
           const LanguagePicker(),
           const SizedBox(height: 16),
           Text(up ? t.requestMembership : t.signIn,

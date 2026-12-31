@@ -16,15 +16,19 @@ class Profile {
         rejectionReason = m['rejection_reason'] as String?,
         isSuperAdmin = (m['is_super_admin'] ?? false) as bool,
         adminTitle = m['admin_title'] as String?,
-        permissions = List<String>.from((m['permissions'] ?? const []) as List);
+        permissions = List<String>.from((m['permissions'] ?? const []) as List),
+        duties = List<String>.from((m['duties'] ?? const []) as List),
+        cellId = m['cell_id'] as String?;
 
   final String id, fullName, phone, email, neighbourhood, status;
   final String? rejectionReason, adminTitle;
   final bool isSuperAdmin;
-  final List<String> permissions;
+  final List<String> permissions, duties;
+  final String? cellId;
 
   bool get accepted => status == 'accepted';
   bool can(String p) => accepted && (isSuperAdmin || permissions.contains(p));
+  bool has(String duty) => accepted && duties.contains(duty);
 }
 
 class Commission {
@@ -72,6 +76,27 @@ final commissionsProvider = FutureProvider.autoDispose<List<Commission>>((ref) a
       .select('id, name, commission_members(member_id, role)')
       .order('name');
   return rows.map(Commission.new).toList();
+});
+
+class Cell {
+  Cell(Map<String, dynamic> m)
+      : id = m['id'] as String,
+        name = m['name'] as String,
+        leaderId = m['leader_id'] as String?;
+
+  final String id, name;
+  final String? leaderId;
+}
+
+final cellsProvider = FutureProvider.autoDispose<List<Cell>>((ref) async {
+  final rows = await db.from('cells').select().order('name');
+  return rows.map(Cell.new).toList();
+});
+
+/// Membres des cellules dont je suis responsable, avec leur téléphone.
+final myCellMembersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final rows = await db.rpc('my_cell_members') as List;
+  return rows.map((r) => Map<String, dynamic>.from(r as Map)).toList();
 });
 
 class Settings {

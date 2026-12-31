@@ -59,5 +59,22 @@
   "theme": "Melo",
   "themeSystem": "Bu telefon bi",
   "themeLight": "Leer",
-  "themeDark": "Lëndëm"
+  "themeDark": "Lëndëm",
+  "welcomeText": "Daayira ji dafay daje alxamis ju nekk. Ngir duggu ci application bi, laajal bokk.",
+  "cell": "Selil",
+  "cells": "Selil yi",
+  "newCell": "Selil bu bees",
+  "noLeader": "Amul kilifa",
+  "chooseLeader": "Tànn kilifa gi",
+  "myRoles": "Sama wàll",
+  "superAdmin": "Super admin",
+  "administrator": "Administrateur",
+  "dieuwrigne": "Jëwriñu daayira ji",
+  "treasurer": "Trésorier",
+  "collector": "Dajalekatu xaalis",
+  "auditor": "Saytukatu kont yi",
+  "cellLeader": "Kilifa selil",
+  "adminHelp": "Yaa ngi saytu màmbar yi walla commission yi, ci sa sañ-sañ.",
+  "dieuwrigneHelp": "Mën nga gis xibaari màmbar yépp. Yégle yi dinañu ñëw.",
+  "moneyHelp": "Sa wàll bindu na. Saytu xaalis dina ñëw ci kanam."
 }

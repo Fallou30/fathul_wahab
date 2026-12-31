@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
+import 'cells.dart';
 import 'common.dart';
 import 'members_screen.dart';
 
@@ -87,6 +88,8 @@ class CommissionsTab extends ConsumerWidget {
                   ),
                 );
               }),
+            const SizedBox(height: 16),
+            const CellsSection(),
           ],
         ),
       ),

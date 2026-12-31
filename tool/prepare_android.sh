@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Génère le dossier Android, les permissions et l'icône. Utilisé en local et par GitHub.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+flutter create --platforms=android --org sn.fathoulwahab --project-name fathoul_wahab .
+MANIFEST=android/app/src/main/AndroidManifest.xml
+# Sans cette permission, l'APK publié ne peut pas accéder à internet.
+grep -q 'android.permission.INTERNET' "$MANIFEST" ||
+  sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
+sed -i 's|android:label="fathoul_wahab"|android:label="Fathoul Wahab"|' "$MANIFEST"
+flutter pub get
+dart run flutter_launcher_icons
+flutter gen-l10n

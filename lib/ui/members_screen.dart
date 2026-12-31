@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
+import 'cells.dart';
 import 'common.dart';
 
 class MembersTab extends ConsumerStatefulWidget {
@@ -19,7 +20,8 @@ class _MembersTabState extends ConsumerState<MembersTab> {
     final t = context.t;
     final me = ref.watch(profileProvider).valueOrNull;
     final admin = me?.can('manage_members') ?? false;
-    final provider = admin ? allProfilesProvider : directoryProvider;
+    final full = admin || (me?.has('dieuwrigne') ?? false);
+    final provider = full ? allProfilesProvider : directoryProvider;
 
     Future<void> decide(Profile p, String status, [String? reason]) async {
       await guard(
@@ -50,12 +52,15 @@ class _MembersTabState extends ConsumerState<MembersTab> {
         );
 
     Widget row(Profile p) {
-      final editable = admin && p.id != me!.id && (!p.isSuperAdmin || me.isSuperAdmin);
+      final superAdmin = me?.isSuperAdmin ?? false;
+      final manageable = admin && p.id != me!.id && (!p.isSuperAdmin || superAdmin);
+      // Le super admin peut aussi se donner un rôle à lui-même.
+      final editable = manageable || (superAdmin && p.accepted);
       return ListTile(
         title: Text(p.fullName),
         subtitle: Text([
           p.neighbourhood,
-          if (admin) p.phone,
+          if (full) p.phone,
           if (p.adminTitle != null) p.adminTitle!,
           if (p.status == 'suspended') t.suspendedTitle,
         ].where((s) => s.isNotEmpty).join(' · ')),
@@ -66,14 +71,21 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                   if (action == 'rights') {
                     await showDialog<void>(context: context, builder: (_) => RightsDialog(p));
                     ref.invalidate(provider);
+                    ref.invalidate(profileProvider);
+                  } else if (action == 'cell') {
+                    await chooseCell(context, ref, p);
+                    ref.invalidate(provider);
                   } else {
                     await decide(p, action);
                   }
                 },
                 itemBuilder: (_) => [
-                  if (p.accepted) PopupMenuItem(value: 'suspended', child: Text(t.suspend)),
-                  if (!p.accepted) PopupMenuItem(value: 'accepted', child: Text(t.reactivate)),
-                  if (p.accepted && me.isSuperAdmin)
+                  if (manageable && p.accepted)
+                    PopupMenuItem(value: 'suspended', child: Text(t.suspend)),
+                  if (manageable && !p.accepted)
+                    PopupMenuItem(value: 'accepted', child: Text(t.reactivate)),
+                  if (admin && p.accepted) PopupMenuItem(value: 'cell', child: Text(t.cell)),
+                  if (p.accepted && superAdmin)
                     PopupMenuItem(value: 'rights', child: Text(t.adminRights)),
                 ],
               ),
@@ -146,6 +158,7 @@ class RightsDialog extends StatefulWidget {
 class _RightsDialogState extends State<RightsDialog> {
   late final title = TextEditingController(text: widget.member.adminTitle);
   late final rights = widget.member.permissions.toSet();
+  late final duties = widget.member.duties.toSet();
 
   @override
   void dispose() {
@@ -172,19 +185,31 @@ class _RightsDialogState extends State<RightsDialog> {
               onChanged: (v) => setState(
                   () => v == true ? rights.add(e.key) : rights.remove(e.key)),
             ),
+          const Divider(),
+          for (final e in dutyLabels(context).entries)
+            CheckboxListTile(
+              value: duties.contains(e.key),
+              title: Text(e.value),
+              onChanged: (v) => setState(
+                  () => v == true ? duties.add(e.key) : duties.remove(e.key)),
+            ),
         ]),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
         FilledButton(
           onPressed: () async {
-            final ok = await guard(
-                context,
-                () => db.rpc('set_admin', params: {
-                      'member': widget.member.id,
-                      'title': title.text,
-                      'perms': rights.toList(),
-                    }));
+            final ok = await guard(context, () async {
+              await db.rpc('set_admin', params: {
+                'member': widget.member.id,
+                'title': title.text,
+                'perms': rights.toList(),
+              });
+              await db.rpc('set_duties', params: {
+                'member': widget.member.id,
+                'new_duties': duties.toList(),
+              });
+            });
             if (ok && context.mounted) Navigator.pop(context);
           },
           child: Text(t.confirm),

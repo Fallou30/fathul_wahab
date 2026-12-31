@@ -4,3 +4,9 @@ build/
 *.keystore
 android/key.properties
 .env
+env.json
+android/
+.metadata
+.flutter-plugins*
+*.iml
+.idea/

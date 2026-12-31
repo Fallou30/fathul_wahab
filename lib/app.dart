@@ -7,6 +7,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/wolof_fallback.dart';
 import 'ui/auth_screens.dart';
 import 'ui/home_screens.dart';
+import 'ui/welcome_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
@@ -18,8 +19,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final path = state.matchedLocation;
       final signedIn = db.auth.currentSession != null;
-      final public = const ['/login', '/signup', '/forgot'].contains(path);
-      if (!signedIn) return public ? null : '/login';
+      final public = const ['/welcome', '/login', '/signup', '/forgot'].contains(path);
+      if (!signedIn) return public ? null : '/welcome';
       // Pendant la réinitialisation, on laisse finir le changement de mot de passe.
       if (path == '/forgot') return null;
       final accepted = ref.read(profileProvider).valueOrNull?.accepted ?? false;
@@ -27,6 +28,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       return public || path == '/status' ? '/' : null;
     },
     routes: [
+      GoRoute(path: '/welcome', builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: '/', builder: (_, __) => const Shell()),
       GoRoute(path: '/login', builder: (_, __) => const AuthScreen(key: ValueKey('in'), signUp: false)),
       GoRoute(path: '/signup', builder: (_, __) => const AuthScreen(key: ValueKey('up'), signUp: true)),

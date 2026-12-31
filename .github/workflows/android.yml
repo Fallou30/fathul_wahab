@@ -26,7 +26,7 @@ jobs:
           PGPASSWORD: postgres
         run: >
           cat supabase/tests/stub_supabase.sql supabase/migrations/*.sql
-          supabase/tests/phase1_test.sql |
+          supabase/tests/phase1_test.sql supabase/tests/phase1b_test.sql |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f -
 
   apk:
@@ -42,25 +42,24 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Générer le dossier Android
-        run: |
-          flutter create --platforms=android --org sn.fathoulwahab --project-name fathoul_wahab .
-          # Sans cette permission, l'APK publié ne peut pas accéder à internet.
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          sed -i 's|android:label="fathoul_wahab"|android:label="Fathoul Wahab"|' android/app/src/main/AndroidManifest.xml
-      - run: flutter pub get
-      - run: flutter gen-l10n
+      - name: Préparer Android (permissions, icône, traductions)
+        run: bash tool/prepare_android.sh
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
       - name: Construire l'APK
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-        run: >
-          flutter build apk --release
-          --build-number=${{ github.run_number }}
-          --dart-define=SUPABASE_URL="$SUPABASE_URL"
-          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+        run: |
+          # Retire les espaces et retours à la ligne collés par erreur dans les variables.
+          URL=$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]')
+          KEY=$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '[:space:]')
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::Variables SUPABASE_URL ou SUPABASE_ANON_KEY absentes."
+            exit 1
+          fi
+          flutter build apk --release --build-number=${{ github.run_number }} \
+            --dart-define=SUPABASE_URL="$URL" --dart-define=SUPABASE_ANON_KEY="$KEY"
       - name: Signer avec la clé du dahira (si elle est configurée)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

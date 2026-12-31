@@ -1,0 +1,244 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Wolof (`wo`).
+class AppLocalizationsWo extends AppLocalizations {
+  AppLocalizationsWo([String locale = 'wo']) : super(locale);
+
+  @override
+  String get signIn => 'Duggu';
+
+  @override
+  String get signOut => 'Génn';
+
+  @override
+  String get requestMembership => 'Laaj bokk ci daayira ji';
+
+  @override
+  String get haveAccount => 'Am naa compte';
+
+  @override
+  String get fullName => 'Sa tur ak sa sant';
+
+  @override
+  String get phone => 'Telefon';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get password => 'Baatu jàll';
+
+  @override
+  String get newPassword => 'Baatu jàll bu bees';
+
+  @override
+  String get neighbourhood => 'Koñ';
+
+  @override
+  String get consent => 'Nangu naa daayira ji denc xibaar yii.';
+
+  @override
+  String get send => 'Yónnee sama laaj';
+
+  @override
+  String get required => 'Fàww nga bind fii';
+
+  @override
+  String get badEmail => 'E-mail bi baaxul';
+
+  @override
+  String get shortPassword => 'Lu néew 8 araf';
+
+  @override
+  String get consentNeeded => 'Fàww nga nangu.';
+
+  @override
+  String get error => 'Am na njuumte. Xoolaatal réseau bi, nga jéemaat.';
+
+  @override
+  String get badCredentials => 'E-mail bi walla baatu jàll bi baaxul.';
+
+  @override
+  String get forgot => 'Fàtte nga sa baatu jàll ?';
+
+  @override
+  String get sendCode => 'Jot code ci e-mail';
+
+  @override
+  String get code => 'Code bi nga jot';
+
+  @override
+  String get changePassword => 'Soppi baatu jàll bi';
+
+  @override
+  String get pendingTitle => 'Sa laaj mingi xaar';
+
+  @override
+  String get pendingText => 'Kenn ci njiit yi dafa wara nangu sa laaj.';
+
+  @override
+  String get rejectedTitle => 'Nanguwuñu sa laaj';
+
+  @override
+  String get suspendedTitle => 'Sa compte dañu ko taxawal';
+
+  @override
+  String get refresh => 'Yeesal';
+
+  @override
+  String get greeting => 'As-salaamu aleykum';
+
+  @override
+  String get home => 'Dalal';
+
+  @override
+  String get members => 'Màmbar yi';
+
+  @override
+  String get commissions => 'Commission yi';
+
+  @override
+  String get settings => 'Réglage';
+
+  @override
+  String get requests => 'Ñi laaj bokk';
+
+  @override
+  String get noRequests => 'Amul laaj buy xaar.';
+
+  @override
+  String get accept => 'Nangu';
+
+  @override
+  String get reject => 'Bañ';
+
+  @override
+  String get suspend => 'Taxawal';
+
+  @override
+  String get reactivate => 'Delloosi';
+
+  @override
+  String get reason => 'Li waral';
+
+  @override
+  String get cancel => 'Bàyyi';
+
+  @override
+  String get confirm => 'Waaw';
+
+  @override
+  String get search => 'Seet';
+
+  @override
+  String get myCommissions => 'Sama commission yi';
+
+  @override
+  String get none => 'Amul';
+
+  @override
+  String get head => 'Jëwriñ';
+
+  @override
+  String get deputy => 'Toppal jëwriñ';
+
+  @override
+  String get member => 'Màmbar';
+
+  @override
+  String get add => 'Yokk';
+
+  @override
+  String get remove => 'Dindi';
+
+  @override
+  String get newCommission => 'Commission bu bees';
+
+  @override
+  String get name => 'Tur';
+
+  @override
+  String get adminRights => 'Sañ-sañu njiit';
+
+  @override
+  String get adminTitle => 'Titre';
+
+  @override
+  String get manageMembers => 'Saytu màmbar yi';
+
+  @override
+  String get manageCommissions => 'Saytu commission yi';
+
+  @override
+  String get language => 'Làkk';
+
+  @override
+  String get theme => 'Melo';
+
+  @override
+  String get themeSystem => 'Bu telefon bi';
+
+  @override
+  String get themeLight => 'Leer';
+
+  @override
+  String get themeDark => 'Lëndëm';
+
+  @override
+  String get welcomeText =>
+      'Daayira ji dafay daje alxamis ju nekk. Ngir duggu ci application bi, laajal bokk.';
+
+  @override
+  String get cell => 'Selil';
+
+  @override
+  String get cells => 'Selil yi';
+
+  @override
+  String get newCell => 'Selil bu bees';
+
+  @override
+  String get noLeader => 'Amul kilifa';
+
+  @override
+  String get chooseLeader => 'Tànn kilifa gi';
+
+  @override
+  String get myRoles => 'Sama wàll';
+
+  @override
+  String get superAdmin => 'Super admin';
+
+  @override
+  String get administrator => 'Administrateur';
+
+  @override
+  String get dieuwrigne => 'Jëwriñu daayira ji';
+
+  @override
+  String get treasurer => 'Trésorier';
+
+  @override
+  String get collector => 'Dajalekatu xaalis';
+
+  @override
+  String get auditor => 'Saytukatu kont yi';
+
+  @override
+  String get cellLeader => 'Kilifa selil';
+
+  @override
+  String get adminHelp =>
+      'Yaa ngi saytu màmbar yi walla commission yi, ci sa sañ-sañ.';
+
+  @override
+  String get dieuwrigneHelp =>
+      'Mën nga gis xibaari màmbar yépp. Yégle yi dinañu ñëw.';
+
+  @override
+  String get moneyHelp => 'Sa wàll bindu na. Saytu xaalis dina ñëw ci kanam.';
+}

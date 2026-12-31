@@ -5,6 +5,7 @@ import '../data.dart';
 import 'common.dart';
 import 'commissions_screen.dart';
 import 'members_screen.dart';
+import 'role_cards.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -62,6 +63,8 @@ class HomeTab extends ConsumerWidget {
             Card(
               child: ListTile(title: Text(c.name), subtitle: Text(roleNames[c.roles[me.id]]!)),
             ),
+          const SizedBox(height: 16),
+          const RoleCards(),
         ]);
       },
     );
@@ -83,7 +86,7 @@ class SettingsTab extends ConsumerWidget {
       Text(t.theme, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       DropdownButtonFormField<ThemeMode>(
-        value: theme,
+        initialValue: theme,
         items: [
           DropdownMenuItem(value: ThemeMode.system, child: Text(t.themeSystem)),
           DropdownMenuItem(value: ThemeMode.light, child: Text(t.themeLight)),
