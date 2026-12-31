@@ -372,4 +372,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String nEventReminder(String title) {
     return 'غدا: $title';
   }
+
+  @override
+  String get country => 'البلد';
+
+  @override
+  String get otherCountry => 'بلد آخر';
+
+  @override
+  String get otherCountryHelp => 'ابدأ بـ + ورمز البلد';
+
+  @override
+  String get badPhone => 'رقم غير صالح';
 }

@@ -117,5 +117,9 @@
   "nHostAssigned": "ستستضيفون الدائرة يوم {date}.",
   "nHostReminder": "تذكير: الدائرة في بيتكم يوم {date}.",
   "nThursday": "غدا الخميس: لا تنسوا 100 فرنك.",
-  "nEventReminder": "غدا: {title}"
+  "nEventReminder": "غدا: {title}",
+  "country": "البلد",
+  "otherCountry": "بلد آخر",
+  "otherCountryHelp": "ابدأ بـ + ورمز البلد",
+  "badPhone": "رقم غير صالح"
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
 import 'common.dart';
+import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'role_cards.dart';
 
@@ -64,6 +65,7 @@ class SettingsTab extends ConsumerWidget {
         onChanged: (m) => ref.read(settingsProvider.notifier).setTheme(m!),
       ),
       const SizedBox(height: 24),
+      if (ref.watch(profileProvider).valueOrNull case final me?) MyPhoneCard(me.phone),
       const HostPreferenceCard(),
       const SizedBox(height: 32),
       OutlinedButton.icon(

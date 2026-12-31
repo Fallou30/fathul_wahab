@@ -145,5 +145,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "country": "Pays",
+  "otherCountry": "Autre pays",
+  "otherCountryHelp": "Commencez par + et l'indicatif",
+  "badPhone": "Numéro non valide"
 }

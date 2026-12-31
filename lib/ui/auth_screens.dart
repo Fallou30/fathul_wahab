@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data.dart';
+import '../phone.dart';
 import 'common.dart';
+import 'phone_field.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.signUp});
@@ -22,6 +24,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final password = TextEditingController();
   final area = TextEditingController();
   bool consent = false, busy = false;
+  String dialCode = '+221';
 
   @override
   void dispose() {
@@ -45,7 +48,7 @@ class _AuthScreenState extends State<AuthScreen> {
           password: password.text,
           data: {
             'full_name': name.text.trim(),
-            'phone': phone.text.trim(),
+            'phone': internationalNumber(dialCode, phone.text),
             'neighbourhood': area.text.trim(),
             'consent': true,
           },
@@ -97,7 +100,12 @@ class _AuthScreenState extends State<AuthScreen> {
               style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
           if (up) field(name, t.fullName),
-          if (up) field(phone, t.phone, type: TextInputType.phone),
+          if (up)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: PhoneField(
+                  code: dialCode, number: phone, onCode: (v) => setState(() => dialCode = v)),
+            ),
           field(email, t.email,
               type: TextInputType.emailAddress,
               check: (v) => v.contains('@') ? null : t.badEmail),

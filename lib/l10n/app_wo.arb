@@ -117,5 +117,9 @@
   "nHostAssigned": "Yaay dalal daayira ji {date}.",
   "nHostReminder": "Fàttali : daayira ji sa kër la {date}.",
   "nThursday": "Suba alxamis : bul fàtte sa 100 F.",
-  "nEventReminder": "Suba : {title}"
+  "nEventReminder": "Suba : {title}",
+  "country": "Réew",
+  "otherCountry": "Beneen réew",
+  "otherCountryHelp": "Tàmbalil ak + ak indicatif bi",
+  "badPhone": "Nimero bi baaxul"
 }

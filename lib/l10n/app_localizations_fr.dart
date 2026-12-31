@@ -374,4 +374,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String nEventReminder(String title) {
     return 'Demain : $title';
   }
+
+  @override
+  String get country => 'Pays';
+
+  @override
+  String get otherCountry => 'Autre pays';
+
+  @override
+  String get otherCountryHelp => 'Commencez par + et l\'indicatif';
+
+  @override
+  String get badPhone => 'Numéro non valide';
 }

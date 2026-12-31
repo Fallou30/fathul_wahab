@@ -372,4 +372,16 @@ class AppLocalizationsWo extends AppLocalizations {
   String nEventReminder(String title) {
     return 'Suba : $title';
   }
+
+  @override
+  String get country => 'Réew';
+
+  @override
+  String get otherCountry => 'Beneen réew';
+
+  @override
+  String get otherCountryHelp => 'Tàmbalil ak + ak indicatif bi';
+
+  @override
+  String get badPhone => 'Nimero bi baaxul';
 }

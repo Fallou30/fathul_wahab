@@ -807,6 +807,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demain : {title}'**
   String nEventReminder(String title);
+
+  /// No description provided for @country.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get country;
+
+  /// No description provided for @otherCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre pays'**
+  String get otherCountry;
+
+  /// No description provided for @otherCountryHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencez par + et l\'indicatif'**
+  String get otherCountryHelp;
+
+  /// No description provided for @badPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro non valide'**
+  String get badPhone;
 }
 
 class _AppLocalizationsDelegate
