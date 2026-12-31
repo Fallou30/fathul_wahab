@@ -454,4 +454,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get planningPublished => 'Planning publié';
+
+  @override
+  String get attach => 'Joindre une image ou un PDF';
+
+  @override
+  String get badFile => 'Fichier refusé : image ou PDF de 5 Mo au maximum.';
+
+  @override
+  String get shareWhatsApp => 'Partager sur WhatsApp';
+
+  @override
+  String get offlineMode => 'Hors connexion : dernières données affichées.';
+
+  @override
+  String waiting(String n) {
+    return 'En attente de connexion : $n action(s).';
+  }
+
+  @override
+  String syncDone(String n) {
+    return '$n action(s) envoyée(s).';
+  }
+
+  @override
+  String syncRefused(String n) {
+    return '$n action(s) refusée(s) par le serveur.';
+  }
 }

@@ -142,5 +142,33 @@
   "planningProposed": "Waajal nañu planning bi. Xool ko, nga siiwal ko.",
   "noHostAvailable": "Amul lu ñu waajal : kenn tànnul mën a dalal, walla amatul alxames bu des at mii.",
   "nothingToPublish": "Amul lu ñu siiwal : jëkkal a waajal planning bi.",
-  "planningPublished": "Siiwal nañu planning bi"
+  "planningPublished": "Siiwal nañu planning bi",
+  "attach": "Yokk nataal walla PDF",
+  "badFile": "Fisiye bi baaxul : nataal walla PDF bu weesuwul 5 Mo.",
+  "shareWhatsApp": "Séddoo ko ci WhatsApp",
+  "offlineMode": "Amul connexion.",
+  "waiting": "Xaar connexion : {n}",
+  "@waiting": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDone": "Yónnee nañu {n}",
+  "@syncDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRefused": "Nanguwuñu {n}",
+  "@syncRefused": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

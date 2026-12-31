@@ -448,4 +448,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planningPublished => 'تم نشر البرنامج';
+
+  @override
+  String get attach => 'إرفاق صورة أو ملف PDF';
+
+  @override
+  String get badFile => 'الملف مرفوض: صورة أو PDF بحجم لا يتجاوز 5 ميغابايت.';
+
+  @override
+  String get shareWhatsApp => 'مشاركة عبر واتساب';
+
+  @override
+  String get offlineMode => 'لا يوجد اتصال: تُعرض آخر البيانات.';
+
+  @override
+  String waiting(String n) {
+    return 'في انتظار الاتصال: $n';
+  }
+
+  @override
+  String syncDone(String n) {
+    return 'تم الإرسال: $n';
+  }
+
+  @override
+  String syncRefused(String n) {
+    return 'رُفضت: $n';
+  }
 }

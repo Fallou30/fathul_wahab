@@ -450,4 +450,31 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get planningPublished => 'Siiwal nañu planning bi';
+
+  @override
+  String get attach => 'Yokk nataal walla PDF';
+
+  @override
+  String get badFile => 'Fisiye bi baaxul : nataal walla PDF bu weesuwul 5 Mo.';
+
+  @override
+  String get shareWhatsApp => 'Séddoo ko ci WhatsApp';
+
+  @override
+  String get offlineMode => 'Amul connexion.';
+
+  @override
+  String waiting(String n) {
+    return 'Xaar connexion : $n';
+  }
+
+  @override
+  String syncDone(String n) {
+    return 'Yónnee nañu $n';
+  }
+
+  @override
+  String syncRefused(String n) {
+    return 'Nanguwuñu $n';
+  }
 }

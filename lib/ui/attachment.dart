@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../data.dart';
+
+/// Type du fichier joint, ou null s'il n'est pas accepté.
+String? mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'pdf' => 'application/pdf',
+      _ => null,
+    };
+
+// Lien temporaire préparé à l'avance : Safari bloque une page ouverte après une attente.
+final attachmentUrlProvider = FutureProvider.autoDispose.family<String, String>(
+    (ref, path) => db.storage.from('attachments').createSignedUrl(path, 3600));
+
+class Attachment extends ConsumerWidget {
+  const Attachment(this.path, this.name, {super.key});
+  final String path, name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(attachmentUrlProvider(path)).valueOrNull;
+    final image = mimeOf(path)?.startsWith('image/') ?? false;
+    void open() {
+      if (url != null) launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    }
+
+    if (image && url != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: InkWell(
+          onTap: open,
+          child: Image.network(url,
+              height: 200,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image)),
+        ),
+      );
+    }
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.attach_file),
+      title: Text(name),
+      onTap: open,
+    );
+  }
+}

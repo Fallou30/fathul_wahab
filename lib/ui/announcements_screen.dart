@@ -1,8 +1,12 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../dates.dart';
+import 'attachment.dart';
 import 'common.dart';
 import 'voice.dart';
 import 'notifications_screen.dart';
@@ -80,6 +84,20 @@ class AnnouncementsTab extends ConsumerWidget {
                           Expanded(
                               child: Text(localized(a, 'title', lang),
                                   style: Theme.of(context).textTheme.titleMedium)),
+                          IconButton(
+                            tooltip: t.shareWhatsApp,
+                            icon: const Icon(Icons.share),
+                            onPressed: () => launchUrl(
+                              Uri.https('wa.me', '/', {
+                                'text': [
+                                  '*${localized(a, 'title', lang)}*',
+                                  localized(a, 'body', lang),
+                                  if (when != null) '${formatMoment(when, lang)} · ${a['place']}',
+                                ].where((s) => s.isNotEmpty).join('\n'),
+                              }),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                          ),
                           if (canDelete)
                             IconButton(
                               tooltip: t.delete,
@@ -91,6 +109,8 @@ class AnnouncementsTab extends ConsumerWidget {
                             ),
                         ]),
                         Text(localized(a, 'body', lang)),
+                        if (a['attachment_path'] != null)
+                          Attachment(a['attachment_path'] as String, a['attachment_name'] as String),
                         VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id),
                         if (when != null) ...[
                           const SizedBox(height: 8),
@@ -136,6 +156,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
   };
   late String target = widget.everyone ? '' : widget.targets.first.id;
   DateTime? when;
+  XFile? file;
   bool busy = false;
 
   @override
@@ -171,19 +192,45 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
     setState(() => when = DateTime(day.year, day.month, day.day, time.hour, time.minute));
   }
 
+  Future<void> pickFile() async {
+    final picked = await openFile(acceptedTypeGroups: const [
+      XTypeGroup(
+        label: 'Image / PDF',
+        extensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+      ),
+    ]);
+    if (picked == null) return;
+    final size = await picked.length();
+    if (!mounted) return;
+    if (size > 5 * 1024 * 1024 || mimeOf(picked.name) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t.badFile)));
+      return;
+    }
+    setState(() => file = picked);
+  }
+
   Future<void> publish() async {
     if (fields['title_fr']!.text.trim().length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t.required)));
       return;
     }
     setState(() => busy = true);
-    final ok = await guard(
-        context,
-        () => db.from('announcements').insert({
-              for (final e in fields.entries) e.key: e.value.text.trim(),
-              'commission_id': target.isEmpty ? null : target,
-              'event_at': when?.toUtc().toIso8601String(),
-            }));
+    final ok = await guard(context, () async {
+      String? path;
+      if (file != null) {
+        final extension = file!.name.split('.').last.toLowerCase();
+        path = '${db.auth.currentUser!.id}/${DateTime.now().millisecondsSinceEpoch}.$extension';
+        await db.storage.from('attachments').uploadBinary(path, await file!.readAsBytes(),
+            fileOptions: FileOptions(contentType: mimeOf(file!.name)));
+      }
+      await db.from('announcements').insert({
+        for (final e in fields.entries) e.key: e.value.text.trim(),
+        'commission_id': target.isEmpty ? null : target,
+        'event_at': when?.toUtc().toIso8601String(),
+        if (path != null) ...{'attachment_path': path, 'attachment_name': file!.name},
+      });
+    });
     if (!mounted) return;
     setState(() => busy = false);
     if (ok) Navigator.pop(context);
@@ -228,6 +275,12 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
         ),
         const SizedBox(height: 12),
         input('place', t.place),
+        OutlinedButton.icon(
+          onPressed: busy ? null : pickFile,
+          icon: const Icon(Icons.attach_file),
+          label: Text(file?.name ?? t.attach),
+        ),
+        const SizedBox(height: 12),
         FilledButton(onPressed: busy ? null : publish, child: Text(t.publish)),
       ]),
     );

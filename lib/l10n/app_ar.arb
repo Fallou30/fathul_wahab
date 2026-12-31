@@ -142,5 +142,33 @@
   "planningProposed": "تم اقتراح البرنامج. راجعوه ثم انشروه.",
   "noHostAvailable": "لا يوجد ما يُقترح: لم يفعّل أحد خيار الاستضافة، أو لم يبق خميس شاغر هذه السنة.",
   "nothingToPublish": "لا يوجد ما يُنشر: اقترحوا البرنامج أولاً.",
-  "planningPublished": "تم نشر البرنامج"
+  "planningPublished": "تم نشر البرنامج",
+  "attach": "إرفاق صورة أو ملف PDF",
+  "badFile": "الملف مرفوض: صورة أو PDF بحجم لا يتجاوز 5 ميغابايت.",
+  "shareWhatsApp": "مشاركة عبر واتساب",
+  "offlineMode": "لا يوجد اتصال: تُعرض آخر البيانات.",
+  "waiting": "في انتظار الاتصال: {n}",
+  "@waiting": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDone": "تم الإرسال: {n}",
+  "@syncDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRefused": "رُفضت: {n}",
+  "@syncRefused": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,13 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data.dart';
 import 'announcements_screen.dart';
 import 'commissions_screen.dart';
+import 'offline_bar.dart';
 import 'common.dart';
 import 'home_screens.dart';
 import 'members_screen.dart';
 import 'notifications_screen.dart';
 import 'planning_screen.dart';
+import 'push.dart';
+import 'voice.dart';
 
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
@@ -18,6 +23,12 @@ class Shell extends ConsumerStatefulWidget {
 
 class _ShellState extends ConsumerState<Shell> {
   int index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) startPush();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +61,8 @@ class _ShellState extends ConsumerState<Shell> {
 
     return Scaffold(
       appBar: AppBar(title: Text(titles[index]), actions: [
+        VoiceButtons(screenClips[index], key: ValueKey(index)),
+        const EnablePushButton(),
         IconButton(
           tooltip: t.notifications,
           onPressed: () => open(const NotificationsList(), (c) => c.t.notifications),
@@ -64,7 +77,13 @@ class _ShellState extends ConsumerState<Shell> {
           icon: const Icon(Icons.settings),
         ),
       ]),
-      body: pages[index],
+      body: Column(children: [
+        OfflineBar(onSent: () {
+          ref.invalidate(announcementsProvider);
+          ref.invalidate(profileProvider);
+        }),
+        Expanded(child: pages[index]),
+      ]),
       bottomNavigationBar: NavigationBar(
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         selectedIndex: index,

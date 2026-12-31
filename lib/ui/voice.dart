@@ -12,6 +12,11 @@ import 'common.dart';
 
 final _player = AudioPlayer();
 
+/// Audios des écrans, dans l'ordre des onglets.
+const screenClips = [
+  'screen:home', 'screen:announcements', 'screen:planning', 'screen:members', 'screen:commissions',
+];
+
 final clipProvider = FutureProvider.autoDispose.family<String?, String>((ref, key) async {
   final row = await db.from('voice_clips').select('path').eq('key', key).maybeSingle();
   return row?['path'] as String?;
@@ -113,6 +118,11 @@ class ReminderVoices extends ConsumerWidget {
           'host_assigned': t.voiceHostAssigned,
           'host_reminder': t.voiceHostReminder,
           'event_reminder': t.voiceEvent,
+          screenClips[0]: t.home,
+          screenClips[1]: t.announcements,
+          screenClips[2]: t.planning,
+          screenClips[3]: t.members,
+          screenClips[4]: t.commissions,
         }.entries)
           ListTile(title: Text(e.value), trailing: VoiceButtons(e.key, canRecord: true)),
       ]),

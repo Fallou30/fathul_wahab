@@ -170,5 +170,33 @@
   "planningProposed": "Planning proposé. Vérifiez-le, puis publiez-le.",
   "noHostAvailable": "Rien à proposer : personne n'a coché « Je peux accueillir », ou il n'y a plus de jeudi libre cette année.",
   "nothingToPublish": "Rien à publier : proposez d'abord le planning.",
-  "planningPublished": "Planning publié"
+  "planningPublished": "Planning publié",
+  "attach": "Joindre une image ou un PDF",
+  "badFile": "Fichier refusé : image ou PDF de 5 Mo au maximum.",
+  "shareWhatsApp": "Partager sur WhatsApp",
+  "offlineMode": "Hors connexion : dernières données affichées.",
+  "waiting": "En attente de connexion : {n} action(s).",
+  "@waiting": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDone": "{n} action(s) envoyée(s).",
+  "@syncDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRefused": "{n} action(s) refusée(s) par le serveur.",
+  "@syncRefused": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

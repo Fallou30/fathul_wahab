@@ -957,6 +957,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Planning publié'**
   String get planningPublished;
+
+  /// No description provided for @attach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre une image ou un PDF'**
+  String get attach;
+
+  /// No description provided for @badFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier refusé : image ou PDF de 5 Mo au maximum.'**
+  String get badFile;
+
+  /// No description provided for @shareWhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager sur WhatsApp'**
+  String get shareWhatsApp;
+
+  /// No description provided for @offlineMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors connexion : dernières données affichées.'**
+  String get offlineMode;
+
+  /// No description provided for @waiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de connexion : {n} action(s).'**
+  String waiting(String n);
+
+  /// No description provided for @syncDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} action(s) envoyée(s).'**
+  String syncDone(String n);
+
+  /// No description provided for @syncRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} action(s) refusée(s) par le serveur.'**
+  String syncRefused(String n);
 }
 
 class _AppLocalizationsDelegate
