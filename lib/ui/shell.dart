@@ -39,6 +39,8 @@ class _ShellState extends ConsumerState<Shell> {
             ?.where((n) => n['read_at'] == null)
             .length ??
         0;
+    // Les notifications suivent la langue choisie.
+    ref.listen(settingsProvider.select((s) => s.locale), (_, __) => startPush());
     // Petit message à l'écran quand une notification arrive.
     ref.listen(notificationsProvider, (before, after) {
       final old = before?.valueOrNull, now = after.valueOrNull;

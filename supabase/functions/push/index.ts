@@ -11,9 +11,13 @@ const google = new JWT({
 });
 
 const texts: Record<string, Record<string, string>> = {
-  thursday: { fr: "Rappel : dahira demain.", ar: "تذكير: الدائرة غدًا." },
-  host_assigned: { fr: "Vous accueillez le dahira.", ar: "ستستضيف الدائرة." },
-  host_reminder: { fr: "Rappel : bientôt votre tour d’accueil.", ar: "تذكير: اقترب دورك في الاستضافة." },
+  thursday: { fr: "Rappel : dahira demain.", ar: "تذكير: الدائرة غدًا.", wo: "Fàttali : suba la daayira." },
+  host_assigned: { fr: "Vous accueillez le dahira.", ar: "ستستضيف الدائرة.", wo: "Yaay dalal daayira ji." },
+  host_reminder: {
+    fr: "Rappel : bientôt votre tour d’accueil.",
+    ar: "تذكير: اقترب دورك في الاستضافة.",
+    wo: "Fàttali : sa waxtu dalal daayira ji jege na.",
+  },
 };
 
 Deno.serve(async (req) => {

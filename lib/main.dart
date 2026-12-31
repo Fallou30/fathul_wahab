@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'data.dart';
+import 'offline.dart';
 
 // Fournies à la compilation avec --dart-define. La clé « anon » est publique :
 // la protection des données vient des règles de la base.
@@ -21,7 +22,8 @@ Future<void> main() async {
     ));
     return;
   }
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
+  await Supabase.initialize(
+      url: supabaseUrl, publishableKey: supabaseAnonKey, httpClient: OfflineClient());
   final prefs = await SharedPreferences.getInstance();
   runApp(ProviderScope(
     overrides: [prefsProvider.overrideWithValue(prefs)],

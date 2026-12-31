@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data.dart';
@@ -32,10 +33,14 @@ Future<bool> startPush({bool ask = false}) async {
         ? await messaging.requestPermission()
         : await messaging.getNotificationSettings();
     if (settings.authorizationStatus != AuthorizationStatus.authorized) return false;
-    Future<void> save(String token) => db.rpc('register_device', params: {
-          'device_token': token,
-          'device_lang': PlatformDispatcher.instance.locale.languageCode,
-        });
+    // La langue choisie dans l'application, pas celle du téléphone (le wolof n'y est pas).
+    Future<void> save(String token) async {
+      final prefs = await SharedPreferences.getInstance();
+      await db.rpc('register_device', params: {
+        'device_token': token,
+        'device_lang': prefs.getString('locale') ?? 'fr',
+      });
+    }
     String? worker;
     if (kIsWeb) {
       const o = DefaultFirebaseOptions.web;

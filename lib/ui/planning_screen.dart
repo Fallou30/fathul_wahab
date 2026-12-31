@@ -75,7 +75,8 @@ class PlanningTab extends ConsumerStatefulWidget {
 }
 
 class _PlanningTabState extends ConsumerState<PlanningTab> {
-  int year = DateTime.now().year;
+  // Fin décembre, on ouvre directement l'année suivante.
+  int year = DateTime.now().add(const Duration(days: 7)).year;
 
   @override
   Widget build(BuildContext context) {
