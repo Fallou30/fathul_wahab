@@ -439,4 +439,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get voiceEvent => 'Rappel d’un événement';
+
+  @override
+  String get planningProposed =>
+      'Planning proposé. Vérifiez-le, puis publiez-le.';
+
+  @override
+  String get noHostAvailable =>
+      'Rien à proposer : personne n\'a coché « Je peux accueillir », ou il n\'y a plus de jeudi libre cette année.';
+
+  @override
+  String get nothingToPublish =>
+      'Rien à publier : proposez d\'abord le planning.';
+
+  @override
+  String get planningPublished => 'Planning publié';
 }

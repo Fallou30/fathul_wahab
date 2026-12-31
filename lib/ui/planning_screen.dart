@@ -92,6 +92,28 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
       ref.invalidate(planningProvider);
     }
 
+    void say(String text) =>
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+    Future<void> generate() async {
+      var added = 0;
+      final ok = await guard(context, () async {
+        added = await db.rpc('generate_planning', params: {'y': year}) as int;
+      });
+      ref.invalidate(planningProvider);
+      if (ok && context.mounted) say(added == 0 ? t.noHostAvailable : t.planningProposed);
+    }
+
+    Future<void> publish() async {
+      var empty = false;
+      final ok = await guard(context, () async {
+        empty = (await ref.read(planningProvider(year).future)).isEmpty;
+        if (!empty) await db.rpc('publish_planning', params: {'y': year});
+      });
+      ref.invalidate(planningProvider);
+      if (ok && context.mounted) say(empty ? t.nothingToPublish : t.planningPublished);
+    }
+
     Future<void> manage(Map<String, dynamic> row, String action) async {
       if (action == 'skip') return run('skip_week', {'d': row['day']});
       final choice = await showDialog<(String, String)>(
@@ -109,11 +131,8 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
       ]),
       if (organiser)
         Wrap(spacing: 8, children: [
-          OutlinedButton(
-              onPressed: () => run('generate_planning', {'y': year}), child: Text(t.generate)),
-          FilledButton(
-              onPressed: () => run('publish_planning', {'y': year}),
-              child: Text(t.publishPlanning)),
+          OutlinedButton(onPressed: generate, child: Text(t.generate)),
+          FilledButton(onPressed: publish, child: Text(t.publishPlanning)),
         ]),
       Expanded(
         child: Loaded<Rows>(
@@ -210,7 +229,8 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
             contentPadding: EdgeInsets.zero,
             onChanged: (v) => setState(() => available = v),
           ),
-          TextField(controller: address, decoration: InputDecoration(labelText: t.address)),
+          if (available)
+            TextField(controller: address, decoration: InputDecoration(labelText: t.address)),
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () async {

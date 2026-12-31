@@ -435,4 +435,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceEvent => 'تذكير بحدث';
+
+  @override
+  String get planningProposed => 'تم اقتراح البرنامج. راجعوه ثم انشروه.';
+
+  @override
+  String get noHostAvailable =>
+      'لا يوجد ما يُقترح: لم يفعّل أحد خيار الاستضافة، أو لم يبق خميس شاغر هذه السنة.';
+
+  @override
+  String get nothingToPublish => 'لا يوجد ما يُنشر: اقترحوا البرنامج أولاً.';
+
+  @override
+  String get planningPublished => 'تم نشر البرنامج';
 }

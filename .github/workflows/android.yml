@@ -61,8 +61,10 @@ jobs:
           fi
           VERSION=""
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VERSION="${GITHUB_REF_NAME#v}"; fi
-          flutter build apk --release --build-number=${{ github.run_number }} \
-            --split-per-abi --target-platform android-arm,android-arm64 \
+          # Un seul APK pour tous les téléphones (32 et 64 bits). Le +3000 dépasse les
+          # numéros des APK séparés déjà installés, sinon Android refuse la mise à jour.
+          flutter build apk --release --build-number=$((3000 + GITHUB_RUN_NUMBER)) \
+            --target-platform android-arm,android-arm64 \
             ${VERSION:+--build-name="$VERSION"} --dart-define=APP_VERSION="$VERSION" \
             --dart-define=SUPABASE_URL="$URL" --dart-define=SUPABASE_ANON_KEY="$KEY"
       - name: Signer avec la clé du dahira (si elle est configurée)
@@ -71,8 +73,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           OUT=build/app/outputs/flutter-apk
-          cp $OUT/app-arm64-v8a-release.apk fathoul-wahab.apk
-          cp $OUT/app-armeabi-v7a-release.apk fathoul-wahab-ancien.apk
+          cp $OUT/app-release.apk fathoul-wahab.apk
           if [ -z "$KEYSTORE_BASE64" ]; then
             # Sans la même clé, les mises à jour sont refusées par le téléphone.
             if [[ "$GITHUB_REF" == refs/tags/* ]]; then

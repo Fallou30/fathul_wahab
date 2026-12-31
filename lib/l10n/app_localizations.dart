@@ -933,6 +933,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rappel d’un événement'**
   String get voiceEvent;
+
+  /// No description provided for @planningProposed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planning proposé. Vérifiez-le, puis publiez-le.'**
+  String get planningProposed;
+
+  /// No description provided for @noHostAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à proposer : personne n\'a coché « Je peux accueillir », ou il n\'y a plus de jeudi libre cette année.'**
+  String get noHostAvailable;
+
+  /// No description provided for @nothingToPublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à publier : proposez d\'abord le planning.'**
+  String get nothingToPublish;
+
+  /// No description provided for @planningPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planning publié'**
+  String get planningPublished;
 }
 
 class _AppLocalizationsDelegate

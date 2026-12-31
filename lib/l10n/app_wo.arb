@@ -138,5 +138,9 @@
   "reminderVoices": "Baati fàttali yi",
   "voiceHostAssigned": "Yaay dalal daayira ji",
   "voiceHostReminder": "Fàttali ki dalal",
-  "voiceEvent": "Fàttali xew-xew"
+  "voiceEvent": "Fàttali xew-xew",
+  "planningProposed": "Waajal nañu planning bi. Xool ko, nga siiwal ko.",
+  "noHostAvailable": "Amul lu ñu waajal : kenn tànnul mën a dalal, walla amatul alxames bu des at mii.",
+  "nothingToPublish": "Amul lu ñu siiwal : jëkkal a waajal planning bi.",
+  "planningPublished": "Siiwal nañu planning bi"
 }

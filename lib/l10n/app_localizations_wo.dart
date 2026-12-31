@@ -435,4 +435,19 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get voiceEvent => 'Fàttali xew-xew';
+
+  @override
+  String get planningProposed =>
+      'Waajal nañu planning bi. Xool ko, nga siiwal ko.';
+
+  @override
+  String get noHostAvailable =>
+      'Amul lu ñu waajal : kenn tànnul mën a dalal, walla amatul alxames bu des at mii.';
+
+  @override
+  String get nothingToPublish =>
+      'Amul lu ñu siiwal : jëkkal a waajal planning bi.';
+
+  @override
+  String get planningPublished => 'Siiwal nañu planning bi';
 }

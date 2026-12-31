@@ -138,5 +138,9 @@
   "reminderVoices": "تسجيلات التذكير",
   "voiceHostAssigned": "ستستضيف الدائرة",
   "voiceHostReminder": "تذكير المضيف",
-  "voiceEvent": "تذكير بحدث"
+  "voiceEvent": "تذكير بحدث",
+  "planningProposed": "تم اقتراح البرنامج. راجعوه ثم انشروه.",
+  "noHostAvailable": "لا يوجد ما يُقترح: لم يفعّل أحد خيار الاستضافة، أو لم يبق خميس شاغر هذه السنة.",
+  "nothingToPublish": "لا يوجد ما يُنشر: اقترحوا البرنامج أولاً.",
+  "planningPublished": "تم نشر البرنامج"
 }

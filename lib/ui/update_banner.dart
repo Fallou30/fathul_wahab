@@ -52,7 +52,6 @@ class _UpdateBannerState extends State<UpdateBanner> {
                 title: Text(context.t.updateAvailable),
                 trailing: TextButton(
                   onPressed: () => launchUrl(
-                    // Les anciens téléphones (32 bits) prennent le second fichier.
                     Uri.https('github.com', '/$_repo/releases/latest'),
                     mode: LaunchMode.externalApplication,
                   ),

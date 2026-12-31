@@ -166,5 +166,9 @@
   "reminderVoices": "Audios des rappels",
   "voiceHostAssigned": "Vous accueillez le dahira",
   "voiceHostReminder": "Rappel à l’hôte",
-  "voiceEvent": "Rappel d’un événement"
+  "voiceEvent": "Rappel d’un événement",
+  "planningProposed": "Planning proposé. Vérifiez-le, puis publiez-le.",
+  "noHostAvailable": "Rien à proposer : personne n'a coché « Je peux accueillir », ou il n'y a plus de jeudi libre cette année.",
+  "nothingToPublish": "Rien à publier : proposez d'abord le planning.",
+  "planningPublished": "Planning publié"
 }
