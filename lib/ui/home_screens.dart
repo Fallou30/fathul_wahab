@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data.dart';
 import 'common.dart';
@@ -68,6 +69,12 @@ class SettingsTab extends ConsumerWidget {
       if (ref.watch(profileProvider).valueOrNull case final me?) MyPhoneCard(me.phone),
       const HostPreferenceCard(),
       const SizedBox(height: 32),
+      OutlinedButton.icon(
+        onPressed: () => context.push('/password'),
+        icon: const Icon(Icons.lock_outline),
+        label: Text(t.changePassword),
+      ),
+      const SizedBox(height: 12),
       OutlinedButton.icon(
         onPressed: () => db.auth.signOut(),
         icon: const Icon(Icons.logout),

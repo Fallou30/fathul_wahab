@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +10,25 @@ import '../data.dart';
 import '../phone.dart';
 import 'common.dart';
 import 'phone_field.dart';
+
+/// Mot de passe aléatoire, jamais montré : le membre choisit le sien après acceptation.
+String temporaryPassword() {
+  final r = Random.secure();
+  return '${base64Url.encode(List.generate(32, (_) => r.nextInt(256)))}aA1!';
+}
+
+String authError(BuildContext context, Object e) {
+  final t = context.t;
+  if (e is! AuthException) return t.error;
+  if (e.statusCode == '429') return t.tooManyAttempts;
+  return switch (e.code) {
+    'otp_expired' => t.badCode,
+    'same_password' => t.samePassword,
+    'weak_password' => t.weakPassword,
+    'user_already_exists' => t.alreadyRegistered,
+    _ => '${t.error} (${e.code ?? e.message})',
+  };
+}
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.signUp});
@@ -43,22 +65,27 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => busy = true);
     try {
       if (widget.signUp) {
-        await db.auth.signUp(
+        final result = await db.auth.signUp(
           email: email.text.trim(),
-          password: password.text,
+          password: temporaryPassword(),
           data: {
+            'password_pending': true,
             'full_name': name.text.trim(),
             'phone': internationalNumber(dialCode, phone.text),
             'neighbourhood': area.text.trim(),
             'consent': true,
           },
         );
+        // Sans session (confirmation d'e-mail activée), on l'explique.
+        if (result.session == null && mounted) say(context.t.pendingText);
       } else {
         await db.auth.signInWithPassword(email: email.text.trim(), password: password.text);
       }
     } on AuthException catch (e) {
       debugPrint(e.message);
-      if (mounted) say(widget.signUp ? context.t.error : context.t.badCredentials);
+      if (mounted) say(widget.signUp || e.code != 'invalid_credentials'
+          ? authError(context, e)
+          : context.t.badCredentials);
     } catch (e) {
       debugPrint('$e');
       if (mounted) say(context.t.error);
@@ -109,8 +136,7 @@ class _AuthScreenState extends State<AuthScreen> {
           field(email, t.email,
               type: TextInputType.emailAddress,
               check: (v) => v.contains('@') ? null : t.badEmail),
-          field(password, t.password,
-              secret: true, check: (v) => up && v.length < 8 ? t.shortPassword : null),
+          if (!up) field(password, t.password, secret: true),
           if (up) field(area, t.neighbourhood),
           if (up)
             CheckboxListTile(
@@ -148,14 +174,12 @@ class ForgotScreen extends StatefulWidget {
 class _ForgotScreenState extends State<ForgotScreen> {
   final email = TextEditingController();
   final code = TextEditingController();
-  final password = TextEditingController();
   bool sent = false;
 
   @override
   void dispose() {
     email.dispose();
     code.dispose();
-    password.dispose();
     super.dispose();
   }
 
@@ -176,9 +200,13 @@ class _ForgotScreenState extends State<ForgotScreen> {
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () async {
-            final ok = await guard(
-                context, () => db.auth.resetPasswordForEmail(email.text.trim()));
-            if (ok && mounted) setState(() => sent = true);
+            try {
+              await db.auth.resetPasswordForEmail(email.text.trim());
+              if (mounted) setState(() => sent = true);
+            } catch (e) {
+              debugPrint('$e');
+              if (context.mounted) show(context, authError(context, e));
+            }
           },
           child: Text(t.sendCode),
         ),
@@ -186,28 +214,104 @@ class _ForgotScreenState extends State<ForgotScreen> {
           const SizedBox(height: 24),
           TextField(controller: code, decoration: InputDecoration(labelText: t.code)),
           const SizedBox(height: 12),
-          TextField(
-            controller: password,
-            obscureText: true,
-            decoration: InputDecoration(labelText: t.newPassword, helperText: t.shortPassword),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () async {
-              final ok = await guard(context, () async {
-                if (password.text.length < 8) throw const AuthException('short');
-                await db.auth.verifyOTP(
-                    email: email.text.trim(), token: code.text.trim(), type: OtpType.recovery);
-                await db.auth.updateUser(UserAttributes(password: password.text));
-              });
-              if (ok && context.mounted) context.go('/');
-            },
-            child: Text(t.confirm),
-          ),
+          NewPasswordForm(onSubmit: (value) async {
+            // Le code ne sert qu'une fois : ne pas le revérifier après un premier succès.
+            if (db.auth.currentSession == null) {
+              await db.auth.verifyOTP(
+                  email: email.text.trim(), token: code.text.trim(), type: OtpType.recovery);
+            }
+            await savePassword(value);
+            if (context.mounted) context.go('/');
+          }),
         ],
       ]),
     );
   }
+}
+
+void show(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+Future<void> savePassword(String value) => db.auth.updateUser(
+    UserAttributes(password: value, data: {'password_pending': false}));
+
+/// Nouveau mot de passe, saisi deux fois.
+class NewPasswordForm extends StatefulWidget {
+  const NewPasswordForm({super.key, required this.onSubmit});
+  final Future<void> Function(String) onSubmit;
+
+  @override
+  State<NewPasswordForm> createState() => _NewPasswordFormState();
+}
+
+class _NewPasswordFormState extends State<NewPasswordForm> {
+  final form = GlobalKey<FormState>();
+  final password = TextEditingController();
+  final again = TextEditingController();
+  bool busy = false;
+
+  @override
+  void dispose() {
+    password.dispose();
+    again.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (!form.currentState!.validate()) return;
+    setState(() => busy = true);
+    try {
+      await widget.onSubmit(password.text);
+    } catch (e) {
+      debugPrint('$e');
+      if (mounted) show(context, authError(context, e));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return Form(
+      key: form,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        TextFormField(
+          controller: password,
+          obscureText: true,
+          decoration: InputDecoration(labelText: t.newPassword, helperText: t.shortPassword),
+          validator: (v) => (v ?? '').length < 8 ? t.shortPassword : null,
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: again,
+          obscureText: true,
+          decoration: InputDecoration(labelText: t.confirmPassword),
+          validator: (v) => v != password.text ? t.passwordMismatch : null,
+        ),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: busy ? null : submit, child: Text(t.confirm)),
+      ]),
+    );
+  }
+}
+
+/// Premier mot de passe après acceptation, ou changement depuis le profil.
+class PasswordScreen extends StatelessWidget {
+  const PasswordScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(context.t.changePassword)),
+        body: ListView(padding: const EdgeInsets.all(24), children: [
+          NewPasswordForm(onSubmit: (value) async {
+            await savePassword(value);
+            if (!context.mounted) return;
+            show(context, context.t.passwordSaved);
+            context.canPop() ? context.pop() : context.go('/');
+          }),
+        ]),
+      );
 }
 
 /// Écran d'un compte qui n'est pas encore (ou plus) accepté.

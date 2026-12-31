@@ -211,7 +211,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgot.
   ///
   /// In fr, this message translates to:
-  /// **'Mot de passe oublié ?'**
+  /// **'Première connexion ou mot de passe oublié ?'**
   String get forgot;
 
   /// No description provided for @sendCode.
@@ -831,6 +831,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Numéro non valide'**
   String get badPhone;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get confirmPassword;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe sont différents.'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe enregistré.'**
+  String get passwordSaved;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d’essais. Patientez avant de recommencer.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @badCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect ou expiré.'**
+  String get badCode;
+
+  /// No description provided for @samePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un mot de passe différent de l’ancien.'**
+  String get samePassword;
+
+  /// No description provided for @weakPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe trop faible.'**
+  String get weakPassword;
+
+  /// No description provided for @alreadyRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet e-mail est déjà inscrit.'**
+  String get alreadyRegistered;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une nouvelle version est disponible.'**
+  String get updateAvailable;
+
+  /// No description provided for @download.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get download;
 }
 
 class _AppLocalizationsDelegate

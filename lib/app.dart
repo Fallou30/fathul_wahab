@@ -7,6 +7,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/wolof_fallback.dart';
 import 'ui/auth_screens.dart';
 import 'ui/shell.dart';
+import 'ui/update_banner.dart';
 import 'ui/welcome_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -25,6 +26,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/forgot') return null;
       final accepted = ref.read(profileProvider).valueOrNull?.accepted ?? false;
       if (!accepted) return path == '/status' ? null : '/status';
+      if (db.auth.currentUser?.userMetadata?['password_pending'] == true) {
+        return path == '/password' ? null : '/password';
+      }
       return public || path == '/status' ? '/' : null;
     },
     routes: [
@@ -33,6 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const AuthScreen(key: ValueKey('in'), signUp: false)),
       GoRoute(path: '/signup', builder: (_, __) => const AuthScreen(key: ValueKey('up'), signUp: true)),
       GoRoute(path: '/forgot', builder: (_, __) => const ForgotScreen()),
+      GoRoute(path: '/password', builder: (_, __) => const PasswordScreen()),
       GoRoute(path: '/status', builder: (_, __) => const StatusScreen()),
     ],
   );
@@ -57,6 +62,7 @@ class App extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     return MaterialApp.router(
       title: 'Fathoul Wahab',
+      builder: (_, child) => UpdateBanner(child: child!),
       routerConfig: ref.watch(routerProvider),
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,

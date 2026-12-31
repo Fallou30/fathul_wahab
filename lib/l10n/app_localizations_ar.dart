@@ -63,7 +63,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badCredentials => 'البريد أو كلمة السر غير صحيحة.';
 
   @override
-  String get forgot => 'نسيت كلمة السر؟';
+  String get forgot => 'أول دخول أو نسيت كلمة المرور؟';
 
   @override
   String get sendCode => 'استلام رمز بالبريد';
@@ -384,4 +384,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get badPhone => 'رقم غير صالح';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get passwordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get passwordSaved => 'تم حفظ كلمة المرور.';
+
+  @override
+  String get tooManyAttempts => 'محاولات كثيرة. انتظر قليلاً.';
+
+  @override
+  String get badCode => 'الرمز غير صحيح أو منتهي الصلاحية.';
+
+  @override
+  String get samePassword => 'اختر كلمة مرور مختلفة عن السابقة.';
+
+  @override
+  String get weakPassword => 'كلمة المرور ضعيفة.';
+
+  @override
+  String get alreadyRegistered => 'هذا البريد مسجل من قبل.';
+
+  @override
+  String get updateAvailable => 'يتوفر إصدار جديد.';
+
+  @override
+  String get download => 'تنزيل';
 }

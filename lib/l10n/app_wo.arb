@@ -18,7 +18,7 @@
   "consentNeeded": "Fàww nga nangu.",
   "error": "Am na njuumte. Xoolaatal réseau bi, nga jéemaat.",
   "badCredentials": "E-mail bi walla baatu jàll bi baaxul.",
-  "forgot": "Fàtte nga sa baatu jàll ?",
+  "forgot": "Sa duggu gu njëkk, walla fàtte nga sa baatu jàll ?",
   "sendCode": "Jot code ci e-mail",
   "code": "Code bi nga jot",
   "changePassword": "Soppi baatu jàll bi",
@@ -121,5 +121,15 @@
   "country": "Réew",
   "otherCountry": "Beneen réew",
   "otherCountryHelp": "Tàmbalil ak + ak indicatif bi",
-  "badPhone": "Nimero bi baaxul"
+  "badPhone": "Nimero bi baaxul",
+  "confirmPassword": "Bindaatal baatu jàll bi",
+  "passwordMismatch": "Ñaari baatu jàll yi bokkuñu.",
+  "passwordSaved": "Denc nañu baatu jàll bi.",
+  "tooManyAttempts": "Jéem nga lu bari. Xaaral tuuti, nga jéemaat.",
+  "badCode": "Code bi baaxul walla diiram jeex na.",
+  "samePassword": "Tànnal baatu jàll bu wuute ak bu njëkk bi.",
+  "weakPassword": "Baatu jàll bi dafa néew doole.",
+  "alreadyRegistered": "E-mail bii bindu na ba noppi.",
+  "updateAvailable": "Am na version bu bees.",
+  "download": "Yebbi"
 }

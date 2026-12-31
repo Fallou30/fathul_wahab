@@ -59,31 +59,42 @@ jobs:
             echo "::error::Variables SUPABASE_URL ou SUPABASE_ANON_KEY absentes."
             exit 1
           fi
+          VERSION=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VERSION="${GITHUB_REF_NAME#v}"; fi
           flutter build apk --release --build-number=${{ github.run_number }} \
+            --split-per-abi --target-platform android-arm,android-arm64 \
+            ${VERSION:+--build-name="$VERSION"} --dart-define=APP_VERSION="$VERSION" \
             --dart-define=SUPABASE_URL="$URL" --dart-define=SUPABASE_ANON_KEY="$KEY"
       - name: Signer avec la clé du dahira (si elle est configurée)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk fathoul-wahab.apk
+          OUT=build/app/outputs/flutter-apk
+          cp $OUT/app-arm64-v8a-release.apk fathoul-wahab.apk
+          cp $OUT/app-armeabi-v7a-release.apk fathoul-wahab-ancien.apk
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::Pas de clé : APK d'essai, à désinstaller avant la version suivante."
-            exit 0
+            # Sans la même clé, les mises à jour sont refusées par le téléphone.
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              echo "::error::KEYSTORE_BASE64 absent : version non publiée."; exit 1
+            fi
+            echo "::warning::Pas de clé : APK d'essai."; exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"
           SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$SIGNER" sign --ks "$RUNNER_TEMP/key.jks" --ks-pass env:KEYSTORE_PASSWORD fathoul-wahab.apk
+          for APK in fathoul-wahab*.apk; do
+            "$SIGNER" sign --ks "$RUNNER_TEMP/key.jks" --ks-pass env:KEYSTORE_PASSWORD "$APK"
+          done
           rm "$RUNNER_TEMP/key.jks"
       - uses: actions/upload-artifact@v4
         with:
           name: fathoul-wahab-apk
-          path: fathoul-wahab.apk
+          path: fathoul-wahab*.apk
       - name: Publier la version
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" fathoul-wahab.apk --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" fathoul-wahab*.apk --generate-notes
 
   web:
     needs: database

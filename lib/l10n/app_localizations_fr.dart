@@ -64,7 +64,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get badCredentials => 'E-mail ou mot de passe incorrect.';
 
   @override
-  String get forgot => 'Mot de passe oublié ?';
+  String get forgot => 'Première connexion ou mot de passe oublié ?';
 
   @override
   String get sendCode => 'Recevoir un code par e-mail';
@@ -386,4 +386,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get badPhone => 'Numéro non valide';
+
+  @override
+  String get confirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get passwordMismatch => 'Les mots de passe sont différents.';
+
+  @override
+  String get passwordSaved => 'Mot de passe enregistré.';
+
+  @override
+  String get tooManyAttempts =>
+      'Trop d’essais. Patientez avant de recommencer.';
+
+  @override
+  String get badCode => 'Code incorrect ou expiré.';
+
+  @override
+  String get samePassword =>
+      'Choisissez un mot de passe différent de l’ancien.';
+
+  @override
+  String get weakPassword => 'Mot de passe trop faible.';
+
+  @override
+  String get alreadyRegistered => 'Cet e-mail est déjà inscrit.';
+
+  @override
+  String get updateAvailable => 'Une nouvelle version est disponible.';
+
+  @override
+  String get download => 'Télécharger';
 }

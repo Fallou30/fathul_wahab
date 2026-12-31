@@ -18,7 +18,7 @@
   "consentNeeded": "Votre accord est nécessaire.",
   "error": "Une erreur est survenue. Vérifiez la connexion et réessayez.",
   "badCredentials": "E-mail ou mot de passe incorrect.",
-  "forgot": "Mot de passe oublié ?",
+  "forgot": "Première connexion ou mot de passe oublié ?",
   "sendCode": "Recevoir un code par e-mail",
   "code": "Code reçu par e-mail",
   "changePassword": "Changer le mot de passe",
@@ -149,5 +149,15 @@
   "country": "Pays",
   "otherCountry": "Autre pays",
   "otherCountryHelp": "Commencez par + et l'indicatif",
-  "badPhone": "Numéro non valide"
+  "badPhone": "Numéro non valide",
+  "confirmPassword": "Confirmer le mot de passe",
+  "passwordMismatch": "Les mots de passe sont différents.",
+  "passwordSaved": "Mot de passe enregistré.",
+  "tooManyAttempts": "Trop d’essais. Patientez avant de recommencer.",
+  "badCode": "Code incorrect ou expiré.",
+  "samePassword": "Choisissez un mot de passe différent de l’ancien.",
+  "weakPassword": "Mot de passe trop faible.",
+  "alreadyRegistered": "Cet e-mail est déjà inscrit.",
+  "updateAvailable": "Une nouvelle version est disponible.",
+  "download": "Télécharger"
 }

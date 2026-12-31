@@ -63,7 +63,7 @@ class AppLocalizationsWo extends AppLocalizations {
   String get badCredentials => 'E-mail bi walla baatu jàll bi baaxul.';
 
   @override
-  String get forgot => 'Fàtte nga sa baatu jàll ?';
+  String get forgot => 'Sa duggu gu njëkk, walla fàtte nga sa baatu jàll ?';
 
   @override
   String get sendCode => 'Jot code ci e-mail';
@@ -384,4 +384,34 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get badPhone => 'Nimero bi baaxul';
+
+  @override
+  String get confirmPassword => 'Bindaatal baatu jàll bi';
+
+  @override
+  String get passwordMismatch => 'Ñaari baatu jàll yi bokkuñu.';
+
+  @override
+  String get passwordSaved => 'Denc nañu baatu jàll bi.';
+
+  @override
+  String get tooManyAttempts => 'Jéem nga lu bari. Xaaral tuuti, nga jéemaat.';
+
+  @override
+  String get badCode => 'Code bi baaxul walla diiram jeex na.';
+
+  @override
+  String get samePassword => 'Tànnal baatu jàll bu wuute ak bu njëkk bi.';
+
+  @override
+  String get weakPassword => 'Baatu jàll bi dafa néew doole.';
+
+  @override
+  String get alreadyRegistered => 'E-mail bii bindu na ba noppi.';
+
+  @override
+  String get updateAvailable => 'Am na version bu bees.';
+
+  @override
+  String get download => 'Yebbi';
 }

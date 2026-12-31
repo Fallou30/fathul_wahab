@@ -18,7 +18,7 @@
   "consentNeeded": "موافقتكم ضرورية.",
   "error": "حدث خطأ. تحققوا من الاتصال وأعيدوا المحاولة.",
   "badCredentials": "البريد أو كلمة السر غير صحيحة.",
-  "forgot": "نسيت كلمة السر؟",
+  "forgot": "أول دخول أو نسيت كلمة المرور؟",
   "sendCode": "استلام رمز بالبريد",
   "code": "الرمز المستلم",
   "changePassword": "تغيير كلمة السر",
@@ -121,5 +121,15 @@
   "country": "البلد",
   "otherCountry": "بلد آخر",
   "otherCountryHelp": "ابدأ بـ + ورمز البلد",
-  "badPhone": "رقم غير صالح"
+  "badPhone": "رقم غير صالح",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+  "passwordSaved": "تم حفظ كلمة المرور.",
+  "tooManyAttempts": "محاولات كثيرة. انتظر قليلاً.",
+  "badCode": "الرمز غير صحيح أو منتهي الصلاحية.",
+  "samePassword": "اختر كلمة مرور مختلفة عن السابقة.",
+  "weakPassword": "كلمة المرور ضعيفة.",
+  "alreadyRegistered": "هذا البريد مسجل من قبل.",
+  "updateAvailable": "يتوفر إصدار جديد.",
+  "download": "تنزيل"
 }
