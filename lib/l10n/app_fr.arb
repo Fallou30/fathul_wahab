@@ -159,5 +159,12 @@
   "weakPassword": "Mot de passe trop faible.",
   "alreadyRegistered": "Cet e-mail est déjà inscrit.",
   "updateAvailable": "Une nouvelle version est disponible.",
-  "download": "Télécharger"
+  "download": "Télécharger",
+  "listen": "Écouter",
+  "record": "Enregistrer un message vocal",
+  "stopRecording": "Arrêter et envoyer",
+  "reminderVoices": "Audios des rappels",
+  "voiceHostAssigned": "Vous accueillez le dahira",
+  "voiceHostReminder": "Rappel à l’hôte",
+  "voiceEvent": "Rappel d’un événement"
 }

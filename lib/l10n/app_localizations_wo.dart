@@ -414,4 +414,25 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get download => 'Yebbi';
+
+  @override
+  String get listen => 'Déglu';
+
+  @override
+  String get record => 'Duggal sa baat';
+
+  @override
+  String get stopRecording => 'Taxawal te yónnee';
+
+  @override
+  String get reminderVoices => 'Baati fàttali yi';
+
+  @override
+  String get voiceHostAssigned => 'Yaay dalal daayira ji';
+
+  @override
+  String get voiceHostReminder => 'Fàttali ki dalal';
+
+  @override
+  String get voiceEvent => 'Fàttali xew-xew';
 }

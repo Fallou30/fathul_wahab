@@ -414,4 +414,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get download => 'تنزيل';
+
+  @override
+  String get listen => 'استمع';
+
+  @override
+  String get record => 'سجّل رسالة صوتية';
+
+  @override
+  String get stopRecording => 'أوقف وأرسل';
+
+  @override
+  String get reminderVoices => 'تسجيلات التذكير';
+
+  @override
+  String get voiceHostAssigned => 'ستستضيف الدائرة';
+
+  @override
+  String get voiceHostReminder => 'تذكير المضيف';
+
+  @override
+  String get voiceEvent => 'تذكير بحدث';
 }

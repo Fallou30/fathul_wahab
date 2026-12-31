@@ -7,6 +7,7 @@ import 'common.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'role_cards.dart';
+import 'voice.dart';
 
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
@@ -68,6 +69,7 @@ class SettingsTab extends ConsumerWidget {
       const SizedBox(height: 24),
       if (ref.watch(profileProvider).valueOrNull case final me?) MyPhoneCard(me.phone),
       const HostPreferenceCard(),
+      const ReminderVoices(),
       const SizedBox(height: 32),
       OutlinedButton.icon(
         onPressed: () => context.push('/password'),

@@ -418,4 +418,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get download => 'Télécharger';
+
+  @override
+  String get listen => 'Écouter';
+
+  @override
+  String get record => 'Enregistrer un message vocal';
+
+  @override
+  String get stopRecording => 'Arrêter et envoyer';
+
+  @override
+  String get reminderVoices => 'Audios des rappels';
+
+  @override
+  String get voiceHostAssigned => 'Vous accueillez le dahira';
+
+  @override
+  String get voiceHostReminder => 'Rappel à l’hôte';
+
+  @override
+  String get voiceEvent => 'Rappel d’un événement';
 }

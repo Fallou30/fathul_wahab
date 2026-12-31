@@ -891,6 +891,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Télécharger'**
   String get download;
+
+  /// No description provided for @listen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter'**
+  String get listen;
+
+  /// No description provided for @record.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un message vocal'**
+  String get record;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter et envoyer'**
+  String get stopRecording;
+
+  /// No description provided for @reminderVoices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audios des rappels'**
+  String get reminderVoices;
+
+  /// No description provided for @voiceHostAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous accueillez le dahira'**
+  String get voiceHostAssigned;
+
+  /// No description provided for @voiceHostReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel à l’hôte'**
+  String get voiceHostReminder;
+
+  /// No description provided for @voiceEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel d’un événement'**
+  String get voiceEvent;
 }
 
 class _AppLocalizationsDelegate

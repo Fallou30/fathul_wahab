@@ -131,5 +131,12 @@
   "weakPassword": "Baatu jàll bi dafa néew doole.",
   "alreadyRegistered": "E-mail bii bindu na ba noppi.",
   "updateAvailable": "Am na version bu bees.",
-  "download": "Yebbi"
+  "download": "Yebbi",
+  "listen": "Déglu",
+  "record": "Duggal sa baat",
+  "stopRecording": "Taxawal te yónnee",
+  "reminderVoices": "Baati fàttali yi",
+  "voiceHostAssigned": "Yaay dalal daayira ji",
+  "voiceHostReminder": "Fàttali ki dalal",
+  "voiceEvent": "Fàttali xew-xew"
 }

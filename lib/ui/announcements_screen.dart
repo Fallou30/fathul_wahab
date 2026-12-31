@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data.dart';
 import '../dates.dart';
 import 'common.dart';
+import 'voice.dart';
 import 'notifications_screen.dart';
 
 final announcementsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -90,6 +91,7 @@ class AnnouncementsTab extends ConsumerWidget {
                             ),
                         ]),
                         Text(localized(a, 'body', lang)),
+                        VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id),
                         if (when != null) ...[
                           const SizedBox(height: 8),
                           Text('${formatMoment(when, lang)} · ${a['place']}'),

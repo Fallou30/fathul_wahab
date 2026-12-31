@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data.dart';
 import '../dates.dart';
 import 'common.dart';
+import 'voice.dart';
 
 /// Mises à jour en direct.
 final notificationsProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
@@ -57,6 +58,7 @@ class NotificationsList extends ConsumerWidget {
                   title: Text(notificationText(context, n)),
                   subtitle: Text(formatMoment(
                       DateTime.parse(n['created_at'] as String).toLocal(), lang)),
+                  trailing: VoiceButtons(n['kind'] as String),
                   onTap: () => guard(
                       context,
                       () => db.from('notifications').update(

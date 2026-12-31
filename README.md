@@ -83,3 +83,19 @@ Ajouter dans les **Secrets** GitHub : `KEYSTORE_BASE64` (le texte obtenu) et
 `KEYSTORE_PASSWORD`. Conserver `dahira.jks` et le mot de passe en deux lieux sûrs :
 sans eux, plus de mise à jour possible. Un tag `v1.0.0` publie ensuite l'APK dans Releases
 (lien public seulement si le dépôt est public).
+
+## Ce que chaque acteur a aujourd'hui (phases 1 et 2)
+
+| Acteur | Disponible | Reste à faire |
+| --- | --- | --- |
+| Visiteur | Présentation, demande d'adhésion sans mot de passe | — |
+| Membre | Connexion, mot de passe, annuaire, commissions, langue et thème, annonces avec « je viens / je ne viens pas », planning et « mon tour », échange, notifications, écoute des audios | Notifications push, tâches, cotisations, discussions |
+| Responsable de cellule | Voit les membres de sa cellule et leur téléphone | Annonces à la cellule, présences, tâches |
+| Dieuwrigne et adjoints de commission | Gèrent les membres de leur commission ; le dieuwrigne de commission publie pour elle | Tâches, discussion |
+| Dieuwrigne du dahira | Consulte les fiches, publie, enregistre les audios des rappels | Validation des annonces, suivi des activités |
+| Trésorier, collecteur, commissaire aux comptes | Rôle attribué seulement | Cotisations et collecte (phase 4) |
+| Administrateur | Selon ses droits : adhésions, cellules, commissions, annonces, planning, audios | — |
+| Super admin | Tous les droits, nomme les administrateurs et les rôles | — |
+
+Phase 2, encore ouvert : notifications push (application fermée) et e-mail, annonce avec image ou fichier.
+Audio : exécuter `0005_voix.sql` puis `supabase/voix_storage.sql` dans Supabase.

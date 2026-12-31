@@ -131,5 +131,12 @@
   "weakPassword": "كلمة المرور ضعيفة.",
   "alreadyRegistered": "هذا البريد مسجل من قبل.",
   "updateAvailable": "يتوفر إصدار جديد.",
-  "download": "تنزيل"
+  "download": "تنزيل",
+  "listen": "استمع",
+  "record": "سجّل رسالة صوتية",
+  "stopRecording": "أوقف وأرسل",
+  "reminderVoices": "تسجيلات التذكير",
+  "voiceHostAssigned": "ستستضيف الدائرة",
+  "voiceHostReminder": "تذكير المضيف",
+  "voiceEvent": "تذكير بحدث"
 }

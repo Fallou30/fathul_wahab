@@ -1,0 +1,121 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:cross_file/cross_file.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../data.dart';
+import 'common.dart';
+
+final _player = AudioPlayer();
+
+final clipProvider = FutureProvider.autoDispose.family<String?, String>((ref, key) async {
+  final row = await db.from('voice_clips').select('path').eq('key', key).maybeSingle();
+  return row?['path'] as String?;
+});
+
+/// Haut-parleur pour écouter, micro pour enregistrer (un appui démarre, un autre envoie).
+class VoiceButtons extends ConsumerStatefulWidget {
+  const VoiceButtons(this.clip, {super.key, this.canRecord = false});
+  final String clip;
+  final bool canRecord;
+
+  @override
+  ConsumerState<VoiceButtons> createState() => _VoiceButtonsState();
+}
+
+class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
+  final recorder = AudioRecorder();
+  bool recording = false, busy = false;
+  String extension = 'm4a';
+
+  @override
+  void dispose() {
+    recorder.dispose();
+    super.dispose();
+  }
+
+  Future<void> toggle() async {
+    setState(() => busy = true);
+    await guard(context, () async {
+      if (!recording) {
+        if (!await recorder.hasPermission()) throw StateError('microphone');
+        final aac = await recorder.isEncoderSupported(AudioEncoder.aacLc);
+        extension = aac ? 'm4a' : 'webm';
+        final folder = kIsWeb ? '' : '${(await getTemporaryDirectory()).path}/';
+        await recorder.start(
+            RecordConfig(
+                encoder: aac ? AudioEncoder.aacLc : AudioEncoder.opus,
+                bitRate: 32000,
+                numChannels: 1),
+            path: '${folder}voice.$extension');
+        recording = true;
+      } else {
+        final file = await recorder.stop();
+        recording = false;
+        if (file == null) return;
+        final path =
+            '${db.auth.currentUser!.id}/${DateTime.now().millisecondsSinceEpoch}.$extension';
+        await db.storage.from('voices').uploadBinary(path, await XFile(file).readAsBytes(),
+            fileOptions:
+                FileOptions(contentType: extension == 'm4a' ? 'audio/mp4' : 'audio/webm'));
+        await db.from('voice_clips').upsert(
+            {'key': widget.clip, 'path': path, 'author_id': db.auth.currentUser!.id});
+        ref.invalidate(clipProvider(widget.clip));
+      }
+    });
+    if (mounted) setState(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final path = ref.watch(clipProvider(widget.clip)).valueOrNull;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      if (path != null)
+        IconButton(
+          iconSize: 32,
+          tooltip: context.t.listen,
+          icon: const Icon(Icons.volume_up),
+          onPressed: () => guard(context, () async {
+            final url = await db.storage.from('voices').createSignedUrl(path, 600);
+            await _player.play(UrlSource(url));
+          }),
+        ),
+      if (widget.canRecord)
+        IconButton(
+          tooltip: recording ? context.t.stopRecording : context.t.record,
+          icon: Icon(recording ? Icons.stop_circle : Icons.mic,
+              color: recording ? Colors.red : null),
+          onPressed: busy ? null : toggle,
+        ),
+    ]);
+  }
+}
+
+/// Les rappels répétitifs, enregistrés une fois par un responsable des annonces.
+class ReminderVoices extends ConsumerWidget {
+  const ReminderVoices({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(profileProvider).valueOrNull;
+    final t = context.t;
+    if (me == null || !(me.can('manage_announcements') || me.has('dieuwrigne'))) {
+      return const SizedBox.shrink();
+    }
+    return Card(
+      child: ExpansionTile(title: Text(t.reminderVoices), children: [
+        for (final e in {
+          'thursday': t.nThursday,
+          'host_assigned': t.voiceHostAssigned,
+          'host_reminder': t.voiceHostReminder,
+          'event_reminder': t.voiceEvent,
+        }.entries)
+          ListTile(title: Text(e.value), trailing: VoiceButtons(e.key, canRecord: true)),
+      ]),
+    );
+  }
+}

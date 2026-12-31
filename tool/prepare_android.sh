@@ -7,6 +7,8 @@ MANIFEST=android/app/src/main/AndroidManifest.xml
 # Sans cette permission, l'APK publié ne peut pas accéder à internet.
 grep -q 'android.permission.INTERNET' "$MANIFEST" ||
   sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
+grep -q 'android.permission.RECORD_AUDIO' "$MANIFEST" ||
+  sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application|' "$MANIFEST"
 sed -i 's|android:label="fathoul_wahab"|android:label="Fathoul Wahab"|' "$MANIFEST"
 flutter pub get
 dart run flutter_launcher_icons
