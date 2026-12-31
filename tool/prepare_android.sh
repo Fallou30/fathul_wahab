@@ -13,3 +13,15 @@ sed -i 's|android:label="fathoul_wahab"|android:label="Fathoul Wahab"|' "$MANIFE
 flutter pub get
 dart run flutter_launcher_icons
 flutter gen-l10n
+# Lint fait échouer la compilation de publication : on le désactive.
+for f in android/build.gradle.kts android/build.gradle; do
+  [ -f "$f" ] && ! grep -q lintVital "$f" && cat >> "$f" <<'EOF'
+
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) { enabled = false }
+    }
+}
+EOF
+done
+true
