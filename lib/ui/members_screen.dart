@@ -172,6 +172,8 @@ class _RightsDialogState extends State<RightsDialog> {
     final labels = {
       'manage_members': t.manageMembers,
       'manage_commissions': t.manageCommissions,
+      'manage_announcements': t.manageAnnouncements,
+      'manage_planning': t.managePlanning,
     };
     return AlertDialog(
       title: Text(widget.member.fullName),

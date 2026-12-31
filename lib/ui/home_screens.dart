@@ -3,40 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
 import 'common.dart';
-import 'commissions_screen.dart';
-import 'members_screen.dart';
+import 'planning_screen.dart';
 import 'role_cards.dart';
-
-class Shell extends StatefulWidget {
-  const Shell({super.key});
-
-  @override
-  State<Shell> createState() => _ShellState();
-}
-
-class _ShellState extends State<Shell> {
-  int index = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    final titles = [t.home, t.members, t.commissions, t.settings];
-    const pages = [HomeTab(), MembersTab(), CommissionsTab(), SettingsTab()];
-    const icons = [Icons.home, Icons.people, Icons.groups, Icons.settings];
-    return Scaffold(
-      appBar: AppBar(title: Text(titles[index])),
-      body: pages[index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (i) => setState(() => index = i),
-        destinations: [
-          for (var i = 0; i < 4; i++)
-            NavigationDestination(icon: Icon(icons[i]), label: titles[i]),
-        ],
-      ),
-    );
-  }
-}
 
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
@@ -56,12 +24,13 @@ class HomeTab extends ConsumerWidget {
           Text(t.greeting),
           Text(me.fullName, style: Theme.of(context).textTheme.headlineMedium),
           if (me.adminTitle != null) Text(me.adminTitle!),
+          const NextHostingCard(),
           const SizedBox(height: 16),
           Text(t.myCommissions, style: Theme.of(context).textTheme.titleMedium),
           if (mine.isEmpty) ListTile(title: Text(t.none)),
           for (final c in mine)
             Card(
-              child: ListTile(title: Text(c.name), subtitle: Text(roleNames[c.roles[me.id]]!)),
+              child: ListTile(title: Text(c.label(Localizations.localeOf(context).languageCode)), subtitle: Text(roleNames[c.roles[me.id]]!)),
             ),
           const SizedBox(height: 16),
           const RoleCards(),
@@ -94,6 +63,8 @@ class SettingsTab extends ConsumerWidget {
         ],
         onChanged: (m) => ref.read(settingsProvider.notifier).setTheme(m!),
       ),
+      const SizedBox(height: 24),
+      const HostPreferenceCard(),
       const SizedBox(height: 32),
       OutlinedButton.icon(
         onPressed: () => db.auth.signOut(),

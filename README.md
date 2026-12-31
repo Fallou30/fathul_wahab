@@ -1,4 +1,4 @@
-# Fathoul Wahab — فتح الوهاب (phase 1, version 0.2.0)
+# Fathoul Wahab — فتح الوهاب (phases 1 et 2, version 0.3.0)
 
 Adhésion validée par un administrateur, connexion par e-mail, rôles, commissions,
 français / arabe / wolof, thème clair ou sombre.
@@ -41,6 +41,19 @@ Créer un dépôt, puis dans Git Bash, depuis ce dossier :
 
 Dans le dépôt : Settings > Secrets and variables > Actions > onglet **Variables** :
 `SUPABASE_URL` et `SUPABASE_ANON_KEY`.
+
+## Phase 2 : base de données
+Dans le SQL Editor, exécuter `supabase/migrations/0003_annonces_planning.sql`, puis
+`supabase/cron.sql` (rappels chaque matin à 9 h).
+
+Qui accueille : chaque membre coche « Je peux accueillir » dans Réglages. La commission
+Organisation (ou un admin ayant ce droit) propose le planning, l'ajuste, puis le publie.
+
+## Version web (iPhone)
+1. GitHub > Settings > Pages > Source : **GitHub Actions** (une seule fois).
+2. Pousser sur `main` : la version web est construite et mise en ligne sur
+   https://fallou30.github.io/fathul_wahab/
+3. Sur iPhone : ouvrir ce lien dans Safari, Partager > « Sur l'écran d'accueil ».
 
 ## Lancer en local (Windows, Git Bash)
 Il faut Flutter et Android Studio (SDK Android) installés ; `flutter doctor` doit être vert.

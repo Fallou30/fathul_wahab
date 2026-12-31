@@ -35,12 +35,19 @@ class Commission {
   Commission(Map<String, dynamic> m)
       : id = m['id'] as String,
         name = m['name'] as String,
+        key = m['key'] as String?,
+        nameAr = m['name_ar'] as String?,
+        nameWo = m['name_wo'] as String?,
         roles = {
           for (final r in (m['commission_members'] ?? const []) as List)
             (r as Map)['member_id'] as String: r['role'] as String,
         };
 
   final String id, name;
+  final String? key, nameAr, nameWo;
+
+  String label(String lang) =>
+      (lang == 'ar' ? nameAr : lang == 'wo' ? nameWo : null) ?? name;
 
   /// identifiant du membre -> head, deputy ou member
   final Map<String, String> roles;
@@ -73,7 +80,7 @@ final directoryProvider = FutureProvider.autoDispose<List<Profile>>((ref) async 
 final commissionsProvider = FutureProvider.autoDispose<List<Commission>>((ref) async {
   final rows = await db
       .from('commissions')
-      .select('id, name, commission_members(member_id, role)')
+      .select('id, name, key, name_ar, name_wo, commission_members(member_id, role)')
       .order('name');
   return rows.map(Commission.new).toList();
 });

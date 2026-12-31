@@ -6,7 +6,7 @@ import 'data.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/wolof_fallback.dart';
 import 'ui/auth_screens.dart';
-import 'ui/home_screens.dart';
+import 'ui/shell.dart';
 import 'ui/welcome_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {

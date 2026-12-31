@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data.dart';
+import '../dates.dart';
+import 'common.dart';
+
+/// Mises à jour en direct.
+final notificationsProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
+  final id = ref.watch(userIdProvider).valueOrNull ?? db.auth.currentUser?.id;
+  if (id == null) return Stream.value(const []);
+  return db
+      .from('notifications')
+      .stream(primaryKey: ['id'])
+      .eq('member_id', id)
+      .order('created_at', ascending: false)
+      .limit(50);
+});
+
+/// Le texte dans la langue choisie, ou en français s'il n'est pas traduit.
+String localized(Map<String, dynamic> m, String field, String lang) {
+  final value = (m['${field}_$lang'] ?? '') as String;
+  return value.isNotEmpty ? value : (m['${field}_fr'] ?? '') as String;
+}
+
+String notificationText(BuildContext context, Map<String, dynamic> n) {
+  final t = context.t;
+  final lang = Localizations.localeOf(context).languageCode;
+  final data = Map<String, dynamic>.from((n['data'] ?? const {}) as Map);
+  final date = data['date'] == null
+      ? ''
+      : formatDay(DateTime.parse(data['date'] as String), lang);
+  return switch (n['kind']) {
+    'host_assigned' => t.nHostAssigned(date),
+    'host_reminder' => t.nHostReminder(date),
+    'thursday' => t.nThursday,
+    'event_reminder' => t.nEventReminder(localized(data, 'title', lang)),
+    _ => localized(data, 'title', lang),
+  };
+}
+
+class NotificationsList extends ConsumerWidget {
+  const NotificationsList({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = Localizations.localeOf(context).languageCode;
+    return Loaded<List<Map<String, dynamic>>>(
+      ref.watch(notificationsProvider),
+      onRetry: () => ref.invalidate(notificationsProvider),
+      (list) => list.isEmpty
+          ? Center(child: Text(context.t.noNotifications))
+          : ListView(children: [
+              for (final n in list)
+                ListTile(
+                  leading: Icon(n['read_at'] == null ? Icons.circle : Icons.check, size: 14),
+                  title: Text(notificationText(context, n)),
+                  subtitle: Text(formatMoment(
+                      DateTime.parse(n['created_at'] as String).toLocal(), lang)),
+                  onTap: () => guard(
+                      context,
+                      () => db.from('notifications').update(
+                          {'read_at': DateTime.now().toIso8601String()}).eq('id', n['id'] as int)),
+                ),
+            ]),
+    );
+  }
+}

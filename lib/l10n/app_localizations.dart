@@ -561,6 +561,252 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce rôle est enregistré. La gestion des cotisations arrive en phase 4.'**
   String get moneyHelp;
+
+  /// No description provided for @announcements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonces'**
+  String get announcements;
+
+  /// No description provided for @planning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planning'**
+  String get planning;
+
+  /// No description provided for @notifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @noAnnouncements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune annonce.'**
+  String get noAnnouncements;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification.'**
+  String get noNotifications;
+
+  /// No description provided for @newAnnouncement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle annonce'**
+  String get newAnnouncement;
+
+  /// No description provided for @title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get title;
+
+  /// No description provided for @message.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @optionalIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traduction facultative'**
+  String get optionalIn;
+
+  /// No description provided for @audience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour qui ?'**
+  String get audience;
+
+  /// No description provided for @everyone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le dahira'**
+  String get everyone;
+
+  /// No description provided for @eventDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de l\'événement (facultative)'**
+  String get eventDate;
+
+  /// No description provided for @place.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu'**
+  String get place;
+
+  /// No description provided for @publish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get publish;
+
+  /// No description provided for @delete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get delete;
+
+  /// No description provided for @coming.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je viens'**
+  String get coming;
+
+  /// No description provided for @notComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absent'**
+  String get notComing;
+
+  /// No description provided for @comingCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présents : {count}'**
+  String comingCount(String count);
+
+  /// No description provided for @myTurn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon tour'**
+  String get myTurn;
+
+  /// No description provided for @atYourHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez vous'**
+  String get atYourHome;
+
+  /// No description provided for @iConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je confirme'**
+  String get iConfirm;
+
+  /// No description provided for @confirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmé'**
+  String get confirmed;
+
+  /// No description provided for @askSwap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échanger'**
+  String get askSwap;
+
+  /// No description provided for @swapAsked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échange demandé'**
+  String get swapAsked;
+
+  /// No description provided for @skipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de dahira'**
+  String get skipped;
+
+  /// No description provided for @skipWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauter cette semaine'**
+  String get skipWeek;
+
+  /// No description provided for @changeHost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer d\'hôte'**
+  String get changeHost;
+
+  /// No description provided for @generate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer le planning'**
+  String get generate;
+
+  /// No description provided for @publishPlanning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier le planning'**
+  String get publishPlanning;
+
+  /// No description provided for @draft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon : visible par les organisateurs seulement'**
+  String get draft;
+
+  /// No description provided for @noPlanning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planning pas encore publié.'**
+  String get noPlanning;
+
+  /// No description provided for @canHost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je peux accueillir le dahira'**
+  String get canHost;
+
+  /// No description provided for @address.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get address;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get saved;
+
+  /// No description provided for @manageAnnouncements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier les annonces'**
+  String get manageAnnouncements;
+
+  /// No description provided for @managePlanning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer le planning des dahiras'**
+  String get managePlanning;
+
+  /// No description provided for @nHostAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez le dahira le {date}.'**
+  String nHostAssigned(String date);
+
+  /// No description provided for @nHostReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel : le dahira est chez vous le {date}.'**
+  String nHostReminder(String date);
+
+  /// No description provided for @nThursday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain jeudi : n\'oubliez pas vos 100 francs.'**
+  String get nThursday;
+
+  /// No description provided for @nEventReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain : {title}'**
+  String nEventReminder(String title);
 }
 
 class _AppLocalizationsDelegate

@@ -76,5 +76,74 @@
   "cellLeader": "Responsable de cellule",
   "adminHelp": "Vous gérez les adhésions ou les commissions selon vos droits.",
   "dieuwrigneHelp": "Vous consultez toutes les fiches des membres. Les annonces arrivent en phase 2.",
-  "moneyHelp": "Ce rôle est enregistré. La gestion des cotisations arrive en phase 4."
+  "moneyHelp": "Ce rôle est enregistré. La gestion des cotisations arrive en phase 4.",
+  "announcements": "Annonces",
+  "planning": "Planning",
+  "notifications": "Notifications",
+  "noAnnouncements": "Aucune annonce.",
+  "noNotifications": "Aucune notification.",
+  "newAnnouncement": "Nouvelle annonce",
+  "title": "Titre",
+  "message": "Message",
+  "optionalIn": "Traduction facultative",
+  "audience": "Pour qui ?",
+  "everyone": "Tout le dahira",
+  "eventDate": "Date de l'événement (facultative)",
+  "place": "Lieu",
+  "publish": "Publier",
+  "delete": "Supprimer",
+  "coming": "Je viens",
+  "notComing": "Absent",
+  "comingCount": "Présents : {count}",
+  "@comingCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "myTurn": "Mon tour",
+  "atYourHome": "Chez vous",
+  "iConfirm": "Je confirme",
+  "confirmed": "Confirmé",
+  "askSwap": "Échanger",
+  "swapAsked": "Échange demandé",
+  "skipped": "Pas de dahira",
+  "skipWeek": "Sauter cette semaine",
+  "changeHost": "Changer d'hôte",
+  "generate": "Proposer le planning",
+  "publishPlanning": "Publier le planning",
+  "draft": "Brouillon : visible par les organisateurs seulement",
+  "noPlanning": "Planning pas encore publié.",
+  "canHost": "Je peux accueillir le dahira",
+  "address": "Adresse",
+  "save": "Enregistrer",
+  "saved": "Enregistré",
+  "manageAnnouncements": "Publier les annonces",
+  "managePlanning": "Gérer le planning des dahiras",
+  "nHostAssigned": "Vous recevez le dahira le {date}.",
+  "@nHostAssigned": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nHostReminder": "Rappel : le dahira est chez vous le {date}.",
+  "@nHostReminder": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nThursday": "Demain jeudi : n'oubliez pas vos 100 francs.",
+  "nEventReminder": "Demain : {title}",
+  "@nEventReminder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

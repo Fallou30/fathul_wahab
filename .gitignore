@@ -10,3 +10,4 @@ android/
 .flutter-plugins*
 *.iml
 .idea/
+web/

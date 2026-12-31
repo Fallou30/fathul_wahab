@@ -243,4 +243,135 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get moneyHelp =>
       'Ce rôle est enregistré. La gestion des cotisations arrive en phase 4.';
+
+  @override
+  String get announcements => 'Annonces';
+
+  @override
+  String get planning => 'Planning';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get noAnnouncements => 'Aucune annonce.';
+
+  @override
+  String get noNotifications => 'Aucune notification.';
+
+  @override
+  String get newAnnouncement => 'Nouvelle annonce';
+
+  @override
+  String get title => 'Titre';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get optionalIn => 'Traduction facultative';
+
+  @override
+  String get audience => 'Pour qui ?';
+
+  @override
+  String get everyone => 'Tout le dahira';
+
+  @override
+  String get eventDate => 'Date de l\'événement (facultative)';
+
+  @override
+  String get place => 'Lieu';
+
+  @override
+  String get publish => 'Publier';
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get coming => 'Je viens';
+
+  @override
+  String get notComing => 'Absent';
+
+  @override
+  String comingCount(String count) {
+    return 'Présents : $count';
+  }
+
+  @override
+  String get myTurn => 'Mon tour';
+
+  @override
+  String get atYourHome => 'Chez vous';
+
+  @override
+  String get iConfirm => 'Je confirme';
+
+  @override
+  String get confirmed => 'Confirmé';
+
+  @override
+  String get askSwap => 'Échanger';
+
+  @override
+  String get swapAsked => 'Échange demandé';
+
+  @override
+  String get skipped => 'Pas de dahira';
+
+  @override
+  String get skipWeek => 'Sauter cette semaine';
+
+  @override
+  String get changeHost => 'Changer d\'hôte';
+
+  @override
+  String get generate => 'Proposer le planning';
+
+  @override
+  String get publishPlanning => 'Publier le planning';
+
+  @override
+  String get draft => 'Brouillon : visible par les organisateurs seulement';
+
+  @override
+  String get noPlanning => 'Planning pas encore publié.';
+
+  @override
+  String get canHost => 'Je peux accueillir le dahira';
+
+  @override
+  String get address => 'Adresse';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get saved => 'Enregistré';
+
+  @override
+  String get manageAnnouncements => 'Publier les annonces';
+
+  @override
+  String get managePlanning => 'Gérer le planning des dahiras';
+
+  @override
+  String nHostAssigned(String date) {
+    return 'Vous recevez le dahira le $date.';
+  }
+
+  @override
+  String nHostReminder(String date) {
+    return 'Rappel : le dahira est chez vous le $date.';
+  }
+
+  @override
+  String get nThursday => 'Demain jeudi : n\'oubliez pas vos 100 francs.';
+
+  @override
+  String nEventReminder(String title) {
+    return 'Demain : $title';
+  }
 }

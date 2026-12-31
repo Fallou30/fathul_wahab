@@ -1,4 +1,4 @@
-name: APK Android
+name: APK Android et Web
 
 on:
   push:
@@ -26,7 +26,8 @@ jobs:
           PGPASSWORD: postgres
         run: >
           cat supabase/tests/stub_supabase.sql supabase/migrations/*.sql
-          supabase/tests/phase1_test.sql supabase/tests/phase1b_test.sql |
+          supabase/tests/phase1_test.sql supabase/tests/phase1b_test.sql
+          supabase/tests/phase2_test.sql |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f -
 
   apk:
@@ -83,3 +84,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" fathoul-wahab.apk --generate-notes
+
+  web:
+    needs: database
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash tool/prepare_web.sh
+      - name: Construire la version web
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          URL=$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]')
+          KEY=$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '[:space:]')
+          flutter build web --release --base-href "/${{ github.event.repository.name }}/" \
+            --dart-define=SUPABASE_URL="$URL" --dart-define=SUPABASE_ANON_KEY="$KEY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -241,4 +241,135 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get moneyHelp =>
       'تم تسجيل هذا الدور. تسيير المساهمات في المرحلة الرابعة.';
+
+  @override
+  String get announcements => 'الإعلانات';
+
+  @override
+  String get planning => 'البرنامج';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get noAnnouncements => 'لا توجد إعلانات.';
+
+  @override
+  String get noNotifications => 'لا توجد إشعارات.';
+
+  @override
+  String get newAnnouncement => 'إعلان جديد';
+
+  @override
+  String get title => 'العنوان';
+
+  @override
+  String get message => 'الرسالة';
+
+  @override
+  String get optionalIn => 'ترجمة اختيارية';
+
+  @override
+  String get audience => 'لمن؟';
+
+  @override
+  String get everyone => 'الدائرة كلها';
+
+  @override
+  String get eventDate => 'تاريخ الحدث (اختياري)';
+
+  @override
+  String get place => 'المكان';
+
+  @override
+  String get publish => 'نشر';
+
+  @override
+  String get delete => 'مسح';
+
+  @override
+  String get coming => 'سأحضر';
+
+  @override
+  String get notComing => 'لن أحضر';
+
+  @override
+  String comingCount(String count) {
+    return 'الحاضرون: $count';
+  }
+
+  @override
+  String get myTurn => 'دوري';
+
+  @override
+  String get atYourHome => 'في بيتكم';
+
+  @override
+  String get iConfirm => 'أؤكد';
+
+  @override
+  String get confirmed => 'مؤكد';
+
+  @override
+  String get askSwap => 'طلب تبديل';
+
+  @override
+  String get swapAsked => 'طُلب التبديل';
+
+  @override
+  String get skipped => 'لا توجد دائرة';
+
+  @override
+  String get skipWeek => 'إلغاء هذا الأسبوع';
+
+  @override
+  String get changeHost => 'تغيير المضيف';
+
+  @override
+  String get generate => 'اقتراح البرنامج';
+
+  @override
+  String get publishPlanning => 'نشر البرنامج';
+
+  @override
+  String get draft => 'مسودة: يراها المنظمون فقط';
+
+  @override
+  String get noPlanning => 'لم يُنشر البرنامج بعد.';
+
+  @override
+  String get canHost => 'يمكنني استضافة الدائرة';
+
+  @override
+  String get address => 'العنوان السكني';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String get manageAnnouncements => 'نشر الإعلانات';
+
+  @override
+  String get managePlanning => 'تسيير برنامج الدائرة';
+
+  @override
+  String nHostAssigned(String date) {
+    return 'ستستضيفون الدائرة يوم $date.';
+  }
+
+  @override
+  String nHostReminder(String date) {
+    return 'تذكير: الدائرة في بيتكم يوم $date.';
+  }
+
+  @override
+  String get nThursday => 'غدا الخميس: لا تنسوا 100 فرنك.';
+
+  @override
+  String nEventReminder(String title) {
+    return 'غدا: $title';
+  }
 }

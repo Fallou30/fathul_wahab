@@ -241,4 +241,135 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get moneyHelp => 'Sa wàll bindu na. Saytu xaalis dina ñëw ci kanam.';
+
+  @override
+  String get announcements => 'Yégle yi';
+
+  @override
+  String get planning => 'Waxtu wi';
+
+  @override
+  String get notifications => 'Xibaar yi';
+
+  @override
+  String get noAnnouncements => 'Amul yégle.';
+
+  @override
+  String get noNotifications => 'Amul xibaar.';
+
+  @override
+  String get newAnnouncement => 'Yégle bu bees';
+
+  @override
+  String get title => 'Bopp bi';
+
+  @override
+  String get message => 'Bataaxal';
+
+  @override
+  String get optionalIn => 'Tekki (du faratala)';
+
+  @override
+  String get audience => 'Ñan la ?';
+
+  @override
+  String get everyone => 'Daayira ji yépp';
+
+  @override
+  String get eventDate => 'Bésu xew-xew bi (du faratala)';
+
+  @override
+  String get place => 'Barab';
+
+  @override
+  String get publish => 'Yégle';
+
+  @override
+  String get delete => 'Far';
+
+  @override
+  String get coming => 'Dinaa ñëw';
+
+  @override
+  String get notComing => 'Duma ñëw';
+
+  @override
+  String comingCount(String count) {
+    return 'Ñiy ñëw : $count';
+  }
+
+  @override
+  String get myTurn => 'Sama tour';
+
+  @override
+  String get atYourHome => 'Sa kër';
+
+  @override
+  String get iConfirm => 'Nangu naa';
+
+  @override
+  String get confirmed => 'Nangu na';
+
+  @override
+  String get askSwap => 'Weccoo';
+
+  @override
+  String get swapAsked => 'Laaj nañu weccoo';
+
+  @override
+  String get skipped => 'Amul daayira';
+
+  @override
+  String get skipWeek => 'Tëb ayubés bii';
+
+  @override
+  String get changeHost => 'Soppi kër gi';
+
+  @override
+  String get generate => 'Waajal planning bi';
+
+  @override
+  String get publishPlanning => 'Yégle planning bi';
+
+  @override
+  String get draft => 'Brouillon : ñiy waajal rek ñoo ko gis';
+
+  @override
+  String get noPlanning => 'Planning bi yéglewuñu ko.';
+
+  @override
+  String get canHost => 'Mën naa dalal daayira ji';
+
+  @override
+  String get address => 'Adrees';
+
+  @override
+  String get save => 'Denc';
+
+  @override
+  String get saved => 'Denc nañu ko';
+
+  @override
+  String get manageAnnouncements => 'Yégle';
+
+  @override
+  String get managePlanning => 'Saytu planning bi';
+
+  @override
+  String nHostAssigned(String date) {
+    return 'Yaay dalal daayira ji $date.';
+  }
+
+  @override
+  String nHostReminder(String date) {
+    return 'Fàttali : daayira ji sa kër la $date.';
+  }
+
+  @override
+  String get nThursday => 'Suba alxamis : bul fàtte sa 100 F.';
+
+  @override
+  String nEventReminder(String title) {
+    return 'Suba : $title';
+  }
 }

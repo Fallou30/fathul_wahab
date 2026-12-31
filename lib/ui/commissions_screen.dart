@@ -59,7 +59,7 @@ class CommissionsTab extends ConsumerWidget {
                 final head = const ['head', 'deputy'].contains(c.roles[me?.id]);
                 return Card(
                   child: ExpansionTile(
-                    title: Text(c.name),
+                    title: Text(c.label(Localizations.localeOf(context).languageCode)),
                     subtitle: Text('${c.roles.length} · ${t.members}'),
                     children: [
                       for (final r in c.roles.entries)
