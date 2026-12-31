@@ -999,6 +999,15 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} action(s) refusée(s) par le serveur.'**
   String syncRefused(String n);
+  /// Notifications sur ce téléphone
+  String get pushChannel;
+
+  /// Notifications par e-mail
+  String get emailChannel;
+
+  /// Mois où je ne peux pas accueillir
+  String get blockedMonths;
+
 }
 
 class _AppLocalizationsDelegate

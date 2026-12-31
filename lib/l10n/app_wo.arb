@@ -170,5 +170,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushChannel": "Yégle ci telefon bi",
+  "emailChannel": "Yégle ci e-mail",
+  "blockedMonths": "Weer yi ma mënul dalal"
 }

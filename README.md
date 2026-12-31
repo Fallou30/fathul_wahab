@@ -22,10 +22,11 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Image ou PDF dans une annonce, partage WhatsApp
 - 🧪 Notifications push (Android et web)
 - 🧪 Mode hors connexion avec file d'attente
-- ⬜ E-mails de notification, choix des canaux
-- ⬜ Annonces par cellule ou par rôle, validation des annonces
+- 🧪 E-mails de notification, choix des canaux (téléphone, e-mail)
+- 🧪 Annonces par cellule ou par rôle
+- 🧪 Mois impossibles pour accueillir
+- ⬜ Validation des annonces
 - ⬜ Événements récurrents, rappels réglables
-- ⬜ Mois impossibles pour accueillir
 
 ### Phases suivantes (⬜)
 3. Catégories et tâches, présences par cellule
@@ -40,8 +41,8 @@ Flutter, Supabase, Firebase Cloud Messaging.
 | Acteur | Disponible | À faire |
 | --- | --- | --- |
 | Visiteur | Présentation, demande d'adhésion | Photo, cellule souhaitée |
-| Membre | Annuaire, commissions, annonces, planning, notifications, audios | E-mails, tâches, cotisations, discussions |
-| Responsable de cellule | Voit ses membres et leurs téléphones | Annonces à la cellule, présences, tâches |
+| Membre | Annuaire, commissions, annonces, planning, notifications, e-mails, audios | Tâches, cotisations, discussions |
+| Responsable de cellule | Voit ses membres et leurs téléphones, publie pour sa cellule | Présences, tâches |
 | Dieuwrigne et adjoints de commission | Gèrent les membres ; publient pour la commission | Tâches, discussion |
 | Dieuwrigne du dahira | Consulte les fiches, publie, enregistre les audios | Validation des annonces, suivi |
 | Trésorier | Rôle attribué | Paiements, campagnes, dépenses |
@@ -53,7 +54,8 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0007`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0008`.
+   Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
 4. JWT : « Access token expiry » = `604800` (usage hors connexion).
@@ -84,8 +86,25 @@ Flutter, Supabase, Firebase Cloud Messaging.
        create trigger push_notification after insert on public.notifications
          for each row execute function public.push_notification();
 
+### E-mails de notification
+La fonction `push` envoie aussi un e-mail pour les annonces, les tours d'accueil et les événements
+(pas pour le rappel du jeudi). Chaque membre peut le désactiver dans les réglages.
+1. Brevo > SMTP & API > **API Keys** : créer une clé (différente de la clé SMTP).
+2. Supabase > Edge Functions > Secrets : `BREVO_API_KEY` et `EMAIL_FROM` (expéditeur vérifié dans Brevo).
+3. Redéployer la fonction (commande ci-dessus, étape 4).
+
+**Limite gratuite : 300 e-mails par jour**, partagés avec les codes « mot de passe oublié ».
+Une annonce à 100 membres en consomme 100. Au-delà, les e-mails ne partent plus ce jour-là.
+
+### Règles des annonces et du planning
+- Tout le dahira ou un rôle : administrateurs des annonces et dieuwrigne du dahira.
+- Commission : ses dieuwrigne et adjoints. Cellule : son responsable.
+- La proposition de planning évite les mois cochés par chaque membre. « Semaine sans dahira »
+  et le changement manuel d'hôte n'en tiennent pas compte : vérifier avant de publier.
+
 ## 4. Développement et publication
 - Lancer : `env.json` (copie de `env.example.json`), puis `bash tool/run_local.sh`.
+- Les règles de la base sont testées par `supabase/tests/`, à chaque envoi sur GitHub.
 - GitHub > Variables : `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
 - GitHub > Secrets : `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`.
   Garder `dahira.jks` et son mot de passe en deux lieux sûrs : sans eux, plus de mise à jour.

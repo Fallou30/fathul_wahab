@@ -481,4 +481,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String syncRefused(String n) {
     return '$n action(s) refusée(s) par le serveur.';
   }
+
+  @override
+  String get pushChannel => 'Notifications sur ce téléphone';
+
+  @override
+  String get emailChannel => 'Notifications par e-mail';
+
+  @override
+  String get blockedMonths => 'Mois où je ne peux pas accueillir';
 }

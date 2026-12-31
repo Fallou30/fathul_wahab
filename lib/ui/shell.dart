@@ -28,6 +28,19 @@ class _ShellState extends ConsumerState<Shell> {
   void initState() {
     super.initState();
     if (!kIsWeb) startPush();
+    saveLanguage();
+  }
+
+  /// La langue des e-mails et des notifications est celle de l'application.
+  Future<void> saveLanguage() async {
+    final id = db.auth.currentUser?.id;
+    if (id == null) return;
+    final code = ref.read(settingsProvider).locale.languageCode;
+    try {
+      await db.from('profiles').update({'lang': code}).eq('id', id);
+    } catch (e) {
+      debugPrint('$e'); // Hors connexion ou base pas à jour : sans gravité.
+    }
   }
 
   @override
@@ -40,7 +53,10 @@ class _ShellState extends ConsumerState<Shell> {
             .length ??
         0;
     // Les notifications suivent la langue choisie.
-    ref.listen(settingsProvider.select((s) => s.locale), (_, __) => startPush());
+    ref.listen(settingsProvider.select((s) => s.locale), (_, __) {
+      startPush();
+      saveLanguage();
+    });
     // Petit message à l'écran quand une notification arrive.
     ref.listen(notificationsProvider, (before, after) {
       final old = before?.valueOrNull, now = after.valueOrNull;

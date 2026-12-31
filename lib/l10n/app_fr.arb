@@ -198,5 +198,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushChannel": "Notifications sur ce téléphone",
+  "emailChannel": "Notifications par e-mail",
+  "blockedMonths": "Mois où je ne peux pas accueillir"
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data.dart';
 import 'common.dart';
+import 'notification_prefs.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'role_cards.dart';
@@ -68,6 +69,7 @@ class SettingsTab extends ConsumerWidget {
       ),
       const SizedBox(height: 24),
       if (ref.watch(profileProvider).valueOrNull case final me?) MyPhoneCard(me.phone),
+      const NotificationPrefsCard(),
       const HostPreferenceCard(),
       const ReminderVoices(),
       const SizedBox(height: 32),

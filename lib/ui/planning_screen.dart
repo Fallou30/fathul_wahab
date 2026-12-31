@@ -185,6 +185,7 @@ class HostPreferenceCard extends StatefulWidget {
 class _HostPreferenceCardState extends State<HostPreferenceCard> {
   final address = TextEditingController();
   bool available = false, ready = false;
+  final blocked = <int>{};
 
   @override
   void initState() {
@@ -203,6 +204,7 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
       setState(() {
         available = (row?['available'] ?? false) as bool;
         address.text = (row?['address'] ?? '') as String;
+        blocked.addAll(List<int>.from((row?['blocked_months'] ?? const []) as List));
         ready = true;
       });
     } catch (e) {
@@ -230,8 +232,19 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
             contentPadding: EdgeInsets.zero,
             onChanged: (v) => setState(() => available = v),
           ),
-          if (available)
+          if (available) ...[
             TextField(controller: address, decoration: InputDecoration(labelText: t.address)),
+            const SizedBox(height: 12),
+            Text(t.blockedMonths),
+            Wrap(spacing: 8, children: [
+              for (var m = 1; m <= 12; m++)
+                FilterChip(
+                  label: Text(monthName(m, Localizations.localeOf(context).languageCode)),
+                  selected: blocked.contains(m),
+                  onSelected: (v) => setState(() => v ? blocked.add(m) : blocked.remove(m)),
+                ),
+            ]),
+          ],
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () async {
@@ -243,6 +256,7 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
                         'member_id': db.auth.currentUser!.id,
                         'available': available,
                         'address': address.text.trim(),
+                        'blocked_months': blocked.toList()..sort(),
                       }));
               if (ok) messenger.showSnackBar(SnackBar(content: Text(saved)));
             },

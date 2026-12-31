@@ -475,4 +475,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String syncRefused(String n) {
     return 'رُفضت: $n';
   }
+
+  @override
+  String get pushChannel => 'إشعارات على الهاتف';
+
+  @override
+  String get emailChannel => 'إشعارات بالبريد الإلكتروني';
+
+  @override
+  String get blockedMonths => 'الأشهر التي لا يمكنني فيها الاستضافة';
 }

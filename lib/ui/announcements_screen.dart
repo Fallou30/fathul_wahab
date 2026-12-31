@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data.dart';
 import '../dates.dart';
 import 'attachment.dart';
+import 'cells.dart';
 import 'common.dart';
 import 'voice.dart';
 import 'notifications_screen.dart';
@@ -33,7 +34,27 @@ class AnnouncementsTab extends ConsumerWidget {
     final led = commissions
         .where((c) => const ['head', 'deputy'].contains(c.roles[me?.id]))
         .toList();
-    final targets = everywhere ? commissions : led;
+    final cells = ref.watch(cellsProvider).valueOrNull ?? const <Cell>[];
+    final ledCells = cells.where((c) => c.leaderId == me?.id).toList();
+    final duties = dutyLabels(context);
+    // Destinataires possibles : « colonne:valeur », vide pour tout le dahira.
+    final targets = <(String, String)>[
+      if (everywhere) ('', t.everyone),
+      for (final c in everywhere ? commissions : led) ('commission_id:${c.id}', c.label(lang)),
+      for (final c in everywhere ? cells : ledCells) ('cell_id:${c.id}', '${t.cell} : ${c.name}'),
+      if (everywhere)
+        for (final e in duties.entries) ('duty:${e.key}', e.value),
+    ];
+    String? audienceOf(Map<String, dynamic> a) {
+      if (a['duty'] != null) return duties[a['duty']];
+      for (final c in cells) {
+        if (c.id == a['cell_id']) return '${t.cell} : ${c.name}';
+      }
+      for (final c in commissions) {
+        if (c.id == a['commission_id']) return c.label(lang);
+      }
+      return null;
+    }
 
     Future<void> run(Future<void> Function() action) async {
       await guard(context, action);
@@ -41,14 +62,14 @@ class AnnouncementsTab extends ConsumerWidget {
     }
 
     return Scaffold(
-      floatingActionButton: !everywhere && led.isEmpty
+      floatingActionButton: targets.isEmpty
           ? null
           : FloatingActionButton.extended(
               icon: const Icon(Icons.add),
               label: Text(t.newAnnouncement),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => AnnouncementForm(targets, everyone: everywhere)));
+                    builder: (_) => AnnouncementForm(targets)));
                 ref.invalidate(announcementsProvider);
               },
             ),
@@ -71,8 +92,10 @@ class AnnouncementsTab extends ConsumerWidget {
                   final when = a['event_at'] == null
                       ? null
                       : DateTime.parse(a['event_at'] as String).toLocal();
-                  final canDelete =
-                      everywhere || led.any((c) => c.id == a['commission_id']);
+                  final canDelete = everywhere ||
+                      led.any((c) => c.id == a['commission_id']) ||
+                      ledCells.any((c) => c.id == a['cell_id']);
+                  final audience = audienceOf(a);
                   Future<void> answer(bool coming) => run(() => db
                       .from('event_responses')
                       .upsert({'announcement_id': a['id'], 'member_id': me!.id, 'coming': coming}));
@@ -108,6 +131,8 @@ class AnnouncementsTab extends ConsumerWidget {
                                   .eq('id', a['id'] as String)),
                             ),
                         ]),
+                        if (audience != null)
+                          Text(audience, style: Theme.of(context).textTheme.labelMedium),
                         Text(localized(a, 'body', lang)),
                         if (a['attachment_path'] != null)
                           Attachment(a['attachment_path'] as String, a['attachment_name'] as String),
@@ -141,9 +166,8 @@ class AnnouncementsTab extends ConsumerWidget {
 }
 
 class AnnouncementForm extends StatefulWidget {
-  const AnnouncementForm(this.targets, {super.key, required this.everyone});
-  final List<Commission> targets;
-  final bool everyone;
+  const AnnouncementForm(this.targets, {super.key});
+  final List<(String, String)> targets;
 
   @override
   State<AnnouncementForm> createState() => _AnnouncementFormState();
@@ -154,7 +178,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
     for (final k in ['title_fr', 'body_fr', 'title_ar', 'body_ar', 'title_wo', 'body_wo', 'place'])
       k: TextEditingController(),
   };
-  late String target = widget.everyone ? '' : widget.targets.first.id;
+  late String target = widget.targets.first.$1;
   DateTime? when;
   XFile? file;
   bool busy = false;
@@ -226,7 +250,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
       }
       await db.from('announcements').insert({
         for (final e in fields.entries) e.key: e.value.text.trim(),
-        'commission_id': target.isEmpty ? null : target,
+        if (target.isNotEmpty) target.split(':').first: target.split(':').last,
         'event_at': when?.toUtc().toIso8601String(),
         if (path != null) ...{'attachment_path': path, 'attachment_name': file!.name},
       });
@@ -246,10 +270,10 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
         DropdownButtonFormField<String>(
           initialValue: target,
           decoration: InputDecoration(labelText: t.audience),
+          isExpanded: true,
           items: [
-            if (widget.everyone) DropdownMenuItem(value: '', child: Text(t.everyone)),
-            for (final c in widget.targets)
-              DropdownMenuItem(value: c.id, child: Text(c.label(lang))),
+            for (final (value, label) in widget.targets)
+              DropdownMenuItem(value: value, child: Text(label)),
           ],
           onChanged: (v) => setState(() => target = v!),
         ),

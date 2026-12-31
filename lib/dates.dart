@@ -8,8 +8,9 @@ const _months = {
     'Sàttumbar', 'Oktoobar', 'Nowàmbar', 'Desàmbar'],
 };
 
-String formatDay(DateTime d, String lang) =>
-    '${d.day} ${(_months[lang] ?? _months['fr']!)[d.month - 1]} ${d.year}';
+String monthName(int month, String lang) => (_months[lang] ?? _months['fr']!)[month - 1];
+
+String formatDay(DateTime d, String lang) => '${d.day} ${monthName(d.month, lang)} ${d.year}';
 
 String formatMoment(DateTime d, String lang) =>
     '${formatDay(d, lang)} · ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';

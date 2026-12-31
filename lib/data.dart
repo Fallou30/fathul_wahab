@@ -18,13 +18,16 @@ class Profile {
         adminTitle = m['admin_title'] as String?,
         permissions = List<String>.from((m['permissions'] ?? const []) as List),
         duties = List<String>.from((m['duties'] ?? const []) as List),
-        cellId = m['cell_id'] as String?;
+        cellId = m['cell_id'] as String?,
+        notifyPush = (m['notify_push'] ?? true) as bool,
+        notifyEmail = (m['notify_email'] ?? true) as bool;
 
   final String id, fullName, phone, email, neighbourhood, status;
   final String? rejectionReason, adminTitle;
   final bool isSuperAdmin;
   final List<String> permissions, duties;
   final String? cellId;
+  final bool notifyPush, notifyEmail;
 
   bool get accepted => status == 'accepted';
   bool can(String p) => accepted && (isSuperAdmin || permissions.contains(p));

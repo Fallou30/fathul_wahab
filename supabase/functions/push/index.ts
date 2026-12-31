@@ -1,4 +1,5 @@
-// Appelée par un webhook à chaque nouvelle ligne de « notifications ».
+// Appelée par un webhook à chaque nouvelle ligne de « notifications » :
+// envoie la notification sur les téléphones, puis un e-mail.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { JWT } from "npm:google-auth-library@9";
 
@@ -9,10 +10,15 @@ const google = new JWT({
   key: account.private_key,
   scopes: ["https://www.googleapis.com/auth/firebase.messaging"],
 });
+const site = "https://fallou30.github.io/fathul_wahab/";
 
 const texts: Record<string, Record<string, string>> = {
   thursday: { fr: "Rappel : dahira demain.", ar: "تذكير: الدائرة غدًا.", wo: "Fàttali : suba la daayira." },
-  host_assigned: { fr: "Vous accueillez le dahira.", ar: "ستستضيف الدائرة.", wo: "Yaay dalal daayira ji." },
+  host_assigned: {
+    fr: "Vous accueillez le dahira.",
+    ar: "ستستضيف الدائرة.",
+    wo: "Yaay dalal daayira ji.",
+  },
   host_reminder: {
     fr: "Rappel : bientôt votre tour d’accueil.",
     ar: "تذكير: اقترب دورك في الاستضافة.",
@@ -20,20 +26,16 @@ const texts: Record<string, Record<string, string>> = {
   },
 };
 
-Deno.serve(async (req) => {
-  if (req.headers.get("x-webhook-secret") !== Deno.env.get("WEBHOOK_SECRET")) {
-    return new Response("refusé", { status: 401 });
-  }
-  const { record } = await req.json();
+// Le rappel du jeudi ne part pas par e-mail : il épuiserait le quota gratuit.
+const emailKinds = ["announcement", "host_assigned", "host_reminder", "event_reminder"];
+
+async function sendPush(record: any, text: (lang: string) => string) {
   const { data: devices, error } = await db.from("device_tokens")
     .select("token, lang").eq("member_id", record.member_id);
-  if (error) return new Response(error.message, { status: 500 });
-  if (!devices.length) return new Response("aucun téléphone");
-
+  if (error) throw error;
+  if (!devices.length) return;
   const { token: access } = await google.getAccessToken();
   for (const d of devices) {
-    const body = texts[record.kind]?.[d.lang] ?? texts[record.kind]?.fr ??
-      record.data?.[`title_${d.lang}`] ?? record.data?.title_fr ?? "Nouvelle notification";
     const res = await fetch(
       `https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`,
       {
@@ -42,9 +44,9 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           message: {
             token: d.token,
-            notification: { title: "Fathoul Wahab", body: body || record.data?.title_fr },
+            notification: { title: "Fathoul Wahab", body: text(d.lang) },
             android: { priority: "high" },
-            webpush: { fcm_options: { link: "https://fallou30.github.io/fathul_wahab/" } },
+            webpush: { fcm_options: { link: site } },
           },
         }),
       },
@@ -52,6 +54,48 @@ Deno.serve(async (req) => {
     // 404 : l'application a été désinstallée ou le membre s'est déconnecté.
     if (res.status === 404) await db.from("device_tokens").delete().eq("token", d.token);
     else if (!res.ok) console.error(await res.text());
+  }
+}
+
+// Sans les deux secrets Brevo, aucun e-mail n'est envoyé.
+async function sendEmail(to: string, subject: string) {
+  const key = Deno.env.get("BREVO_API_KEY"), from = Deno.env.get("EMAIL_FROM");
+  if (!key || !from || !to) return;
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sender: { name: "Fathoul Wahab", email: from },
+      to: [{ email: to }],
+      subject,
+      textContent: `${subject}\n\n${site}`,
+    }),
+  });
+  if (!res.ok) console.error(await res.text());
+}
+
+Deno.serve(async (req) => {
+  if (req.headers.get("x-webhook-secret") !== Deno.env.get("WEBHOOK_SECRET")) {
+    return new Response("refusé", { status: 401 });
+  }
+  const { record } = await req.json();
+  const { data: member, error } = await db.from("profiles")
+    .select("email, lang, notify_push, notify_email").eq("id", record.member_id).single();
+  if (error) return new Response(error.message, { status: 500 });
+
+  const text = (lang: string) =>
+    texts[record.kind]?.[lang] || texts[record.kind]?.fr ||
+    record.data?.[`title_${lang}`] || record.data?.title_fr || "Nouvelle notification";
+
+  // Un échec d'un canal n'empêche pas l'autre.
+  const jobs: Promise<void>[] = [];
+  if (member.notify_push) jobs.push(sendPush(record, text));
+  if (member.notify_email && emailKinds.includes(record.kind)) {
+    const date = record.data?.date ? ` (${record.data.date})` : "";
+    jobs.push(sendEmail(member.email, text(member.lang) + date));
+  }
+  for (const r of await Promise.allSettled(jobs)) {
+    if (r.status === "rejected") console.error(r.reason);
   }
   return new Response("ok");
 });

@@ -27,7 +27,7 @@ jobs:
         run: >
           cat supabase/tests/stub_supabase.sql supabase/migrations/*.sql
           supabase/tests/phase1_test.sql supabase/tests/phase1b_test.sql
-          supabase/tests/phase2_test.sql |
+          supabase/tests/phase2_test.sql supabase/tests/phase2b_test.sql |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f -
 
   apk:

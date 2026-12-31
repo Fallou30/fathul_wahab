@@ -477,4 +477,13 @@ class AppLocalizationsWo extends AppLocalizations {
   String syncRefused(String n) {
     return 'Nanguwuñu $n';
   }
+
+  @override
+  String get pushChannel => 'Yégle ci telefon bi';
+
+  @override
+  String get emailChannel => 'Yégle ci e-mail';
+
+  @override
+  String get blockedMonths => 'Weer yi ma mënul dalal';
 }
