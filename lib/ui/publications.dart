@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,12 @@ final _postImageProvider = FutureProvider.autoDispose
     .family<Uint8List, String>((ref, path) => fileBytes('posts', path));
 
 final postsProvider = FutureProvider.autoDispose<List<_Row>>(
-    (ref) async => db.from('posts').select().order('created_at', ascending: false).limit(30));
+    (ref) async => db
+        .from('posts')
+        .select()
+        .or('expires_at.is.null,expires_at.gt."${DateTime.now().toUtc().toIso8601String()}"')
+        .order('created_at', ascending: false)
+        .limit(30));
 final channelsProvider = FutureProvider.autoDispose<List<_Row>>(
     (ref) async => db.from('channels').select().order('name'));
 
@@ -53,14 +59,15 @@ class Publications extends ConsumerWidget {
       ref.invalidate(table == 'posts' ? postsProvider : channelsProvider);
     }
 
-    Future<void> add({required bool channel}) async {
-      if (channel) {
-        await showDialog<void>(context: context, builder: (_) => const _ChannelDialog());
-      } else {
-        await Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const PostComposer()));
-      }
-      ref.invalidate(channel ? channelsProvider : postsProvider);
+    Future<void> addChannel() async {
+      await showDialog<void>(context: context, builder: (_) => const _ChannelDialog());
+      ref.invalidate(channelsProvider);
+    }
+
+    Future<void> compose({XFile? file, _Row? post}) async {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => PostComposer(initial: file, post: post)));
+      ref.invalidate(postsProvider);
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -71,23 +78,36 @@ class Publications extends ConsumerWidget {
           _LinkCard(c['url'] as String,
               onDelete: manages ? () => remove('channels', c['id'] as Object) : null),
       ],
-      if (list.isNotEmpty) ...[
+      if (posts || list.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text(t.publications, style: heading),
+        if (posts)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.add_photo_alternate_outlined),
+              title: Text(t.sharePost),
+              onTap: () async {
+                final file = await pickPostFile();
+                if (file != null && context.mounted) await compose(file: file);
+              },
+              trailing: IconButton(
+                  tooltip: t.writeText,
+                  icon: const Icon(Icons.edit_note),
+                  onPressed: () => compose()),
+            ),
+          ),
         for (final p in list.take(10))
           _PostCard(p,
+              onEdit: posts && (manages || p['author_id'] == me?.id)
+                  ? () => compose(post: p)
+                  : null,
               onDelete: manages || (posts && p['author_id'] == me?.id)
                   ? () => remove('posts', p['id'] as Object, p['file_path'] as String?)
                   : null),
       ],
-      if (posts)
-        OutlinedButton.icon(
-            onPressed: () => add(channel: false),
-            icon: const Icon(Icons.post_add),
-            label: Text(t.addPost)),
       if (manages)
         TextButton.icon(
-            onPressed: () => add(channel: true),
+            onPressed: addChannel,
             icon: const Icon(Icons.add_link),
             label: Text(t.addChannel)),
     ]);
@@ -160,9 +180,9 @@ class _LinkCard extends StatelessWidget {
 }
 
 class _PostCard extends StatelessWidget {
-  const _PostCard(this.post, {this.onDelete});
+  const _PostCard(this.post, {this.onDelete, this.onEdit});
   final _Row post;
-  final VoidCallback? onDelete;
+  final VoidCallback? onDelete, onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -213,13 +233,17 @@ class _PostCard extends StatelessWidget {
           ),
         if (link.isNotEmpty) _LinkCard(link),
         if (onDelete != null)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: IconButton(
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            if (onEdit != null)
+              IconButton(
+                  tooltip: context.t.edit,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: onEdit),
+            IconButton(
                 tooltip: context.t.delete,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: onDelete),
-          ),
+          ]),
       ]),
     );
   }

@@ -2091,6 +2091,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Échange fait : vous n\'accueillez plus le {date}.'**
   String nSwapDone(String date);
+
+  /// No description provided for @sharePost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager une photo ou un fichier'**
+  String get sharePost;
+
+  /// No description provided for @caption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une légende…'**
+  String get caption;
+
+  /// No description provided for @visibleDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible : {days} jour(s)'**
+  String visibleDays(String days);
+
+  /// No description provided for @emojis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Émojis'**
+  String get emojis;
+
+  /// No description provided for @writeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire un texte'**
+  String get writeText;
+
+  /// No description provided for @changeFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un autre fichier'**
+  String get changeFile;
+
+  /// No description provided for @editPost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la publication'**
+  String get editPost;
 }
 
 class _AppLocalizationsDelegate

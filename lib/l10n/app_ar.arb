@@ -352,5 +352,12 @@
   "refuseSwap": "رفض التبديل",
   "nSwapRequest": "{name} يطلب تبديل موعد {date}.",
   "nSwapRefused": "رُفض التبديل: يبقى موعدكم {date}.",
-  "nSwapDone": "تم التبديل: لم تعد الاستضافة عندكم يوم {date}."
+  "nSwapDone": "تم التبديل: لم تعد الاستضافة عندكم يوم {date}.",
+  "sharePost": "مشاركة صورة أو ملف",
+  "caption": "أضف تعليقاً…",
+  "visibleDays": "مدة الظهور: {days} يوم",
+  "emojis": "رموز تعبيرية",
+  "writeText": "كتابة نص",
+  "changeFile": "اختيار ملف آخر",
+  "editPost": "تعديل المنشور"
 }

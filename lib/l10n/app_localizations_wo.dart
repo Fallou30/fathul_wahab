@@ -1042,4 +1042,27 @@ class AppLocalizationsWo extends AppLocalizations {
   String nSwapDone(String date) {
     return 'Wecco bi am na : dalatuloo ci $date.';
   }
+
+  @override
+  String get sharePost => 'Séddoo nataal walla fisiye';
+
+  @override
+  String get caption => 'Bindal li ci topp…';
+
+  @override
+  String visibleDays(String days) {
+    return 'Dina feeñ : $days fan';
+  }
+
+  @override
+  String get emojis => 'Emoji yi';
+
+  @override
+  String get writeText => 'Bind mbind';
+
+  @override
+  String get changeFile => 'Tànn beneen fisiye';
+
+  @override
+  String get editPost => 'Soppi li ñu siiwal';
 }

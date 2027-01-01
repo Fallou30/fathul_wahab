@@ -352,5 +352,12 @@
   "refuseSwap": "Bañ wecco bi",
   "nSwapRequest": "{name} laaj na wecco ci {date}.",
   "nSwapRefused": "Nanguwuñu wecco bi : yaay dalal ci {date}.",
-  "nSwapDone": "Wecco bi am na : dalatuloo ci {date}."
+  "nSwapDone": "Wecco bi am na : dalatuloo ci {date}.",
+  "sharePost": "Séddoo nataal walla fisiye",
+  "caption": "Bindal li ci topp…",
+  "visibleDays": "Dina feeñ : {days} fan",
+  "emojis": "Emoji yi",
+  "writeText": "Bind mbind",
+  "changeFile": "Tànn beneen fisiye",
+  "editPost": "Soppi li ñu siiwal"
 }

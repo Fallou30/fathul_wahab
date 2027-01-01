@@ -418,5 +418,13 @@
   "nSwapRefused": "Échange refusé : vous gardez le {date}.",
   "@nSwapRefused": {"placeholders": {"date": {"type": "String"}}},
   "nSwapDone": "Échange fait : vous n'accueillez plus le {date}.",
-  "@nSwapDone": {"placeholders": {"date": {"type": "String"}}}
+  "@nSwapDone": {"placeholders": {"date": {"type": "String"}}},
+  "sharePost": "Partager une photo ou un fichier",
+  "caption": "Ajouter une légende…",
+  "visibleDays": "Visible : {days} jour(s)",
+  "@visibleDays": {"placeholders": {"days": {"type": "String"}}},
+  "emojis": "Émojis",
+  "writeText": "Écrire un texte",
+  "changeFile": "Choisir un autre fichier",
+  "editPost": "Modifier la publication"
 }

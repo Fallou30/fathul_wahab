@@ -1037,4 +1037,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String nSwapDone(String date) {
     return 'تم التبديل: لم تعد الاستضافة عندكم يوم $date.';
   }
+
+  @override
+  String get sharePost => 'مشاركة صورة أو ملف';
+
+  @override
+  String get caption => 'أضف تعليقاً…';
+
+  @override
+  String visibleDays(String days) {
+    return 'مدة الظهور: $days يوم';
+  }
+
+  @override
+  String get emojis => 'رموز تعبيرية';
+
+  @override
+  String get writeText => 'كتابة نص';
+
+  @override
+  String get changeFile => 'اختيار ملف آخر';
+
+  @override
+  String get editPost => 'تعديل المنشور';
 }

@@ -1048,4 +1048,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String nSwapDone(String date) {
     return 'Échange fait : vous n\'accueillez plus le $date.';
   }
+
+  @override
+  String get sharePost => 'Partager une photo ou un fichier';
+
+  @override
+  String get caption => 'Ajouter une légende…';
+
+  @override
+  String visibleDays(String days) {
+    return 'Visible : $days jour(s)';
+  }
+
+  @override
+  String get emojis => 'Émojis';
+
+  @override
+  String get writeText => 'Écrire un texte';
+
+  @override
+  String get changeFile => 'Choisir un autre fichier';
+
+  @override
+  String get editPost => 'Modifier la publication';
 }

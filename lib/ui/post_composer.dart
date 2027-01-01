@@ -29,8 +29,26 @@ final linkPattern = RegExp(r'(https://|http://|www\.)\S+', caseSensitive: false)
 String secureLink(String raw) =>
     'https://${raw.replaceFirst(RegExp(r'^https?://', caseSensitive: false), '')}';
 
+const _emojis = [
+  '😀', '😊', '😂', '😍', '🥰', '😇', '🤲', '🙏', '👏', '👍', '💪', '🤝',
+  '❤️', '💚', '✨', '⭐', '🌙', '☀️', '🌹', '🌸', '🎉', '🎊', '📢', '📣',
+  '📅', '⏰', '📍', '🏠', '🕌', '📿', '📖', '🕋', '🎤', '🎧', '🎵', '📷',
+  '🎥', '📄', '✅', '❗', '❓', '➡️', '⬇️', '💰', '🍚', '☕', '🇸🇳', '🔥',
+];
+
+/// Ouvre le sélecteur du téléphone ; null si l'on renonce.
+Future<XFile?> pickPostFile() => openFile(acceptedTypeGroups: [
+      XTypeGroup(
+          label: 'media',
+          extensions: postMimes.keys.toList(),
+          mimeTypes: postMimes.values.toSet().toList()),
+    ]);
+
+/// Aperçu, légende et durée, comme un statut. Avec [post], modifie une publication.
 class PostComposer extends StatefulWidget {
-  const PostComposer({super.key});
+  const PostComposer({super.key, this.initial, this.post});
+  final XFile? initial;
+  final Map<String, dynamic>? post;
 
   @override
   State<PostComposer> createState() => _PostComposerState();
@@ -41,7 +59,29 @@ class _PostComposerState extends State<PostComposer> {
   XFile? file;
   Uint8List? image;
   VideoPlayerController? video;
-  bool public = false, busy = false;
+  bool public = false, busy = false, emojis = false;
+  int days = 1, initialDays = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    final post = widget.post;
+    if (post != null) {
+      text.text = [post['body'], post['link']]
+          .where((s) => (s as String?)?.isNotEmpty ?? false)
+          .join('\n');
+      public = post['public'] == true;
+      final end = DateTime.tryParse(post['expires_at'] as String? ?? '');
+      // Sans date de fin (anciennes publications) : 0, rien ne change si l'on n'y touche pas.
+      days = initialDays = end == null
+          ? 0
+          : (end.difference(DateTime.now()).inHours / 24).ceil().clamp(1, 365);
+    }
+    final initial = widget.initial;
+    if (initial != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => accept(initial));
+    }
+  }
 
   @override
   void dispose() {
@@ -54,13 +94,11 @@ class _PostComposerState extends State<PostComposer> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> pick() async {
-    final picked = await openFile(acceptedTypeGroups: [
-      XTypeGroup(
-          label: 'media',
-          extensions: postMimes.keys.toList(),
-          mimeTypes: postMimes.values.toSet().toList()),
-    ]);
-    if (picked == null) return;
+    final picked = await pickPostFile();
+    if (picked != null && mounted) await accept(picked);
+  }
+
+  Future<void> accept(XFile picked) async {
     final mime = postMimes[extensionOf(picked.name)];
     final size = await picked.length();
     if (!mounted) return;
@@ -108,9 +146,21 @@ class _PostComposerState extends State<PostComposer> {
     var body = text.text.trim();
     final found = linkPattern.firstMatch(body)?[0];
     if (found != null) body = body.replaceFirst(found, '').trim();
-    if (body.isEmpty && found == null && file == null) return;
+    final post = widget.post;
+    if (body.isEmpty && found == null && file == null && post?['file_path'] == null) return;
+    final end = DateTime.now().toUtc().add(Duration(days: days)).toIso8601String();
     setState(() => busy = true);
     final ok = await guard(context, () async {
+      final link = found == null ? '' : secureLink(found);
+      if (post != null) {
+        await db.from('posts').update({
+          'body': body,
+          'link': link,
+          'public': public,
+          if (days != initialDays) 'expires_at': end,
+        }).eq('id', post['id'] as Object);
+        return;
+      }
       String? path;
       if (file != null) {
         final extension = extensionOf(file!.name);
@@ -119,8 +169,9 @@ class _PostComposerState extends State<PostComposer> {
       // La ligne d'abord : la lecture du fichier dépend d'elle.
       final row = await db.from('posts').insert({
         'body': body,
-        'link': found == null ? '' : secureLink(found),
+        'link': link,
         'public': public,
+        'expires_at': end,
         'file_path': path,
         'file_name': file?.name,
       }).select('id').single();
@@ -138,62 +189,147 @@ class _PostComposerState extends State<PostComposer> {
     if (ok) Navigator.pop(context);
   }
 
+  void insert(String emoji) {
+    final value = text.value;
+    final at = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    text.value = TextEditingValue(
+      text: value.text.replaceRange(at.start, at.end, emoji),
+      selection: TextSelection.collapsed(offset: at.start + emoji.length),
+    );
+  }
+
+  Widget preview(BuildContext context) {
+    final player = video;
+    if (image != null) return Image.memory(image!, fit: BoxFit.contain);
+    if (player != null) {
+      return Center(
+        child: AspectRatio(
+          aspectRatio: player.value.aspectRatio,
+          child: GestureDetector(
+            onTap: () => setState(() => player.value.isPlaying ? player.pause() : player.play()),
+            child: Stack(alignment: Alignment.center, children: [
+              VideoPlayer(player),
+              if (!player.value.isPlaying)
+                const Icon(Icons.play_circle, size: 64, color: Colors.white),
+            ]),
+          ),
+        ),
+      );
+    }
+    final name = file?.name ?? widget.post?['file_name'] as String?;
+    if (name == null) return const SizedBox.shrink();
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.insert_drive_file, size: 64),
+        Text(name, textAlign: TextAlign.center),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final player = video;
+    final editing = widget.post != null;
     return Scaffold(
-      appBar: AppBar(title: Text(t.addPost)),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        if (image != null)
-          Image.memory(image!, height: 280, fit: BoxFit.contain)
-        else if (player != null)
-          SizedBox(
-            height: 280,
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: player.value.aspectRatio,
-                child: GestureDetector(
-                  onTap: () => setState(
-                      () => player.value.isPlaying ? player.pause() : player.play()),
-                  child: Stack(alignment: Alignment.center, children: [
-                    VideoPlayer(player),
-                    if (!player.value.isPlaying)
-                      const Icon(Icons.play_circle, size: 64, color: Colors.white),
-                  ]),
-                ),
+      appBar: AppBar(title: Text(editing ? t.editPost : t.addPost), actions: [
+        if (!editing)
+          IconButton(
+              tooltip: t.changeFile,
+              onPressed: busy ? null : pick,
+              icon: const Icon(Icons.attach_file)),
+      ]),
+      body: SafeArea(
+        child: Column(children: [
+          Expanded(child: preview(context)),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton(
+                onPressed: days > 1 ? () => setState(() => days--) : null,
+                icon: const Icon(Icons.remove_circle_outline)),
+            TextButton(
+                onPressed: chooseDays,
+                child: Text(t.visibleDays(days == 0 ? '∞' : '$days'))),
+            IconButton(
+                onPressed: days < 365 ? () => setState(() => days++) : null,
+                icon: const Icon(Icons.add_circle_outline)),
+          ]),
+          SwitchListTile(
+              dense: true,
+              title: Text(t.visibleToAll),
+              value: public,
+              onChanged: (v) => setState(() => public = v)),
+          if (emojis)
+            SizedBox(
+              height: 150,
+              child: SingleChildScrollView(
+                child: Wrap(children: [
+                  for (final e in _emojis)
+                    InkWell(
+                      onTap: () => insert(e),
+                      child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(e, style: const TextStyle(fontSize: 24))),
+                    ),
+                ]),
               ),
             ),
-          )
-        else if (file != null)
-          ListTile(leading: const Icon(Icons.insert_drive_file), title: Text(file!.name)),
-        OutlinedButton.icon(
-            onPressed: busy ? null : pick,
-            icon: const Icon(Icons.attach_file),
-            label: Text(t.addFile)),
-        const SizedBox(height: 12),
-        ValueListenableBuilder(
-          valueListenable: text,
-          builder: (_, value, __) => TextField(
-            controller: text,
-            minLines: 2,
-            maxLines: 8,
-            textDirection: directionOf(value.text),
-            decoration: InputDecoration(hintText: t.postHint, border: const OutlineInputBorder()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 8, 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              IconButton(
+                  tooltip: t.emojis,
+                  onPressed: () => setState(() => emojis = !emojis),
+                  icon: const Icon(Icons.emoji_emotions_outlined)),
+              Expanded(
+                child: ValueListenableBuilder(
+                  valueListenable: text,
+                  builder: (_, value, __) => TextField(
+                    controller: text,
+                    minLines: 1,
+                    maxLines: 4,
+                    textDirection: directionOf(value.text),
+                    decoration:
+                        InputDecoration(hintText: t.caption, border: const OutlineInputBorder()),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                tooltip: editing ? t.save : t.publish,
+                onPressed: busy ? null : publish,
+                icon: busy
+                    ? const SizedBox.square(
+                        dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Icon(editing ? Icons.check : Icons.send),
+              ),
+            ]),
           ),
-        ),
-        SwitchListTile(
-            title: Text(t.visibleToAll),
-            value: public,
-            onChanged: (v) => setState(() => public = v)),
-        FilledButton.icon(
-          onPressed: busy ? null : publish,
-          icon: busy
-              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.send),
-          label: Text(t.publish),
-        ),
-      ]),
+        ]),
+      ),
     );
+  }
+
+  /// Saisir directement un nombre de jours.
+  Future<void> chooseDays() async {
+    var typed = days == 0 ? '' : '$days';
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: TextFormField(
+          initialValue: typed,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          onChanged: (v) => typed = v,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(c.t.cancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, int.tryParse(typed.trim())),
+              child: const Text('OK')),
+        ],
+      ),
+    );
+    if (chosen != null && mounted) setState(() => days = chosen.clamp(1, 365));
   }
 }
