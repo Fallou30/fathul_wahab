@@ -2031,6 +2031,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce lien n\'est pas valide.'**
   String get invalidLink;
+
+  /// No description provided for @swapNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échanger avec le suivant'**
+  String get swapNext;
+
+  /// No description provided for @chooseTreasurer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le trésorier parmi les membres'**
+  String get chooseTreasurer;
 }
 
 class _AppLocalizationsDelegate

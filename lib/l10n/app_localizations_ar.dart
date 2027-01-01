@@ -1001,4 +1001,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invalidLink => 'هذا الرابط غير صالح.';
+
+  @override
+  String get swapNext => 'التبديل مع التالي';
+
+  @override
+  String get chooseTreasurer => 'اختر أمين الصندوق من الأعضاء';
 }

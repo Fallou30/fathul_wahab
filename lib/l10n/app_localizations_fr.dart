@@ -1012,4 +1012,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get invalidLink => 'Ce lien n\'est pas valide.';
+
+  @override
+  String get swapNext => 'Échanger avec le suivant';
+
+  @override
+  String get chooseTreasurer => 'Choisir le trésorier parmi les membres';
 }

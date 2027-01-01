@@ -342,5 +342,7 @@
   "fileTooBig": "Fichier bi diis na lool ({size} Mo). 25 Mo lañu nangu.",
   "videoTooLong": "Video bi romb na benn simili.",
   "unsupportedFile": "Mënuñu jàng fichier bii.",
-  "invalidLink": "Lien bi baaxul."
+  "invalidLink": "Lien bi baaxul.",
+  "swapNext": "Wecci ak ki ci topp",
+  "chooseTreasurer": "Tànn trésorier bi ci membre yi"
 }

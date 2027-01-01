@@ -399,5 +399,13 @@
   "videoTooLong": "La vidéo dépasse une minute.",
   "unsupportedFile": "Ce fichier ne peut pas être lu.",
   "invalidLink": "Ce lien n'est pas valide.",
-  "@fileTooBig": {"placeholders": {"size": {"type": "int"}}}
+  "@fileTooBig": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "swapNext": "Échanger avec le suivant",
+  "chooseTreasurer": "Choisir le trésorier parmi les membres"
 }

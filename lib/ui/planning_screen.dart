@@ -117,6 +117,7 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
 
     Future<void> manage(Map<String, dynamic> row, String action) async {
       if (action == 'skip') return run('skip_week', {'d': row['day']});
+      if (action == 'next') return run('swap_with_next', {'d': row['day']});
       final choice = await showDialog<(String, String)>(
         context: context,
         builder: (_) => PickMember(people, canChooseRole: false),
@@ -163,6 +164,7 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
                           itemBuilder: (_) => [
                             PopupMenuItem(value: 'host', child: Text(t.changeHost)),
                             PopupMenuItem(value: 'skip', child: Text(t.skipWeek)),
+                            PopupMenuItem(value: 'next', child: Text(t.swapNext)),
                           ],
                         ),
                 ),

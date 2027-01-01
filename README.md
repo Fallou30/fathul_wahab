@@ -175,3 +175,7 @@ Chaque membre qui les active en consomme un par annonce. Au-delà, les e-mails n
 
     update profiles set is_super_admin = true, status = 'accepted'
     where email = 'votre@email';
+## Tour d'accueil et trésorier (`0015`)
+- 🧪 Seul le prochain hôte est prévenu ; le suivant après son passage (9 h).
+- 🧪 Échange : menu du planning, « Échanger avec le suivant ».
+- 🧪 Trésorier choisi parmi les membres, numéros modifiables.

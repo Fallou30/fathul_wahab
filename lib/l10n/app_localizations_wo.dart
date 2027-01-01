@@ -1006,4 +1006,10 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get invalidLink => 'Lien bi baaxul.';
+
+  @override
+  String get swapNext => 'Wecci ak ki ci topp';
+
+  @override
+  String get chooseTreasurer => 'Tànn trésorier bi ci membre yi';
 }

@@ -770,6 +770,7 @@ class MoneySettingsScreen extends ConsumerStatefulWidget {
 class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
   static const keys = ['weekly_amount', 'treasurer_name', 'treasurer_wave', 'treasurer_om'];
   int weekday = 4;
+  late final members = db.from('profiles').select().eq('status', 'accepted').order('full_name', ascending: true);
   final fields = {for (final k in keys) k: TextEditingController()};
   bool filled = false;
 
@@ -819,6 +820,18 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
               fields[k]!.text = '${settings[k]}';
             }
             weekday = settings['dahira_weekday'] as int? ?? 4;
+            if (fields['treasurer_name']!.text.isEmpty) {
+              members.then((list) {
+                final m = list
+                    .where((m) => (m['duties'] as List? ?? const []).contains('treasurer'))
+                    .firstOrNull;
+                if (m == null || !mounted) return;
+                fields['treasurer_name']!.text = '${m['full_name']}';
+                for (final k in ['treasurer_wave', 'treasurer_om']) {
+                  if (fields[k]!.text.isEmpty) fields[k]!.text = '${m['phone'] ?? ''}';
+                }
+              });
+            }
           }
           return ListView(padding: const EdgeInsets.all(16), children: [
             DropdownButtonFormField<int>(
@@ -829,6 +842,24 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
                   DropdownMenuItem(value: d, child: Text(weekdayName(d, lang))),
               ],
               onChanged: (v) => setState(() => weekday = v!),
+            ),
+            // Choisir un membre remplit le nom et le numéro, qui restent modifiables.
+            FutureBuilder(
+              future: members,
+              builder: (_, snapshot) => DropdownButtonFormField<int>(
+                decoration: InputDecoration(labelText: t.chooseTreasurer),
+                items: [
+                  for (final (i, m) in (snapshot.data ?? const []).indexed)
+                    DropdownMenuItem(value: i, child: Text('${m['full_name']}')),
+                ],
+                onChanged: (i) {
+                  final m = snapshot.data![i!];
+                  fields['treasurer_name']!.text = '${m['full_name']}';
+                  for (final k in ['treasurer_wave', 'treasurer_om']) {
+                    fields[k]!.text = '${m['phone'] ?? ''}';
+                  }
+                },
+              ),
             ),
             for (final k in keys)
               TextField(
