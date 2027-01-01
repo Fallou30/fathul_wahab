@@ -29,9 +29,12 @@ final clipsProvider = FutureProvider<Map<String, String>>((ref) async {
 
 /// Haut-parleur pour écouter, micro pour enregistrer (un appui démarre, un autre envoie).
 class VoiceButtons extends ConsumerStatefulWidget {
-  const VoiceButtons(this.clip, {super.key, this.canRecord = false, this.savable = false});
+  const VoiceButtons(this.clip, {super.key, this.canRecord = false, this.savable = false, this.compact = false});
   final String clip;
   final bool canRecord, savable;
+
+  /// Dans la barre du haut : un seul bouton, lecture ou pause.
+  final bool compact;
 
   @override
   ConsumerState<VoiceButtons> createState() => _VoiceButtonsState();
@@ -87,7 +90,7 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
     final path = ref.watch(clipsProvider).valueOrNull?[widget.clip];
     final row = Row(mainAxisSize: MainAxisSize.min, children: [
       if (path != null)
-        PlayButtons(widget.clip, () async {
+        PlayButtons(widget.clip, compact: widget.compact, () async {
           final bytes = await fileBytes('voices', path);
           if (mounted) ref.invalidate(savedProvider(('voices', path)));
           return (bytes, audioMime(path));
@@ -145,7 +148,12 @@ class ReminderVoices extends ConsumerWidget {
           screenClips[3]: t.members,
           screenClips[4]: t.commissions,
         }.entries)
-          ListTile(title: Text(e.value), trailing: VoiceButtons(e.key, canRecord: true)),
+          // Les boutons sous le texte : le lecteur ouvert ne l'écrase plus.
+          ListTile(
+              title: Text(e.value),
+              subtitle: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: VoiceButtons(e.key, canRecord: true))),
       ]),
     );
   }

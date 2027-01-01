@@ -219,7 +219,9 @@ class _PostCard extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.headphones),
             title: Text(name),
-            trailing: PlayButtons(path!, () async => (await fileBytes('posts', path), mime)),
+            subtitle: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PlayButtons(path!, () async => (await fileBytes('posts', path), mime))),
           )
         else if (path != null)
           ListTile(

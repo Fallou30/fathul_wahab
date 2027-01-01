@@ -95,7 +95,7 @@ class _ShellState extends ConsumerState<Shell> {
     return Scaffold(
       appBar: AppBar(title: Text(titles[index]), actions: [
         PendingButton(onSent: () => reload(ref)),
-        VoiceButtons(screenClips[index], key: ValueKey(index)),
+        VoiceButtons(screenClips[index], key: ValueKey(index), compact: true),
         const EnablePushButton(),
         IconButton(
           tooltip: t.notifications,

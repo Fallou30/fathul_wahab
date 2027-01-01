@@ -70,8 +70,8 @@ class ReminderRules extends ConsumerWidget {
                       .from('reminder_rules')
                       .update({'enabled': v, 'paused_until': null}).eq('id', r['id'] as String)),
                 ),
+                VoiceButtons((r['clip'] ?? 'rule:${r['id']}') as String, canRecord: true),
                 Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  VoiceButtons((r['clip'] ?? 'rule:${r['id']}') as String, canRecord: true),
                   IconButton(
                       tooltip: t.pause,
                       icon: const Icon(Icons.pause_circle_outline),

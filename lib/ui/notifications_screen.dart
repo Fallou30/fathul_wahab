@@ -93,10 +93,11 @@ class NotificationsList extends ConsumerWidget {
                 ListTile(
                   leading: Icon(n['read_at'] == null ? Icons.circle : Icons.check, size: 14),
                   title: Text(notificationText(context, n)),
-                  subtitle: Text(formatMoment(
-                      DateTime.parse(n['created_at'] as String).toLocal(), lang)),
-                  trailing: VoiceButtons(
-                      ((n['data'] as Map?)?['clip'] ?? n['kind']) as String),
+                  subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(formatMoment(
+                        DateTime.parse(n['created_at'] as String).toLocal(), lang)),
+                    VoiceButtons(((n['data'] as Map?)?['clip'] ?? n['kind']) as String),
+                  ]),
                   onTap: () => guard(
                       context,
                       () => db.from('notifications').update(

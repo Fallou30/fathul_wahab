@@ -15,7 +15,8 @@ final _current = ValueNotifier<String?>(null);
 
 /// Lecture, pause, arrêt et reprise au début. Un seul audio à la fois.
 class PlayButtons extends StatelessWidget {
-  const PlayButtons(this.id, this.load, {super.key});
+  const PlayButtons(this.id, this.load, {super.key, this.compact = false});
+  final bool compact;
   final String id;
   final Future<(Uint8List, String)> Function() load;
 
@@ -46,7 +47,7 @@ class PlayButtons extends StatelessWidget {
                   _ => start(context),
                 },
               ),
-              if (active) ...[
+              if (active && !compact) ...[
                 IconButton(icon: const Icon(Icons.stop), onPressed: _player.stop),
                 IconButton(
                     icon: const Icon(Icons.replay),
@@ -56,7 +57,7 @@ class PlayButtons extends StatelessWidget {
                     }),
               ],
             ]);
-            if (!active) return row;
+            if (!active || compact) return row;
             return Column(mainAxisSize: MainAxisSize.min, children: [row, const _Progress()]);
           }));
 }
@@ -135,22 +136,21 @@ class _VoiceDraftState extends State<VoiceDraft> {
   Widget build(BuildContext context) {
     final t = context.t;
     final draft = widget.value;
-    return Row(children: [
-      Expanded(
-        child: OutlinedButton.icon(
-          onPressed: busy ? null : toggle,
-          icon: Icon(recording ? Icons.stop_circle : Icons.mic),
-          label: Text(recording ? t.stopDraft : t.record),
-        ),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      OutlinedButton.icon(
+        onPressed: busy ? null : toggle,
+        icon: Icon(recording ? Icons.stop_circle : Icons.mic),
+        label: Text(recording ? t.stopDraft : t.record),
       ),
-      if (draft != null && !recording) ...[
-        PlayButtons('draft', () async => (draft.bytes, audioMime(draft.extension))),
-        IconButton(
-          tooltip: t.delete,
-          icon: const Icon(Icons.delete_outline),
-          onPressed: () => widget.onChanged(null),
-        ),
-      ],
+      if (draft != null && !recording)
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          PlayButtons('draft', () async => (draft.bytes, audioMime(draft.extension))),
+          IconButton(
+            tooltip: t.delete,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => widget.onChanged(null),
+          ),
+        ]),
     ]);
   }
 }

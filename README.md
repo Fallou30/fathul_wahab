@@ -72,6 +72,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Sans date : en bas de l'accueil ; date connue : en haut, avec image (logo du dahira par défaut) ;
   une fois la date passée, retour en bas
 - 🧪 Modifier une publication : aperçu du fichier actuel et remplacement
+- 🧪 Lecteur audio placé sous le texte, sans l'écraser
 
 ### Phases suivantes (⬜)
 5. Discussions et sondages
