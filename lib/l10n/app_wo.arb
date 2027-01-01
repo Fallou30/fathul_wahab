@@ -359,5 +359,8 @@
   "emojis": "Emoji yi",
   "writeText": "Bind mbind",
   "changeFile": "Tànn beneen fisiye",
-  "editPost": "Soppi li ñu siiwal"
+  "editPost": "Soppi li ñu siiwal",
+  "takePicture": "Jël nataal",
+  "photosVideos": "Nataal ak video",
+  "documentAudio": "Fisiye walla audio"
 }

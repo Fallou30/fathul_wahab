@@ -9,6 +9,7 @@ import '../files.dart';
 import 'announcements_screen.dart';
 import 'common.dart';
 import 'notifications_screen.dart';
+import 'pdf_thumb.dart';
 import 'post_composer.dart';
 import 'save_button.dart';
 
@@ -87,7 +88,7 @@ class Publications extends ConsumerWidget {
               leading: const Icon(Icons.add_photo_alternate_outlined),
               title: Text(t.sharePost),
               onTap: () async {
-                final file = await pickPostFile();
+                final file = await pickPostFile(context);
                 if (file != null && context.mounted) await compose(file: file);
               },
               trailing: IconButton(
@@ -213,6 +214,21 @@ class _PostCard extends StatelessWidget {
                 : InkWell(
                     onTap: openFile,
                     child: Image.memory(bytes, height: 240, fit: BoxFit.cover));
+          })
+        else if (mime == 'application/pdf')
+          Consumer(builder: (_, ref, __) {
+            final bytes = ref.watch(_postImageProvider(path!)).valueOrNull;
+            return InkWell(
+              onTap: openFile,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                    height: 240,
+                    child: bytes == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : PdfThumb(bytes)),
+                ListTile(leading: const Icon(Icons.picture_as_pdf), title: Text(name)),
+              ]),
+            );
           })
         else if (path != null)
           ListTile(

@@ -1065,4 +1065,13 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get editPost => 'Soppi li ñu siiwal';
+
+  @override
+  String get takePicture => 'Jël nataal';
+
+  @override
+  String get photosVideos => 'Nataal ak video';
+
+  @override
+  String get documentAudio => 'Fisiye walla audio';
 }

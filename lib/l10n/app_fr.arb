@@ -426,5 +426,8 @@
   "emojis": "Émojis",
   "writeText": "Écrire un texte",
   "changeFile": "Choisir un autre fichier",
-  "editPost": "Modifier la publication"
+  "editPost": "Modifier la publication",
+  "takePicture": "Prendre une photo",
+  "photosVideos": "Photos et vidéos",
+  "documentAudio": "Document ou audio"
 }

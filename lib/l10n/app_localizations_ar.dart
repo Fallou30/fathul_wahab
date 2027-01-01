@@ -1060,4 +1060,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editPost => 'تعديل المنشور';
+
+  @override
+  String get takePicture => 'التقاط صورة';
+
+  @override
+  String get photosVideos => 'الصور والفيديو';
+
+  @override
+  String get documentAudio => 'ملف أو تسجيل صوتي';
 }

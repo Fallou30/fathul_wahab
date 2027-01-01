@@ -1,11 +1,13 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../data.dart';
 import 'common.dart';
+import 'pdf_thumb.dart';
 
 const maxPostBytes = 25 * 1024 * 1024;
 
@@ -36,13 +38,55 @@ const _emojis = [
   '🎥', '📄', '✅', '❗', '❓', '➡️', '⬇️', '💰', '🍚', '☕', '🇸🇳', '🔥',
 ];
 
-/// Ouvre le sélecteur du téléphone ; null si l'on renonce.
-Future<XFile?> pickPostFile() => openFile(acceptedTypeGroups: [
-      XTypeGroup(
-          label: 'media',
-          extensions: postMimes.keys.toList(),
-          mimeTypes: postMimes.values.toSet().toList()),
-    ]);
+/// Appareil photo, galerie en grandes vignettes, ou autres fichiers. Null si l'on renonce.
+Future<XFile?> pickPostFile(BuildContext context) async {
+  final picker = ImagePicker();
+  final others = {
+    for (final e in postMimes.entries)
+      if (!e.value.startsWith('image/') && !e.value.startsWith('video/')) e.key: e.value,
+  };
+  // Le sélecteur est lancé dès l'appui : Safari le bloque après une attente.
+  final choice = await showModalBottomSheet<Future<XFile?>>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) {
+      Widget option(IconData icon, String label, Future<XFile?> Function() open) => Expanded(
+            child: InkWell(
+              onTap: () => Navigator.pop(c, open()),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  CircleAvatar(radius: 32, child: Icon(icon, size: 32)),
+                  const SizedBox(height: 8),
+                  Text(label, textAlign: TextAlign.center),
+                ]),
+              ),
+            ),
+          );
+      return SafeArea(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          option(Icons.photo_camera, c.t.takePicture,
+              () => picker.pickImage(source: ImageSource.camera, maxWidth: 2048, imageQuality: 85)),
+          option(Icons.photo_library, c.t.photosVideos,
+              () => picker.pickMedia(maxWidth: 2048, imageQuality: 85)),
+          option(
+              Icons.description,
+              c.t.documentAudio,
+              () => openFile(acceptedTypeGroups: [
+                    XTypeGroup(
+                        label: 'documents',
+                        extensions: others.keys.toList(),
+                        mimeTypes: others.values.toSet().toList()),
+                  ])),
+        ]),
+      );
+    },
+  );
+  if (choice == null || !context.mounted) return null;
+  XFile? picked;
+  await guard(context, () async => picked = await choice);
+  return picked;
+}
 
 /// Aperçu, légende et durée, comme un statut. Avec [post], modifie une publication.
 class PostComposer extends StatefulWidget {
@@ -57,7 +101,7 @@ class PostComposer extends StatefulWidget {
 class _PostComposerState extends State<PostComposer> {
   final text = TextEditingController();
   XFile? file;
-  Uint8List? image;
+  Uint8List? image, pdf;
   VideoPlayerController? video;
   bool public = false, busy = false, emojis = false;
   int days = 1, initialDays = 1;
@@ -94,7 +138,7 @@ class _PostComposerState extends State<PostComposer> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> pick() async {
-    final picked = await pickPostFile();
+    final picked = await pickPostFile(context);
     if (picked != null && mounted) await accept(picked);
   }
 
@@ -128,7 +172,9 @@ class _PostComposerState extends State<PostComposer> {
       }
       return;
     }
-    final bytes = mime.startsWith('image/') ? await picked.readAsBytes() : null;
+    final bytes = mime.startsWith('image/') || mime == 'application/pdf'
+        ? await picked.readAsBytes()
+        : null;
     if (!mounted) {
       await player?.dispose();
       return;
@@ -136,7 +182,8 @@ class _PostComposerState extends State<PostComposer> {
     final old = video;
     setState(() {
       file = picked;
-      image = bytes;
+      image = mime.startsWith('image/') ? bytes : null;
+      pdf = mime == 'application/pdf' ? bytes : null;
       video = player;
     });
     await old?.dispose();
@@ -203,6 +250,12 @@ class _PostComposerState extends State<PostComposer> {
   Widget preview(BuildContext context) {
     final player = video;
     if (image != null) return Image.memory(image!, fit: BoxFit.contain);
+    if (pdf != null) {
+      return Column(children: [
+        Expanded(child: PdfThumb(pdf!)),
+        Text(file!.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ]);
+    }
     if (player != null) {
       return Center(
         child: AspectRatio(

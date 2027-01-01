@@ -1071,4 +1071,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editPost => 'Modifier la publication';
+
+  @override
+  String get takePicture => 'Prendre une photo';
+
+  @override
+  String get photosVideos => 'Photos et vidéos';
+
+  @override
+  String get documentAudio => 'Document ou audio';
 }

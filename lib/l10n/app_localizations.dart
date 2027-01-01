@@ -2133,6 +2133,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier la publication'**
   String get editPost;
+
+  /// No description provided for @takePicture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get takePicture;
+
+  /// No description provided for @photosVideos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos et vidéos'**
+  String get photosVideos;
+
+  /// No description provided for @documentAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Document ou audio'**
+  String get documentAudio;
 }
 
 class _AppLocalizationsDelegate

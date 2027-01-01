@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data.dart';
 import '../files.dart';
 import 'common.dart';
+import 'pdf_thumb.dart';
 import 'save_button.dart';
 
 final imageProvider = FutureProvider.autoDispose
@@ -64,8 +65,13 @@ class Attachment extends ConsumerWidget {
       onTap: open,
     );
     if (image) return tile;
-    return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [tile, SaveButton('attachments', path)]);
+    final pdf = mimeOf(path) == 'application/pdf'
+        ? ref.watch(imageProvider(path)).valueOrNull
+        : null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (pdf != null) InkWell(onTap: open, child: SizedBox(height: 200, child: PdfThumb(pdf))),
+      tile,
+      SaveButton('attachments', path),
+    ]);
   }
 }

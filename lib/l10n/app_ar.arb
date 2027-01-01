@@ -359,5 +359,8 @@
   "emojis": "رموز تعبيرية",
   "writeText": "كتابة نص",
   "changeFile": "اختيار ملف آخر",
-  "editPost": "تعديل المنشور"
+  "editPost": "تعديل المنشور",
+  "takePicture": "التقاط صورة",
+  "photosVideos": "الصور والفيديو",
+  "documentAudio": "ملف أو تسجيل صوتي"
 }
