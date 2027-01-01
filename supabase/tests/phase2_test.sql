@@ -63,7 +63,14 @@ reset role;
 -- Rappels : exécutés deux fois, sans doublon
 select run_reminders();
 select run_reminders();
-select run_reminders((select day - 7 from hosting where host_id is not null order by day limit 1));
+-- Le tour testé est rapproché : un hôte n'est prévenu que deux mois avant au plus (0015),
+-- et le planning de l'an prochain peut être plus loin que cela.
+delete from notifications where kind = 'host_reminder';
+delete from hosting where day = current_date + 14
+  and day <> (select min(day) from hosting where host_id is not null);
+update hosting set day = current_date + 14
+  where day = (select min(day) from hosting where host_id is not null);
+select run_reminders(current_date + 7);
 do $$ begin
   assert (select count(*) from notifications where kind = 'event_reminder') = 3;
   assert (select count(*) from notifications where kind = 'host_reminder') = 1;
