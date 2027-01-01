@@ -952,4 +952,38 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get stopDraft => 'Jeexal enregistrement bi';
+
+  @override
+  String get kindEvent => 'Xew-xew';
+
+  @override
+  String get kindChant => 'Woy';
+
+  @override
+  String get kindVideo => 'Video';
+
+  @override
+  String get kindDua => 'Ñaan';
+
+  @override
+  String get kindConference => 'Waxtaan';
+
+  @override
+  String get channels => 'Chaîne yi';
+
+  @override
+  String get publications => 'Li ñu siiwal';
+
+  @override
+  String get addPost => 'Yokk li ñuy siiwal';
+
+  @override
+  String get addChannel => 'Yokk chaîne';
+
+  @override
+  String get titleAndLink =>
+      'Bindal bopp bi ; lien bi dafa wara tàmbali ci https://';
+
+  @override
+  String get visibleToAll => 'Gan yi itam mën nañu ko gis';
 }

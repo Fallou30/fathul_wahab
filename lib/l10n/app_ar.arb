@@ -325,5 +325,16 @@
   "percentReached": "تم بلوغ {percent} ٪",
   "preview": "معاينة",
   "editDraft": "تعديل",
-  "stopDraft": "إنهاء التسجيل"
+  "stopDraft": "إنهاء التسجيل",
+  "kindEvent": "حدث",
+  "kindChant": "إنشاد",
+  "kindVideo": "فيديو",
+  "kindDua": "دعاء",
+  "kindConference": "محاضرة",
+  "channels": "القنوات",
+  "publications": "المنشورات",
+  "addPost": "إضافة منشور",
+  "addChannel": "إضافة قناة",
+  "titleAndLink": "أدخلوا عنواناً، ويجب أن يبدأ الرابط بـ https://",
+  "visibleToAll": "مرئي للزوار أيضاً"
 }

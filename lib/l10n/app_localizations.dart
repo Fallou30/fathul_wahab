@@ -1929,6 +1929,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Terminer l’enregistrement'**
   String get stopDraft;
+
+  /// No description provided for @kindEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événement'**
+  String get kindEvent;
+
+  /// No description provided for @kindChant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chant'**
+  String get kindChant;
+
+  /// No description provided for @kindVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get kindVideo;
+
+  /// No description provided for @kindDua.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière'**
+  String get kindDua;
+
+  /// No description provided for @kindConference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conférence'**
+  String get kindConference;
+
+  /// No description provided for @channels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaînes'**
+  String get channels;
+
+  /// No description provided for @publications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publications'**
+  String get publications;
+
+  /// No description provided for @addPost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une publication'**
+  String get addPost;
+
+  /// No description provided for @addChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une chaîne'**
+  String get addChannel;
+
+  /// No description provided for @titleAndLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un titre ; le lien doit commencer par https://'**
+  String get titleAndLink;
+
+  /// No description provided for @visibleToAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible aussi par les visiteurs'**
+  String get visibleToAll;
 }
 
 class _AppLocalizationsDelegate

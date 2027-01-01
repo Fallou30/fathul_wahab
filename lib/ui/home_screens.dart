@@ -10,6 +10,7 @@ import 'notification_prefs.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'profile.dart';
+import 'publications.dart';
 import 'reminders_screen.dart';
 import 'role_cards.dart';
 import 'tasks_screen.dart';
@@ -33,6 +34,7 @@ class HomeTab extends ConsumerWidget {
           Text(t.greeting),
           Text(me.fullName, style: Theme.of(context).textTheme.headlineMedium),
           if (me.adminTitle != null) Text(me.adminTitle!),
+          const ImportantNews(),
           const NextHostingCard(),
           const MoneyCard(),
           const SizedBox(height: 16),
@@ -52,6 +54,7 @@ class HomeTab extends ConsumerWidget {
             Card(
               child: ListTile(title: Text(c.label(Localizations.localeOf(context).languageCode)), subtitle: Text(roleNames[c.roles[me.id]]!)),
             ),
+          const Publications(),
         ]);
       },
     );

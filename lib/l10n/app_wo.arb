@@ -325,5 +325,16 @@
   "percentReached": "{percent} % dajaloo na",
   "preview": "Xool ko",
   "editDraft": "Soppi",
-  "stopDraft": "Jeexal enregistrement bi"
+  "stopDraft": "Jeexal enregistrement bi",
+  "kindEvent": "Xew-xew",
+  "kindChant": "Woy",
+  "kindVideo": "Video",
+  "kindDua": "Ñaan",
+  "kindConference": "Waxtaan",
+  "channels": "Chaîne yi",
+  "publications": "Li ñu siiwal",
+  "addPost": "Yokk li ñuy siiwal",
+  "addChannel": "Yokk chaîne",
+  "titleAndLink": "Bindal bopp bi ; lien bi dafa wara tàmbali ci https://",
+  "visibleToAll": "Gan yi itam mën nañu ko gis"
 }

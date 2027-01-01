@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'common.dart';
+import 'publications.dart';
 
 /// Page du visiteur : présentation seulement, aucune donnée des membres.
 class WelcomeScreen extends StatelessWidget {
@@ -22,6 +23,7 @@ class WelcomeScreen extends StatelessWidget {
           FilledButton(onPressed: () => context.go('/signup'), child: Text(t.requestMembership)),
           const SizedBox(height: 8),
           OutlinedButton(onPressed: () => context.go('/login'), child: Text(t.signIn)),
+          const Publications(),
         ]),
       ),
     );

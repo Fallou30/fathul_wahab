@@ -958,4 +958,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stopDraft => 'Terminer l’enregistrement';
+
+  @override
+  String get kindEvent => 'Événement';
+
+  @override
+  String get kindChant => 'Chant';
+
+  @override
+  String get kindVideo => 'Vidéo';
+
+  @override
+  String get kindDua => 'Prière';
+
+  @override
+  String get kindConference => 'Conférence';
+
+  @override
+  String get channels => 'Chaînes';
+
+  @override
+  String get publications => 'Publications';
+
+  @override
+  String get addPost => 'Ajouter une publication';
+
+  @override
+  String get addChannel => 'Ajouter une chaîne';
+
+  @override
+  String get titleAndLink =>
+      'Saisissez un titre ; le lien doit commencer par https://';
+
+  @override
+  String get visibleToAll => 'Visible aussi par les visiteurs';
 }

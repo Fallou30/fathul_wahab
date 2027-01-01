@@ -381,5 +381,16 @@
   },
   "preview": "Aperçu",
   "editDraft": "Modifier",
-  "stopDraft": "Terminer l’enregistrement"
+  "stopDraft": "Terminer l’enregistrement",
+  "kindEvent": "Événement",
+  "kindChant": "Chant",
+  "kindVideo": "Vidéo",
+  "kindDua": "Prière",
+  "kindConference": "Conférence",
+  "channels": "Chaînes",
+  "publications": "Publications",
+  "addPost": "Ajouter une publication",
+  "addChannel": "Ajouter une chaîne",
+  "titleAndLink": "Saisissez un titre ; le lien doit commencer par https://",
+  "visibleToAll": "Visible aussi par les visiteurs"
 }

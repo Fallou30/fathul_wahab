@@ -948,4 +948,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stopDraft => 'إنهاء التسجيل';
+
+  @override
+  String get kindEvent => 'حدث';
+
+  @override
+  String get kindChant => 'إنشاد';
+
+  @override
+  String get kindVideo => 'فيديو';
+
+  @override
+  String get kindDua => 'دعاء';
+
+  @override
+  String get kindConference => 'محاضرة';
+
+  @override
+  String get channels => 'القنوات';
+
+  @override
+  String get publications => 'المنشورات';
+
+  @override
+  String get addPost => 'إضافة منشور';
+
+  @override
+  String get addChannel => 'إضافة قناة';
+
+  @override
+  String get titleAndLink => 'أدخلوا عنواناً، ويجب أن يبدأ الرابط بـ https://';
+
+  @override
+  String get visibleToAll => 'مرئي للزوار أيضاً';
 }
