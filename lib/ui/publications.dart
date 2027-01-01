@@ -40,6 +40,17 @@ final channelsProvider = FutureProvider<List<_Row>>((ref) async {
   return db.from('channels').select().order('name');
 });
 
+/// Bureau des annonces, dieuwrigne, ou responsables de la commission culturelle.
+bool canPublish(WidgetRef ref, Profile? me) {
+  if (me == null) return false;
+  final commissions = ref.watch(commissionsProvider).valueOrNull ?? const <Commission>[];
+  return me.can('manage_announcements') ||
+      me.has('dieuwrigne') ||
+      commissions.any((c) =>
+          c.label('fr').toLowerCase().contains('cultur') &&
+          const ['head', 'deputy'].contains(c.roles[me.id]));
+}
+
 /// Canaux et publications. Rien ne s'affiche s'il n'y a rien.
 class Publications extends ConsumerWidget {
   const Publications({super.key});
@@ -48,15 +59,8 @@ class Publications extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final me = db.auth.currentUser == null ? null : ref.watch(profileProvider).valueOrNull;
-    final commissions = me == null
-        ? const <Commission>[]
-        : ref.watch(commissionsProvider).valueOrNull ?? const <Commission>[];
     final manages = me?.can('manage_announcements') ?? false;
-    final posts = manages ||
-        (me?.has('dieuwrigne') ?? false) ||
-        commissions.any((c) =>
-            c.label('fr').toLowerCase().contains('cultur') &&
-            const ['head', 'deputy'].contains(c.roles[me?.id]));
+    final posts = canPublish(ref, me);
     final channels = ref.watch(channelsProvider).valueOrNull ?? const <_Row>[];
     final list = ref.watch(postsProvider).valueOrNull ?? const <_Row>[];
     final heading = Theme.of(context).textTheme.titleMedium;
@@ -234,7 +238,8 @@ class _PostCard extends StatelessWidget {
           LinkPreviewCard(link,
               title: post['title'] as String?,
               text: post['link_text'] as String?,
-              image: post['link_image'] as String?),
+              image: post['link_image'] as String?,
+              lines: ((post['body'] ?? '') as String).isEmpty ? 3 : 1),
         if (onDelete != null)
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             if (onEdit != null)

@@ -115,7 +115,7 @@ Future<LinkInfo> fetchPreview(String link) async {
     if (!kIsWeb) {
       found = await _read(url);
     } else {
-      // Sur le web, la fonction « preview » lit la page (auteurs de publications seulement).
+      // Sur le web, la fonction « preview » lit la page (membres acceptés).
       final reply = await db.functions.invoke('preview', body: {'url': link});
       final data = reply.data as Map;
       found = LinkInfo(
@@ -139,26 +139,32 @@ Future<LinkInfo> fetchPreview(String link) async {
 /// Aperçu gardé sur l'appareil : revu hors connexion et sans nouvelle demande.
 final linkPreviewProvider = FutureProvider.family<LinkInfo, String>((ref, link) async {
   final prefs = await SharedPreferences.getInstance();
-  final key = 'cache:link:$link';
+  final key = 'cache:link2:$link';
   final saved = prefs.getString(key);
   if (saved != null) {
     final m = jsonDecode(saved) as Map<String, dynamic>;
     return LinkInfo(
         title: m['t'] as String, text: m['d'] as String, image: m['i'] as String);
   }
-  // Un membre sur le web n'appelle pas la fonction : YouTube seulement.
-  final LinkInfo info;
-  if (kIsWeb) {
-    final url = Uri.tryParse(link);
-    info = LinkInfo(
-        title: await fetchLinkTitle(link) ?? '',
-        image: url == null ? '' : youtubeImage(url));
-  } else {
-    info = await fetchPreview(link);
-  }
+  final info = await fetchPreview(link);
   if (!info.isEmpty) {
     await prefs.setString(
         key, jsonEncode({'t': info.title, 'd': info.text, 'i': info.image}));
   }
   return info;
 });
+
+/// Logo du réseau (Telegram, YouTube…), quand la page ne donne pas d'image.
+String siteLogo(String link) {
+  var host = Uri.tryParse(link)?.host.replaceFirst(RegExp(r'^(www|m)\.'), '') ?? '';
+  host = const {
+        't.me': 'telegram.org',
+        'youtu.be': 'youtube.com',
+        'fb.watch': 'facebook.com',
+        'fb.me': 'facebook.com',
+        'wa.me': 'whatsapp.com',
+        'chat.whatsapp.com': 'whatsapp.com',
+      }[host] ??
+      host;
+  return 'https://www.google.com/s2/favicons?sz=128&domain=$host';
+}

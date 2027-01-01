@@ -64,7 +64,14 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ### Hors connexion et liens (`0020`)
 - 🧪 Photos, pièces jointes, audios et publications (sauf vidéos) gardés d'avance, sans rechargement
 - 🧪 Actions faites sans réseau mises en attente (icône avec leur nombre), envoyées au retour du réseau
-- 🧪 Liens affichés avec image, titre, description et adresse (YouTube, Telegram, Facebook, autres sites)
+- 🧪 Liens affichés avec image, titre, description et adresse (YouTube, Telegram, Facebook, autres sites),
+  avec le logo du réseau quand la page n'a pas d'image
+
+### Programmes annuels (`0021`)
+- 🧪 Thiant du 20e jour du Ramadan, Laylatoul Qadr, Gamou ; autres programmes ajoutables
+- 🧪 Sans date : en bas de l'accueil ; date connue : en haut, avec image (logo du dahira par défaut) ;
+  une fois la date passée, retour en bas
+- 🧪 Modifier une publication : aperçu du fichier actuel et remplacement
 
 ### Phases suivantes (⬜)
 5. Discussions et sondages
@@ -91,7 +98,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0020`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0021`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql` et `supabase/photos_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
@@ -131,8 +138,8 @@ tant qu'un administrateur n'en ajoute pas un.
 
 ### Aperçu des liens
     npx supabase functions deploy preview --project-ref fyjiqvidsqrpmadstxgs --no-verify-jwt
-Sert aux publications faites depuis le web (iPhone), où le navigateur ne peut pas lire les autres
-sites. La fonction vérifie que l'appelant a le droit de publier. Sur Android, le téléphone lit la
+Sert à la version web (iPhone), où le navigateur ne peut pas lire les autres sites. La fonction
+vérifie que l'appelant est un membre accepté. Sur Android, le téléphone lit la
 page lui-même. Certains sites, surtout Facebook, refusent l'aperçu : le lien s'affiche quand même.
 
 ### Hors connexion
@@ -179,6 +186,7 @@ Chaque membre qui les active en consomme un par annonce. Au-delà, les e-mails n
 
 ### Règles des annonces et du planning
 - Tout le dahira ou un rôle : administrateurs des annonces et dieuwrigne du dahira.
+- Programmes annuels : ceux qui peuvent publier les ajoutent, les datent et les suppriment.
 - Commission : ses dieuwrigne et adjoints. Cellule : son responsable. Leurs annonces attendent
   la validation du dieuwrigne du dahira ou d'un administrateur des annonces.
 - Un message urgent arrive même si le membre a coupé ses notifications.

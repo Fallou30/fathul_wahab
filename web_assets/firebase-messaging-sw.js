@@ -17,7 +17,7 @@ self.addEventListener('fetch', (event) => {
   // Les fichiers gardés sont effacés à la déconnexion.
   if (pathname.endsWith('/auth/v1/logout')) event.waitUntil(caches.delete('fw-files'));
   // Un fichier ne change jamais (nom daté) : la copie gardée d'abord.
-  if (request.method === 'GET' && /\/storage\/v1\/object\/(attachments|voices|posts|avatars)\//.test(pathname)) {
+  if (request.method === 'GET' && /\/storage\/v1\/object\/(attachments|voices|posts|avatars|programs)\//.test(pathname)) {
     event.respondWith(caches.open('fw-files').then(async (cache) => {
       const saved = await cache.match(request, { ignoreVary: true });
       if (saved) return saved;

@@ -13,6 +13,7 @@ import 'notifications_screen.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'profile.dart';
+import 'programs.dart';
 import 'publications.dart';
 import 'reminders_screen.dart';
 import 'role_cards.dart';
@@ -51,6 +52,7 @@ class HomeTab extends ConsumerWidget {
             ref.invalidate(tasksProvider);
             ref.invalidate(postsProvider);
             ref.invalidate(channelsProvider);
+            ref.invalidate(programsProvider);
             refreshMoney(ref);
           },
           child: ListView(
@@ -80,6 +82,8 @@ class HomeTab extends ConsumerWidget {
                     ]),
                   ),
                 ),
+                // Les programmes dont la date est connue passent en tête.
+                const Programs(upcoming: true),
                 const ImportantNews(),
                 // Les présences ne se proposent que le jour du dahira, à ceux qui les prennent.
                 if (dahiraToday && takesAttendance(ref, me))
@@ -123,6 +127,7 @@ class HomeTab extends ConsumerWidget {
                       subtitle: Text(roleNames[c.roles[me.id]]!),
                     ),
                   ),
+                const Programs(upcoming: false),
               ]),
         );
       },

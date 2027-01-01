@@ -364,5 +364,12 @@
   "photosVideos": "الصور والفيديو",
   "documentAudio": "ملف أو تسجيل صوتي",
   "linkTitle": "العنوان (مثال: قناة تلغرام كورال 1)",
-  "checkConnection": "تحققوا من اتصالكم ثم أعيدوا المحاولة."
+  "checkConnection": "تحققوا من اتصالكم ثم أعيدوا المحاولة.",
+  "upcomingPrograms": "البرامج القادمة",
+  "annualPrograms": "البرامج السنوية",
+  "addProgram": "إضافة برنامج",
+  "programPeriod": "وقته في السنة",
+  "programDate": "التاريخ (إن عُرف)",
+  "dateUnknown": "التاريخ يُحدد لاحقا",
+  "removeDate": "إزالة التاريخ"
 }

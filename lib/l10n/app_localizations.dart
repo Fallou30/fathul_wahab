@@ -2163,6 +2163,47 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vérifiez votre connexion, puis réessayez.'**
   String get checkConnection;
+  /// No description provided for @upcomingPrograms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmes à venir'**
+  String get upcomingPrograms;
+
+  /// No description provided for @annualPrograms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmes annuels'**
+  String get annualPrograms;
+
+  /// No description provided for @addProgram.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un programme'**
+  String get addProgram;
+
+  /// No description provided for @programPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période de l\'année'**
+  String get programPeriod;
+
+  /// No description provided for @programDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date (si connue)'**
+  String get programDate;
+
+  /// No description provided for @dateUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date à confirmer'**
+  String get dateUnknown;
+
+  /// No description provided for @removeDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la date'**
+  String get removeDate;
 }
 
 class _AppLocalizationsDelegate

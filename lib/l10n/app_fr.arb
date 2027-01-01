@@ -458,5 +458,12 @@
   "photosVideos": "Photos et vidéos",
   "documentAudio": "Document ou audio",
   "linkTitle": "Titre (ex. : Canal Telegram Kourel 1)",
-  "checkConnection": "Vérifiez votre connexion, puis réessayez."
+  "checkConnection": "Vérifiez votre connexion, puis réessayez.",
+  "upcomingPrograms": "Programmes à venir",
+  "annualPrograms": "Programmes annuels",
+  "addProgram": "Ajouter un programme",
+  "programPeriod": "Période de l'année",
+  "programDate": "Date (si connue)",
+  "dateUnknown": "Date à confirmer",
+  "removeDate": "Retirer la date"
 }

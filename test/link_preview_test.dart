@@ -14,6 +14,11 @@ void main() {
     expect(info.image, 'https://exemple.sn/vignette.jpg');
   });
 
+  test('logo du réseau', () {
+    expect(siteLogo('https://t.me/canal'), endsWith('domain=telegram.org'));
+    expect(siteLogo('https://www.tiktok.com/@x'), endsWith('domain=tiktok.com'));
+  });
+
   test('vignette YouTube', () {
     const image = 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg';
     expect(youtubeImage(Uri.parse('https://youtu.be/abcdefghijk')), image);

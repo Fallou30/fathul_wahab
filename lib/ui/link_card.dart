@@ -35,12 +35,21 @@ final _linkImageProvider =
 /// Un lien comme dans une discussion : image, titre, description, adresse.
 class LinkPreviewCard extends ConsumerWidget {
   const LinkPreviewCard(this.url,
-      {super.key, this.title, this.text, this.image, this.onDelete, this.onEdit});
+      {super.key,
+      this.title,
+      this.text,
+      this.image,
+      this.lines = 1,
+      this.onDelete,
+      this.onEdit});
   final String url;
 
   /// Ce qui a été enregistré à la publication ; sinon l'appareil le cherche.
   final String? title, text, image;
   final VoidCallback? onDelete, onEdit;
+
+  /// Lignes de description : davantage quand la publication n'a pas de texte.
+  final int lines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +57,7 @@ class LinkPreviewCard extends ConsumerWidget {
     var heading = title == host ? '' : title ?? '';
     var body = text ?? '';
     var picture = image ?? '';
-    if (heading.isEmpty || picture.isEmpty) {
+    if (heading.isEmpty || body.isEmpty || picture.isEmpty) {
       final found = ref.watch(linkPreviewProvider(url)).valueOrNull;
       if (found != null) {
         if (heading.isEmpty) heading = found.title;
@@ -61,22 +70,27 @@ class LinkPreviewCard extends ConsumerWidget {
     const size = 72.0;
     const none = SizedBox.square(dimension: size, child: Icon(Icons.public, size: 40));
 
-    Widget thumbnail() {
-      if (picture.isEmpty) return none;
+    Widget show(String source, Widget other) {
       // Web : l'image s'affiche par le navigateur, même si le site interdit de la lire.
       if (kIsWeb) {
-        return Image.network(picture,
+        return Image.network(source,
             width: size,
             height: size,
             fit: BoxFit.cover,
             webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-            errorBuilder: (_, __, ___) => none);
+            errorBuilder: (_, __, ___) => other);
       }
-      final bytes = ref.watch(_linkImageProvider(picture)).valueOrNull;
-      return bytes == null
-          ? none
-          : Image.memory(bytes,
-              width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => none);
+      return ref.watch(_linkImageProvider(source)).when(
+          data: (bytes) => Image.memory(bytes,
+              width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => other),
+          loading: () => none,
+          error: (_, __) => other);
+    }
+
+    // Image de la page, sinon logo du réseau, sinon globe.
+    Widget thumbnail() {
+      Widget logo() => show(siteLogo(url), none);
+      return picture.isEmpty ? logo() : show(picture, logo());
     }
 
     return Card(
@@ -97,7 +111,7 @@ class LinkPreviewCard extends ConsumerWidget {
                       style: theme.textTheme.titleSmall),
                   if (body.isNotEmpty)
                     Text(body,
-                        maxLines: 1,
+                        maxLines: lines,
                         overflow: TextOverflow.ellipsis,
                         textDirection: directionOf(body),
                         style: theme.textTheme.bodySmall),

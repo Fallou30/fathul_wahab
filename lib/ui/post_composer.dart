@@ -124,10 +124,34 @@ class _PostComposerState extends State<PostComposer> {
       days = initialDays = end == null
           ? 0
           : (end.difference(DateTime.now()).inHours / 24).ceil().clamp(1, 365);
+      loadExisting();
     }
     final initial = widget.initial;
     if (initial != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => accept(initial));
+    }
+  }
+
+  /// Montre le fichier déjà publié.
+  Future<void> loadExisting() async {
+    final path = widget.post?['file_path'] as String?;
+    if (path == null) return;
+    final mime = postMimes[extensionOf(path)] ?? '';
+    try {
+      if (mime.startsWith('image/') || mime == 'application/pdf') {
+        final bytes = await fileBytes('posts', path);
+        if (!mounted || file != null) return;
+        setState(() => mime == 'application/pdf' ? pdf = bytes : image = bytes);
+      } else if (mime.startsWith('video/')) {
+        final uri = await savedUri('posts', path) ??
+            Uri.parse(await db.storage.from('posts').createSignedUrl(path, 3600));
+        final player = VideoPlayerController.networkUrl(uri);
+        await player.initialize();
+        if (!mounted || file != null) return player.dispose();
+        setState(() => video = player);
+      }
+    } catch (e) {
+      debugPrint('$e'); // Hors connexion : seul le nom du fichier s'affiche.
     }
   }
 
@@ -225,12 +249,37 @@ class _PostComposerState extends State<PostComposer> {
           if (changed && info.image.isEmpty && (post['link_image'] ?? '') != '') 'link_image': '',
           ...preview,
         }).eq('id', post['id'] as Object);
-        return;
       }
       String? path;
       if (file != null) {
         final extension = extensionOf(file!.name);
         path = '${db.auth.currentUser!.id}/${DateTime.now().microsecondsSinceEpoch}.$extension';
+      }
+      if (post != null) {
+        if (path == null) return;
+        // Nouveau fichier : la ligne, puis l'envoi, puis l'ancien est effacé.
+        final id = post['id'] as Object;
+        final old = post['file_path'] as String?;
+        final bytes = await file!.readAsBytes();
+        await keepFile('posts', path, bytes);
+        await db.from('posts').update({'file_path': path, 'file_name': file!.name}).eq('id', id);
+        try {
+          await db.storage.from('posts').uploadBinary(path, bytes,
+              fileOptions: FileOptions(contentType: postMimes[extensionOf(file!.name)]));
+        } catch (_) {
+          await db
+              .from('posts')
+              .update({'file_path': old, 'file_name': post['file_name']}).eq('id', id);
+          rethrow;
+        }
+        if (old != null) {
+          try {
+            await db.storage.from('posts').remove([old]);
+          } catch (e) {
+            debugPrint('$e'); // Fichier orphelin : sans gravité.
+          }
+        }
+        return;
       }
       // La ligne d'abord : la lecture du fichier dépend d'elle. Identifiant fixé ici
       // pour que l'envoi puisse attendre le réseau.
@@ -279,7 +328,8 @@ class _PostComposerState extends State<PostComposer> {
     if (pdf != null) {
       return Column(children: [
         Expanded(child: PdfThumb(pdf!)),
-        Text(file!.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(file?.name ?? (widget.post?['file_name'] ?? '') as String,
+            maxLines: 1, overflow: TextOverflow.ellipsis),
       ]);
     }
     if (player != null) {
@@ -313,15 +363,29 @@ class _PostComposerState extends State<PostComposer> {
     final editing = widget.post != null;
     return Scaffold(
       appBar: AppBar(title: Text(editing ? t.editPost : t.addPost), actions: [
-        if (!editing)
-          IconButton(
+        IconButton(
               tooltip: t.changeFile,
               onPressed: busy ? null : pick,
               icon: const Icon(Icons.attach_file)),
       ]),
       body: SafeArea(
         child: Column(children: [
-          Expanded(child: preview(context)),
+          Expanded(
+            child: Stack(children: [
+              Positioned.fill(child: preview(context)),
+              PositionedDirectional(
+                end: 8,
+                bottom: 8,
+                child: FilledButton.tonalIcon(
+                  onPressed: busy ? null : pick,
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(file != null || widget.post?['file_path'] != null
+                      ? t.changeFile
+                      : t.addFile),
+                ),
+              ),
+            ]),
+          ),
           // Le titre n'est proposé que pour un lien.
           ListenableBuilder(
             listenable: Listenable.merge([text, title]),

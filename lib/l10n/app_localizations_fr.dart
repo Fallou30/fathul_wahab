@@ -1086,4 +1086,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get checkConnection => 'Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get upcomingPrograms => 'Programmes à venir';
+
+  @override
+  String get annualPrograms => 'Programmes annuels';
+
+  @override
+  String get addProgram => 'Ajouter un programme';
+
+  @override
+  String get programPeriod => 'Période de l\'année';
+
+  @override
+  String get programDate => 'Date (si connue)';
+
+  @override
+  String get dateUnknown => 'Date à confirmer';
+
+  @override
+  String get removeDate => 'Retirer la date';
 }

@@ -1080,4 +1080,25 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get checkConnection => 'Seetal sa connexion, nga jéemaat.';
+
+  @override
+  String get upcomingPrograms => 'Porogaraam yiy ñëw';
+
+  @override
+  String get annualPrograms => 'Porogaraamu at mi';
+
+  @override
+  String get addProgram => 'Yokk porogaraam';
+
+  @override
+  String get programPeriod => 'Jamonoom ci at mi';
+
+  @override
+  String get programDate => 'Bis bi (su ñu ko xamee)';
+
+  @override
+  String get dateUnknown => 'Bis bi xamagunu ko';
+
+  @override
+  String get removeDate => 'Dindi bis bi';
 }

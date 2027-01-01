@@ -1,5 +1,5 @@
-// Lit les balises de partage d'une page, pour les publications faites depuis le web.
-// Réservée aux personnes autorisées à publier.
+// Lit les balises de partage d'une page, pour le web (le navigateur ne peut pas le faire).
+// Réservée aux membres acceptés.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -58,8 +58,8 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     auth: { persistSession: false },
   });
-  const { data: canPost } = await user.rpc("can_post");
-  if (canPost !== true) return reply({ error: "not_allowed" }, 403);
+  const { data: accepted } = await user.rpc("is_accepted");
+  if (accepted !== true) return reply({ error: "not_allowed" }, 403);
 
   try {
     const page = await read(String((await req.json()).url ?? ""));

@@ -1075,4 +1075,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkConnection => 'تحققوا من اتصالكم ثم أعيدوا المحاولة.';
+
+  @override
+  String get upcomingPrograms => 'البرامج القادمة';
+
+  @override
+  String get annualPrograms => 'البرامج السنوية';
+
+  @override
+  String get addProgram => 'إضافة برنامج';
+
+  @override
+  String get programPeriod => 'وقته في السنة';
+
+  @override
+  String get programDate => 'التاريخ (إن عُرف)';
+
+  @override
+  String get dateUnknown => 'التاريخ يُحدد لاحقا';
+
+  @override
+  String get removeDate => 'إزالة التاريخ';
 }

@@ -364,5 +364,12 @@
   "photosVideos": "Nataal ak video",
   "documentAudio": "Fisiye walla audio",
   "linkTitle": "Bopp bi (misaal : Canal Telegram Kourel 1)",
-  "checkConnection": "Seetal sa connexion, nga jéemaat."
+  "checkConnection": "Seetal sa connexion, nga jéemaat.",
+  "upcomingPrograms": "Porogaraam yiy ñëw",
+  "annualPrograms": "Porogaraamu at mi",
+  "addProgram": "Yokk porogaraam",
+  "programPeriod": "Jamonoom ci at mi",
+  "programDate": "Bis bi (su ñu ko xamee)",
+  "dateUnknown": "Bis bi xamagunu ko",
+  "removeDate": "Dindi bis bi"
 }

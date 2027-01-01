@@ -11,6 +11,7 @@ import 'home_screens.dart';
 import 'members_screen.dart';
 import 'notifications_screen.dart';
 import 'planning_screen.dart';
+import 'programs.dart';
 import 'publications.dart';
 import 'push.dart';
 import 'voice.dart';
@@ -25,6 +26,7 @@ void reload(WidgetRef ref) {
   ref.invalidate(postsProvider);
   ref.invalidate(channelsProvider);
   ref.invalidate(clipsProvider);
+  ref.invalidate(programsProvider);
 }
 
 class Shell extends ConsumerStatefulWidget {
