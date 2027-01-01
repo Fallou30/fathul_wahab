@@ -1101,4 +1101,10 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get removeDate => 'Dindi bis bi';
+
+  @override
+  String get amountByCategory => 'Xaalis ci kategori bu nekk';
+
+  @override
+  String get program => 'Porogaraamu at mi';
 }

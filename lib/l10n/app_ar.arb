@@ -371,5 +371,7 @@
   "programPeriod": "وقته في السنة",
   "programDate": "التاريخ (إن عُرف)",
   "dateUnknown": "التاريخ يُحدد لاحقا",
-  "removeDate": "إزالة التاريخ"
+  "removeDate": "إزالة التاريخ",
+  "amountByCategory": "مبلغ لكل فئة",
+  "program": "البرنامج السنوي"
 }

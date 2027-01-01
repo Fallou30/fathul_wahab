@@ -1096,4 +1096,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get removeDate => 'إزالة التاريخ';
+
+  @override
+  String get amountByCategory => 'مبلغ لكل فئة';
+
+  @override
+  String get program => 'البرنامج السنوي';
 }

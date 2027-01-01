@@ -1107,4 +1107,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeDate => 'Retirer la date';
+
+  @override
+  String get amountByCategory => 'Montant par catégorie';
+
+  @override
+  String get program => 'Programme annuel';
 }

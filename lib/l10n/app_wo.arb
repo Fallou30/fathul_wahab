@@ -371,5 +371,7 @@
   "programPeriod": "Jamonoom ci at mi",
   "programDate": "Bis bi (su ñu ko xamee)",
   "dateUnknown": "Bis bi xamagunu ko",
-  "removeDate": "Dindi bis bi"
+  "removeDate": "Dindi bis bi",
+  "amountByCategory": "Xaalis ci kategori bu nekk",
+  "program": "Porogaraamu at mi"
 }

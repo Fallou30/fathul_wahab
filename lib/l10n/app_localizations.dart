@@ -2205,6 +2205,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retirer la date'**
   String get removeDate;
+
+  /// No description provided for @amountByCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant par catégorie'**
+  String get amountByCategory;
+
+  /// No description provided for @program.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme annuel'**
+  String get program;
 }
 
 class _AppLocalizationsDelegate

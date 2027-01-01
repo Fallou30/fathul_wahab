@@ -11,6 +11,8 @@ import 'common.dart';
 import 'members_screen.dart';
 import 'method_icon.dart';
 import 'money_screen.dart';
+import 'notifications_screen.dart' show localized;
+import 'programs.dart';
 import 'profile.dart';
 
 Row_ _map(dynamic r) => Map<String, dynamic>.from(r as Map);
@@ -630,10 +632,13 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   String audience = '';
   DateTime? due;
   bool busy = false;
+  String program = '';
+  bool byCategory = false;
+  final shares = <String, TextEditingController>{};
 
   @override
   void dispose() {
-    for (final c in [title, details, amount, goal, beneficiary]) {
+    for (final c in [title, details, amount, goal, beneficiary, ...shares.values]) {
       c.dispose();
     }
     super.dispose();
@@ -642,7 +647,13 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   Future<void> save() async {
     // Un sass a un montant par membre ; un adiya n'en demande aucun.
     final each = int.tryParse(amount.text) ?? 0;
-    if (title.text.trim().length < 2 || (kind == 'sass' && each < 1)) {
+    final split = kind == 'sass' && byCategory;
+    final totals = {
+      for (final e in shares.entries)
+        if ((int.tryParse(e.value.text) ?? 0) > 0) e.key: int.parse(e.value.text),
+    };
+    if (title.text.trim().length < 2 ||
+        (kind == 'sass' && (split ? totals.isEmpty : each < 1))) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t.required)));
       return;
     }
@@ -650,7 +661,19 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
     final parts = audience.split(':');
     final ok = await guard(
         context,
-        () => db.from('campaigns').insert({
+        () => split
+            ? db.rpc('create_category_sass', params: {
+                'p_title': title.text.trim(),
+                'p_details': details.text.trim(),
+                'p_purpose': purpose,
+                'p_beneficiary': beneficiary.text.trim(),
+                'p_due': due == null ? null : isoDay(due!),
+                'p_program': program.isEmpty ? null : program,
+                'p_sex': sex.isEmpty ? null : sex,
+                'p_shares': totals,
+              })
+            : db.from('campaigns').insert({
+              'program_id': program.isEmpty ? null : program,
               'title': title.text.trim(),
               'details': details.text.trim(),
               'kind': kind,
@@ -705,7 +728,53 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
           selected: {kind},
           onSelectionChanged: (s) => setState(() => kind = s.first),
         ),
-        if (kind == 'sass') number(amount, t.amount),
+        if (kind == 'sass') ...[
+          SwitchListTile(
+              title: Text(t.amountByCategory),
+              value: byCategory,
+              onChanged: (v) => setState(() => byCategory = v)),
+          if (!byCategory)
+            number(amount, t.amount)
+          else
+            for (final c in ref.watch(categoriesProvider).valueOrNull ?? const <MemberCategory>[])
+              Builder(builder: (_) {
+                final field = shares.putIfAbsent(c.id, TextEditingController.new);
+                final total = int.tryParse(field.text) ?? 0;
+                final count = c.members.length;
+                return TextField(
+                  controller: field,
+                  enabled: count > 0,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: '${c.name} ($count)',
+                    // Aperçu de la part ; le filtre par sexe est appliqué à la publication.
+                    helperText: total > 0 && count > 0 ? '≈ ${francs((total / count).ceil())}' : null,
+                  ),
+                );
+              }),
+        ],
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          initialValue: program,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: t.program),
+          items: [
+            DropdownMenuItem(value: '', child: Text(t.none)),
+            for (final p in ref.watch(programsProvider).valueOrNull ?? const <Map<String, dynamic>>[])
+              DropdownMenuItem(value: p['id'] as String, child: Text(localized(p, 'name', lang))),
+          ],
+          onChanged: (v) => setState(() {
+            program = v!;
+            final chosen = (ref.read(programsProvider).valueOrNull ?? const [])
+                .where((p) => p['id'] == v)
+                .firstOrNull;
+            if (chosen != null && title.text.trim().isEmpty) {
+              title.text = localized(chosen, 'name', lang);
+            }
+          }),
+        ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           initialValue: purpose,
@@ -717,11 +786,12 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
           ],
           onChanged: (v) => setState(() => purpose = v!),
         ),
-        number(goal, t.goal),
+        if (!(kind == 'sass' && byCategory)) number(goal, t.goal),
         TextField(
             controller: beneficiary,
             decoration: InputDecoration(labelText: t.beneficiary)),
         const SizedBox(height: 12),
+        if (!(kind == 'sass' && byCategory))
         DropdownButtonFormField<String>(
           initialValue: audience,
           isExpanded: true,

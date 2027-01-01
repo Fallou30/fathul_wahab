@@ -465,5 +465,7 @@
   "programPeriod": "Période de l'année",
   "programDate": "Date (si connue)",
   "dateUnknown": "Date à confirmer",
-  "removeDate": "Retirer la date"
+  "removeDate": "Retirer la date",
+  "amountByCategory": "Montant par catégorie",
+  "program": "Programme annuel"
 }
