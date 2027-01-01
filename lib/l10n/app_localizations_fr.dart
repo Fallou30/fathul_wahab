@@ -1080,4 +1080,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documentAudio => 'Document ou audio';
+
+  @override
+  String get linkTitle => 'Titre (ex. : Canal Telegram Kourel 1)';
 }

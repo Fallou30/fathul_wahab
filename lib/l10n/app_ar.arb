@@ -362,5 +362,6 @@
   "editPost": "تعديل المنشور",
   "takePicture": "التقاط صورة",
   "photosVideos": "الصور والفيديو",
-  "documentAudio": "ملف أو تسجيل صوتي"
+  "documentAudio": "ملف أو تسجيل صوتي",
+  "linkTitle": "العنوان (مثال: قناة تلغرام كورال 1)"
 }

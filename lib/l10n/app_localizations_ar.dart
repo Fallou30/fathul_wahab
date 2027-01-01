@@ -1069,4 +1069,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get documentAudio => 'ملف أو تسجيل صوتي';
+
+  @override
+  String get linkTitle => 'العنوان (مثال: قناة تلغرام كورال 1)';
 }

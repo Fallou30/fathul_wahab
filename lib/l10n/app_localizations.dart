@@ -2151,6 +2151,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Document ou audio'**
   String get documentAudio;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre (ex. : Canal Telegram Kourel 1)'**
+  String get linkTitle;
 }
 
 class _AppLocalizationsDelegate

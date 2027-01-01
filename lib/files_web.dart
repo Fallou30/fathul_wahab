@@ -11,4 +11,6 @@ Future<bool> isSaved(String bucket, String path) async => false;
 
 Future<void> removeSaved(String bucket, String path) async {}
 
+Future<Uri?> savedUri(String bucket, String path) async => null;
+
 Future<void> clearFiles() async {}

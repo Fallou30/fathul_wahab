@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../data.dart';
+import '../link_title.dart';
 import 'common.dart';
 import 'pdf_thumb.dart';
 
@@ -99,7 +100,7 @@ class PostComposer extends StatefulWidget {
 }
 
 class _PostComposerState extends State<PostComposer> {
-  final text = TextEditingController();
+  final text = TextEditingController(), title = TextEditingController();
   XFile? file;
   Uint8List? image, pdf;
   VideoPlayerController? video;
@@ -114,6 +115,7 @@ class _PostComposerState extends State<PostComposer> {
       text.text = [post['body'], post['link']]
           .where((s) => (s as String?)?.isNotEmpty ?? false)
           .join('\n');
+      title.text = (post['title'] ?? '') as String;
       public = post['public'] == true;
       final end = DateTime.tryParse(post['expires_at'] as String? ?? '');
       // Sans date de fin (anciennes publications) : 0, rien ne change si l'on n'y touche pas.
@@ -130,6 +132,7 @@ class _PostComposerState extends State<PostComposer> {
   @override
   void dispose() {
     text.dispose();
+    title.dispose();
     video?.dispose();
     super.dispose();
   }
@@ -199,8 +202,12 @@ class _PostComposerState extends State<PostComposer> {
     setState(() => busy = true);
     final ok = await guard(context, () async {
       final link = found == null ? '' : secureLink(found);
+      // Le titre saisi, sinon celui de la vidéo.
+      var heading = title.text.trim();
+      if (heading.isEmpty && link.isNotEmpty) heading = await fetchLinkTitle(link) ?? '';
       if (post != null) {
         await db.from('posts').update({
+          'title': heading,
           'body': body,
           'link': link,
           'public': public,
@@ -215,6 +222,7 @@ class _PostComposerState extends State<PostComposer> {
       }
       // La ligne d'abord : la lecture du fichier dépend d'elle.
       final row = await db.from('posts').insert({
+        'title': heading,
         'body': body,
         'link': link,
         'public': public,
@@ -296,6 +304,20 @@ class _PostComposerState extends State<PostComposer> {
       body: SafeArea(
         child: Column(children: [
           Expanded(child: preview(context)),
+          // Le titre n'est proposé que pour un lien.
+          ListenableBuilder(
+            listenable: Listenable.merge([text, title]),
+            builder: (_, __) => linkPattern.hasMatch(text.text) || title.text.isNotEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: TextField(
+                      controller: title,
+                      maxLength: 120,
+                      decoration: InputDecoration(labelText: t.linkTitle, counterText: ''),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             IconButton(
                 onPressed: days > 1 ? () => setState(() => days--) : null,

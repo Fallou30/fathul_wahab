@@ -1074,4 +1074,7 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get documentAudio => 'Fisiye walla audio';
+
+  @override
+  String get linkTitle => 'Bopp bi (misaal : Canal Telegram Kourel 1)';
 }

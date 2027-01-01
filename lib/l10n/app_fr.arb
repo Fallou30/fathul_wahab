@@ -429,5 +429,6 @@
   "editPost": "Modifier la publication",
   "takePicture": "Prendre une photo",
   "photosVideos": "Photos et vidéos",
-  "documentAudio": "Document ou audio"
+  "documentAudio": "Document ou audio",
+  "linkTitle": "Titre (ex. : Canal Telegram Kourel 1)"
 }

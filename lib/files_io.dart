@@ -37,6 +37,12 @@ Future<void> removeSaved(String bucket, String path) async {
   if (await file.exists()) await file.delete();
 }
 
+/// La copie du téléphone, si elle existe (vidéo lue hors connexion).
+Future<Uri?> savedUri(String bucket, String path) async {
+  final file = await _file(bucket, path);
+  return await file.exists() ? file.uri : null;
+}
+
 Future<void> clearFiles() async {
   final folder = await _folder();
   if (await folder.exists()) await folder.delete(recursive: true);

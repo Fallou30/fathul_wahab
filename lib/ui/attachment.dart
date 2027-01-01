@@ -1,13 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../data.dart';
 import '../files.dart';
-import 'common.dart';
 import 'pdf_thumb.dart';
 import 'save_button.dart';
+import 'viewer.dart';
 
 final imageProvider = FutureProvider.autoDispose
     .family<Uint8List, String>((ref, path) => fileBytes('attachments', path));
@@ -21,28 +19,14 @@ String? mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
       _ => null,
     };
 
-// Lien temporaire préparé à l'avance : Safari bloque une page ouverte après une attente.
-final attachmentUrlProvider = FutureProvider.autoDispose.family<String, String>(
-    (ref, path) => db.storage.from('attachments').createSignedUrl(path, 3600));
-
 class Attachment extends ConsumerWidget {
   const Attachment(this.path, this.name, {super.key});
   final String path, name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final url = ref.watch(attachmentUrlProvider(path)).valueOrNull;
     final image = mimeOf(path)?.startsWith('image/') ?? false;
-    Future<void> open() async {
-      // Téléphone : le fichier gardé. Web : le lien temporaire.
-      if (!kIsWeb) {
-        await guard(context, () async {
-          if (!await openSaved('attachments', path)) throw StateError('ouverture');
-        });
-      } else if (url != null) {
-        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-      }
-    }
+    void open() => openMedia(context, 'attachments', path, name);
 
     final bytes = image ? ref.watch(imageProvider(path)).valueOrNull : null;
     if (bytes != null) {
