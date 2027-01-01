@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 /// Titre d'une vidéo YouTube, ou null (autre site, hors connexion, vidéo privée).
@@ -24,7 +23,3 @@ Future<String?> fetchLinkTitle(String url) async {
   }
   return null;
 }
-
-/// Pour les liens publiés sans titre : demandé une fois par session.
-final linkTitleProvider =
-    FutureProvider.family<String?, String>((ref, url) => fetchLinkTitle(url));

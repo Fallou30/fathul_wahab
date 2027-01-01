@@ -47,7 +47,24 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Versement rattaché à une collecte, confirmé par le trésorier seul
 - 🧪 Accueil allégé, rôles dans les réglages, photo agrandie au toucher
 - 🧪 Images, fichiers et audios consultables hors connexion ; aperçu et audio avant de publier
-- ⬜ Nouvel accueil, publications (vidéos, chants, khassida, conférences) et pages du dahira
+- 🧪 Nouvel accueil (annonces importantes, activité récente)
+- 🧪 Publications (texte, image, vidéo, audio, PDF, lien) avec durée et modification ; canaux du dahira
+- 🧪 Lecture des images, PDF et vidéos dans l'application ; télécharger ou retirer du téléphone
+- ⬜ Pages du dahira
+
+### Tour d'accueil, trésorier et échanges (`0015` à `0017`)
+- 🧪 Chacun n'est prévenu que de sa prochaine date, au plus 2 mois avant ; page « Mes dates d'accueil »
+- 🧪 Échange : demande, « Échanger avec le suivant » ou refus par les organisateurs
+- 🧪 Trésorier choisi parmi les membres, numéros modifiables
+- 🧪 Tout effacer dans les notifications ; audio avec pause, reprise et progression
+
+### Publications (`0018`, `0019`)
+- 🧪 Durée d'affichage (1 jour par défaut), titres des liens et noms des chaînes modifiables
+
+### Hors connexion et liens (`0020`)
+- 🧪 Photos, pièces jointes, audios et publications (sauf vidéos) gardés d'avance, sans rechargement
+- 🧪 Actions faites sans réseau mises en attente (icône avec leur nombre), envoyées au retour du réseau
+- 🧪 Liens affichés avec image, titre, description et adresse (YouTube, Telegram, Facebook, autres sites)
 
 ### Phases suivantes (⬜)
 5. Discussions et sondages
@@ -74,7 +91,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0012`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0020`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql` et `supabase/photos_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
@@ -111,6 +128,19 @@ Flutter, Supabase, Firebase Cloud Messaging.
 La fonction vérifie elle-même que l'appelant a le droit de gérer les membres. Un membre inscrit
 avec un e-mail se connecte avec « mot de passe oublié » ; sans e-mail, il n'a pas de connexion
 tant qu'un administrateur n'en ajoute pas un.
+
+### Aperçu des liens
+    npx supabase functions deploy preview --project-ref fyjiqvidsqrpmadstxgs --no-verify-jwt
+Sert aux publications faites depuis le web (iPhone), où le navigateur ne peut pas lire les autres
+sites. La fonction vérifie que l'appelant a le droit de publier. Sur Android, le téléphone lit la
+page lui-même. Certains sites, surtout Facebook, refusent l'aperçu : le lien s'affiche quand même.
+
+### Hors connexion
+- Une vidéo n'est gardée que si on la « Télécharge ». Une page YouTube, Telegram ou Facebook
+  demande toujours le réseau ; seul son aperçu reste visible.
+- Se connecter, inscrire ou supprimer un membre, proposer le planning : réseau obligatoire.
+- Sur le web, un gros fichier ne peut pas attendre le réseau : l'application demande de vérifier
+  la connexion.
 
 ### Tâches et présences
 - Confier une tâche : administrateur avec le droit « tâches » ou dieuwrigne du dahira (à tous),
@@ -175,13 +205,3 @@ Chaque membre qui les active en consomme un par annonce. Au-delà, les e-mails n
 
     update profiles set is_super_admin = true, status = 'accepted'
     where email = 'votre@email';
-## Tour d'accueil et trésorier (`0015`)
-- 🧪 Seul le prochain hôte est prévenu ; le suivant après son passage (9 h).
-- 🧪 Échange : menu du planning, « Échanger avec le suivant ».
-- 🧪 Trésorier choisi parmi les membres, numéros modifiables.
-
-## Lot 5 (`0016`)
-- 🧪 Accueil : une seule date notifiée par personne, au plus 2 mois avant ; page « Mes dates d'accueil ».
-- 🧪 Tout effacer dans les notifications.
-- 🧪 Audio : pause, arrêt, reprise ; les admins peuvent remplacer ou supprimer.
-- ⬜ « Télécharger » et « Supprimer pour moi » sur les fichiers et audios ; barre de progression.

@@ -6,21 +6,27 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../dates.dart';
+import '../files.dart';
 import '../offline.dart';
 import 'attachment.dart';
 import 'cells.dart';
 import 'common.dart';
+import 'link_card.dart';
 import 'members_screen.dart';
 import 'voice.dart';
 import 'voice_draft.dart';
 import 'notifications_screen.dart';
+import 'post_composer.dart' show linkPattern, secureLink;
 
-final announcementsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
-  return db
+final announcementsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(accountProvider);
+  final list = await db
       .from('announcements')
       .select('*, event_responses(member_id, coming)')
       .order('created_at', ascending: false)
       .limit(50);
+  prefetch('attachments', list.map((a) => a['attachment_path'] as String?), fileBytes);
+  return list;
 });
 
 /// Destinataires possibles : « colonne:valeur », vide pour tout le dahira.
@@ -175,6 +181,8 @@ class AnnouncementsTab extends ConsumerWidget {
                         if (audience != null)
                           Text(audience, style: Theme.of(context).textTheme.labelMedium),
                         Text(localized(a, 'body', lang)),
+                        if (linkPattern.firstMatch(localized(a, 'body', lang))?[0] case final link?)
+                          LinkPreviewCard(secureLink(link)),
                         if (a['attachment_path'] != null)
                           Attachment(a['attachment_path'] as String, a['attachment_name'] as String),
                         VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id || isAdmin(me), savable: true),
@@ -338,7 +346,9 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
       if (file != null) {
         final extension = file!.name.split('.').last.toLowerCase();
         path = '${db.auth.currentUser!.id}/${DateTime.now().millisecondsSinceEpoch}.$extension';
-        await db.storage.from('attachments').uploadBinary(path, await file!.readAsBytes(),
+        final bytes = await file!.readAsBytes();
+        await keepFile('attachments', path, bytes);
+        await db.storage.from('attachments').uploadBinary(path, bytes,
             fileOptions: FileOptions(contentType: mimeOf(file!.name)));
       }
       await db.from('announcements').insert({
@@ -353,6 +363,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
       if (voice != null) {
         final me = db.auth.currentUser!.id;
         final audio = '$me/${DateTime.now().microsecondsSinceEpoch}.${voice!.extension}';
+        await keepFile('voices', audio, voice!.bytes);
         await db.storage.from('voices').uploadBinary(audio, voice!.bytes,
             fileOptions: FileOptions(contentType: audioMime(voice!.extension)));
         await db.from('voice_clips').upsert({'key': 'ann:$id', 'path': audio, 'author_id': me});

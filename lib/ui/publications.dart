@@ -1,14 +1,14 @@
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
+import '../file_provider.dart';
 import '../files.dart';
-import '../link_title.dart';
+import '../link_preview.dart';
 import 'announcements_screen.dart';
 import 'common.dart';
+import 'link_card.dart';
 import 'notifications_screen.dart';
 import 'pdf_thumb.dart';
 import 'post_composer.dart';
@@ -18,21 +18,27 @@ import 'voice_draft.dart';
 
 typedef _Row = Map<String, dynamic>;
 
-final _postImageProvider = FutureProvider.autoDispose
-    .family<Uint8List, String>((ref, path) => fileBytes('posts', path));
-
-final postsProvider = FutureProvider.autoDispose<List<_Row>>(
-    (ref) async => db
-        .from('posts')
-        .select()
-        .or('expires_at.is.null,expires_at.gt."${DateTime.now().toUtc().toIso8601String()}"')
-        .order('created_at', ascending: false)
-        .limit(30));
-final channelsProvider = FutureProvider.autoDispose<List<_Row>>(
-    (ref) async => db.from('channels').select().order('name'));
-
-Future<void> _open(String url) =>
-    launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+final postsProvider = FutureProvider<List<_Row>>((ref) async {
+  ref.watch(accountProvider);
+  // Le tri par date se fait ici : l'adresse reste la même, donc lisible hors connexion.
+  final rows = await db.from('posts').select().order('created_at', ascending: false).limit(100);
+  final now = DateTime.now();
+  final list = rows
+      .where((p) => DateTime.tryParse(p['expires_at'] as String? ?? '')?.isAfter(now) ?? true)
+      .take(30)
+      .toList();
+  // Images, PDF et audios gardés d'avance ; les vidéos, trop lourdes, à la demande.
+  prefetch(
+      'posts',
+      list.map((p) => p['file_path'] as String?).where(
+          (path) => !(postMimes[extensionOf(path ?? '')] ?? '').startsWith('video/')),
+      fileBytes);
+  return list;
+});
+final channelsProvider = FutureProvider<List<_Row>>((ref) async {
+  ref.watch(accountProvider);
+  return db.from('channels').select().order('name');
+});
 
 /// Canaux et publications. Rien ne s'affiche s'il n'y a rien.
 class Publications extends ConsumerWidget {
@@ -79,8 +85,10 @@ class Publications extends ConsumerWidget {
         const SizedBox(height: 16),
         Text(t.channels, style: heading),
         for (final c in channels)
-          _LinkCard(c['url'] as String,
+          LinkPreviewCard(c['url'] as String,
               title: c['name'] as String?,
+              text: c['link_text'] as String?,
+              image: c['link_image'] as String?,
               onEdit: manages ? () => editChannel(c) : null,
               onDelete: manages ? () => remove('channels', c['id'] as Object) : null),
       ],
@@ -158,49 +166,6 @@ class ImportantNews extends ConsumerWidget {
   }
 }
 
-/// Un lien avec son titre et le logo du site, comme dans une discussion.
-class _LinkCard extends ConsumerWidget {
-  const _LinkCard(this.url, {this.title, this.onDelete, this.onEdit});
-  final String url;
-  final String? title;
-  final VoidCallback? onDelete, onEdit;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final host = Uri.tryParse(url)?.host.replaceFirst('www.', '') ?? url;
-    // Sans titre enregistré (ou seulement le nom du site), on demande celui de la vidéo.
-    final own = title ?? '';
-    final shown = own.isNotEmpty && own != host
-        ? own
-        : ref.watch(linkTitleProvider(url)).valueOrNull ?? host;
-    return Card(
-      child: Column(children: [
-        ListTile(
-          leading: Image.network('https://www.google.com/s2/favicons?sz=64&domain=$host',
-              width: 40, height: 40, errorBuilder: (_, __, ___) => const Icon(Icons.public, size: 40)),
-          title: Text(shown,
-              maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: directionOf(shown)),
-          subtitle: Text(host, maxLines: 1, overflow: TextOverflow.ellipsis),
-          onTap: () => _open(url),
-        ),
-        if (onEdit != null || onDelete != null)
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            if (onEdit != null)
-              IconButton(
-                  tooltip: context.t.edit,
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: onEdit),
-            if (onDelete != null)
-              IconButton(
-                  tooltip: context.t.delete,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: onDelete),
-          ]),
-      ]),
-    );
-  }
-}
-
 class _PostCard extends StatelessWidget {
   const _PostCard(this.post, {this.onDelete, this.onEdit});
   final _Row post;
@@ -224,7 +189,7 @@ class _PostCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (mime.startsWith('image/'))
           Consumer(builder: (_, ref, __) {
-            final bytes = ref.watch(_postImageProvider(path!)).valueOrNull;
+            final bytes = ref.watch(fileProvider(('posts', path!))).valueOrNull;
             return bytes == null
                 ? const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()))
                 : InkWell(
@@ -233,7 +198,7 @@ class _PostCard extends StatelessWidget {
           })
         else if (mime == 'application/pdf')
           Consumer(builder: (_, ref, __) {
-            final bytes = ref.watch(_postImageProvider(path!)).valueOrNull;
+            final bytes = ref.watch(fileProvider(('posts', path!))).valueOrNull;
             return InkWell(
               onTap: openFile,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -265,7 +230,11 @@ class _PostCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Text(text, textDirection: directionOf(text)),
           ),
-        if (link.isNotEmpty) _LinkCard(link, title: post['title'] as String?),
+        if (link.isNotEmpty)
+          LinkPreviewCard(link,
+              title: post['title'] as String?,
+              text: post['link_text'] as String?,
+              image: post['link_image'] as String?),
         if (onDelete != null)
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             if (onEdit != null)
@@ -314,8 +283,17 @@ class _ChannelDialogState extends State<_ChannelDialog> {
     }
     final ok = await guard(context, () async {
       var title = name.text.trim();
-      if (title.length < 2) title = await fetchLinkTitle(url!) ?? host;
-      final values = {'name': title, 'url': url};
+      final info = await fetchPreview(url!);
+      if (title.length < 2) title = info.title.length < 2 ? host : info.title;
+      // Rien de neuf pour un lien inchangé : on garde l'aperçu enregistré.
+      final values = {
+        'name': title,
+        'url': url,
+        if (url != widget.channel?['url'] || !info.isEmpty) ...{
+          if (info.text.isNotEmpty) 'link_text': info.text,
+          if (info.image.isNotEmpty) 'link_image': info.image,
+        },
+      };
       final id = widget.channel?['id'] as Object?;
       if (id == null) {
         await db.from('channels').insert(values);

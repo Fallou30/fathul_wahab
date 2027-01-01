@@ -18,10 +18,13 @@ const screenClips = [
   'screen:home', 'screen:announcements', 'screen:planning', 'screen:members', 'screen:commissions',
 ];
 
-final clipProvider = FutureProvider.autoDispose.family<String?, String>((ref, key) async {
-  final row = await db.from('voice_clips').select('path').eq('key', key).maybeSingle();
-  final path = row?['path'] as String?;
-  return path;
+/// Tous les audios (clé -> fichier), lus en une fois et téléchargés d'avance.
+final clipsProvider = FutureProvider<Map<String, String>>((ref) async {
+  ref.watch(accountProvider);
+  final rows = await db.from('voice_clips').select('key, path');
+  final clips = {for (final r in rows) r['key'] as String: r['path'] as String};
+  prefetch('voices', clips.values, fileBytes);
+  return clips;
 });
 
 /// Haut-parleur pour écouter, micro pour enregistrer (un appui démarre, un autre envoie).
@@ -66,12 +69,14 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
         if (file == null) return;
         final path =
             '${db.auth.currentUser!.id}/${DateTime.now().millisecondsSinceEpoch}.$extension';
-        await db.storage.from('voices').uploadBinary(path, await XFile(file).readAsBytes(),
+        final bytes = await XFile(file).readAsBytes();
+        await keepFile('voices', path, bytes);
+        await db.storage.from('voices').uploadBinary(path, bytes,
             fileOptions:
                 FileOptions(contentType: extension == 'm4a' ? 'audio/mp4' : 'audio/webm'));
         await db.from('voice_clips').upsert(
             {'key': widget.clip, 'path': path, 'author_id': db.auth.currentUser!.id});
-        ref.invalidate(clipProvider(widget.clip));
+        ref.invalidate(clipsProvider);
       }
     });
     if (mounted) setState(() => busy = false);
@@ -79,7 +84,7 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
 
   @override
   Widget build(BuildContext context) {
-    final path = ref.watch(clipProvider(widget.clip)).valueOrNull;
+    final path = ref.watch(clipsProvider).valueOrNull?[widget.clip];
     final row = Row(mainAxisSize: MainAxisSize.min, children: [
       if (path != null)
         PlayButtons(widget.clip, () async {
@@ -95,7 +100,7 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
             final yes = await confirm(context, context.t.delete);
             if (!yes || !context.mounted) return;
             await guard(context, () => db.from('voice_clips').delete().eq('key', widget.clip));
-            ref.invalidate(clipProvider(widget.clip));
+            ref.invalidate(clipsProvider);
           },
         ),
       if (widget.canRecord)

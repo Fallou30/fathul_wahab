@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import '../offline.dart';
 import 'common.dart';
 
-/// Barre « en attente de connexion », puis message quand l'envoi est fait.
-class OfflineBar extends StatefulWidget {
-  const OfflineBar({super.key, required this.onSent});
+/// Icône d'attente : visible seulement quand des actions ne sont pas encore parties.
+class PendingButton extends StatefulWidget {
+  const PendingButton({super.key, required this.onSent});
   final VoidCallback onSent;
 
   @override
-  State<OfflineBar> createState() => _OfflineBarState();
+  State<PendingButton> createState() => _PendingButtonState();
 }
 
-class _OfflineBarState extends State<OfflineBar> {
+class _PendingButtonState extends State<PendingButton> {
   @override
   void initState() {
     super.initState();
@@ -29,25 +29,29 @@ class _OfflineBarState extends State<OfflineBar> {
   void update() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final s = offlineState;
+        // Un envoi réussi est silencieux ; un refus doit être signalé.
         if (s.sent > 0 || s.refused > 0) {
-          final text = s.refused > 0
-              ? context.t.syncRefused('${s.refused}')
-              : context.t.syncDone('${s.sent}');
+          if (s.refused > 0) say(context.t.syncRefused('${s.refused}'));
           s.sent = s.refused = 0;
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
           widget.onSent();
         }
         setState(() {});
       });
 
+  void say(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
   @override
   Widget build(BuildContext context) {
-    final s = offlineState;
-    if (!s.offline && s.pending == 0) return const SizedBox.shrink();
-    return MaterialBanner(
-      leading: const Icon(Icons.cloud_off),
-      content: Text(s.pending > 0 ? context.t.waiting('${s.pending}') : context.t.offlineMode),
-      actions: const [SizedBox.shrink()],
+    final count = offlineState.pending;
+    if (count == 0) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: context.t.waiting('$count'),
+      onPressed: () {
+        say(context.t.waiting('$count'));
+        OfflineClient.instance?.flush();
+      },
+      icon: Badge(label: Text('$count'), child: const Icon(Icons.schedule_send)),
     );
   }
 }

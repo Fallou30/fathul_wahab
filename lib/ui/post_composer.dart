@@ -6,7 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../data.dart';
-import '../link_title.dart';
+import '../files.dart';
+import '../link_preview.dart';
+import '../offline.dart';
 import 'common.dart';
 import 'pdf_thumb.dart';
 
@@ -202,9 +204,15 @@ class _PostComposerState extends State<PostComposer> {
     setState(() => busy = true);
     final ok = await guard(context, () async {
       final link = found == null ? '' : secureLink(found);
-      // Le titre saisi, sinon celui de la vidéo.
+      // Le titre saisi, sinon celui de la page. L'aperçu n'est cherché que pour un nouveau lien.
       var heading = title.text.trim();
-      if (heading.isEmpty && link.isNotEmpty) heading = await fetchLinkTitle(link) ?? '';
+      final changed = link != (post?['link'] ?? '');
+      final info = link.isNotEmpty && changed ? await fetchPreview(link) : const LinkInfo();
+      if (heading.isEmpty) heading = info.title;
+      final preview = {
+        if (info.text.isNotEmpty) 'link_text': info.text,
+        if (info.image.isNotEmpty) 'link_image': info.image,
+      };
       if (post != null) {
         await db.from('posts').update({
           'title': heading,
@@ -212,6 +220,10 @@ class _PostComposerState extends State<PostComposer> {
           'link': link,
           'public': public,
           if (days != initialDays) 'expires_at': end,
+          // Un lien remplacé ne garde pas l'image de l'ancien.
+          if (changed && info.text.isEmpty && (post['link_text'] ?? '') != '') 'link_text': '',
+          if (changed && info.image.isEmpty && (post['link_image'] ?? '') != '') 'link_image': '',
+          ...preview,
         }).eq('id', post['id'] as Object);
         return;
       }
@@ -220,22 +232,28 @@ class _PostComposerState extends State<PostComposer> {
         final extension = extensionOf(file!.name);
         path = '${db.auth.currentUser!.id}/${DateTime.now().microsecondsSinceEpoch}.$extension';
       }
-      // La ligne d'abord : la lecture du fichier dépend d'elle.
-      final row = await db.from('posts').insert({
+      // La ligne d'abord : la lecture du fichier dépend d'elle. Identifiant fixé ici
+      // pour que l'envoi puisse attendre le réseau.
+      final id = uuid();
+      final bytes = path == null ? null : await file!.readAsBytes();
+      if (path != null) await keepFile('posts', path, bytes!);
+      await db.from('posts').insert({
+        'id': id,
         'title': heading,
+        ...preview,
         'body': body,
         'link': link,
         'public': public,
         'expires_at': end,
         'file_path': path,
         'file_name': file?.name,
-      }).select('id').single();
+      });
       if (path == null) return;
       try {
-        await db.storage.from('posts').uploadBinary(path, await file!.readAsBytes(),
+        await db.storage.from('posts').uploadBinary(path, bytes!,
             fileOptions: FileOptions(contentType: postMimes[extensionOf(file!.name)]));
       } catch (_) {
-        await db.from('posts').delete().eq('id', row['id'] as Object);
+        await db.from('posts').delete().eq('id', id);
         rethrow;
       }
     });

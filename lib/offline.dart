@@ -69,7 +69,9 @@ class OfflineClient extends http.BaseClient {
     final rest = path.startsWith('/rest/v1/');
     final upload = path.startsWith('/storage/v1/object/') &&
         !path.contains('/object/sign') &&
+        !path.contains('/object/list') &&
         (method == 'POST' || method == 'PUT');
+    final erase = path.startsWith('/storage/v1/object/') && method == 'DELETE';
     // Ces fonctions ne font que lire, même si Supabase les appelle en POST.
     const readRpc = [
       '/rpc/planning', '/rpc/member_directory', '/rpc/my_cell_members',
@@ -80,7 +82,7 @@ class OfflineClient extends http.BaseClient {
     final read = rest && (method == 'GET' || readRpc.any(path.endsWith));
     // Tout le reste (connexion, liens de fichiers...) exige le réseau.
     final write = !read &&
-        (rest || upload) &&
+        (rest || upload || erase) &&
         // Jamais différés : il faut la réponse du serveur.
         !const ['generate_planning', 'register_device', 'delete_my_account', 'delete_member']
             .any((f) => path.endsWith('/rpc/$f'));
@@ -133,17 +135,21 @@ class OfflineClient extends http.BaseClient {
         }
       }
     }
+    final id = '${DateTime.now().microsecondsSinceEpoch}';
+    // Sur le téléphone, le contenu d'un fichier est mis à part : la file reste légère.
+    final apart = upload && await saveBlob(id, body);
     final q = await _queue(p);
     q.add({
-      'id': '${DateTime.now().microsecondsSinceEpoch}',
+      'id': id,
       'u': _user,
       'm': method,
       'url': '${request.url}',
       'h': headers,
-      'b': base64Encode(body),
+      if (apart) 'f': true else 'b': base64Encode(body),
     });
     await _save(p, q);
     if (upload) return _reply(request, 200, utf8.encode('{"Key":"attente","Id":"attente"}'));
+    if (erase) return _reply(request, 200, utf8.encode('[]'));
     return _reply(request, method == 'POST' ? 201 : 204, const []);
   }
 
@@ -167,16 +173,23 @@ class OfflineClient extends http.BaseClient {
         if (mine.isEmpty) break;
         final item = mine.first;
         if (db.auth.currentSession?.isExpired ?? true) await db.auth.refreshSession();
-        final request = http.Request(item['m'] as String, Uri.parse(item['url'] as String))
-          ..headers.addAll(Map<String, String>.from(item['h'] as Map))
-          ..bodyBytes = base64Decode(item['b'] as String);
-        request.headers['Authorization'] = 'Bearer ${db.auth.currentSession!.accessToken}';
-        final status = (await _inner.send(request).timeout(const Duration(seconds: 60))).statusCode;
+        final body = item['f'] == true
+            ? await readBlob(item['id'] as String)
+            : base64Decode(item['b'] as String);
+        var status = 410; // Fichier disparu du téléphone : action abandonnée.
+        if (body != null) {
+          final request = http.Request(item['m'] as String, Uri.parse(item['url'] as String))
+            ..headers.addAll(Map<String, String>.from(item['h'] as Map))
+            ..bodyBytes = body;
+          request.headers['Authorization'] = 'Bearer ${db.auth.currentSession!.accessToken}';
+          status = (await _inner.send(request).timeout(const Duration(minutes: 5))).statusCode;
+        }
         if (status == 401 || status >= 500) break;
         status < 300 || status == 409 ? sent++ : refused++;
         final q = await _queue(p)
           ..removeWhere((e) => e['id'] == item['id']);
         await _save(p, q);
+        await deleteBlob(item['id'] as String);
         offlineState.offline = false;
       }
       offlineState.sent = sent;

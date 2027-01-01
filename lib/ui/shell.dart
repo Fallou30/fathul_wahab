@@ -11,8 +11,21 @@ import 'home_screens.dart';
 import 'members_screen.dart';
 import 'notifications_screen.dart';
 import 'planning_screen.dart';
+import 'publications.dart';
 import 'push.dart';
 import 'voice.dart';
+
+/// Relit les listes gardées en mémoire.
+void reload(WidgetRef ref) {
+  ref.invalidate(profileProvider);
+  ref.invalidate(announcementsProvider);
+  ref.invalidate(directoryProvider);
+  ref.invalidate(allProfilesProvider);
+  ref.invalidate(commissionsProvider);
+  ref.invalidate(postsProvider);
+  ref.invalidate(channelsProvider);
+  ref.invalidate(clipsProvider);
+}
 
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
@@ -79,6 +92,7 @@ class _ShellState extends ConsumerState<Shell> {
 
     return Scaffold(
       appBar: AppBar(title: Text(titles[index]), actions: [
+        PendingButton(onSent: () => reload(ref)),
         VoiceButtons(screenClips[index], key: ValueKey(index)),
         const EnablePushButton(),
         IconButton(
@@ -95,17 +109,15 @@ class _ShellState extends ConsumerState<Shell> {
           icon: const Icon(Icons.settings),
         ),
       ]),
-      body: Column(children: [
-        OfflineBar(onSent: () {
-          ref.invalidate(announcementsProvider);
-          ref.invalidate(profileProvider);
-        }),
-        Expanded(child: pages[index]),
-      ]),
+      body: pages[index],
       bottomNavigationBar: NavigationBar(
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         selectedIndex: index,
-        onDestinationSelected: (i) => setState(() => index = i),
+        onDestinationSelected: (i) {
+          // L'ancienne liste reste affichée pendant la mise à jour.
+          reload(ref);
+          setState(() => index = i);
+        },
         destinations: [
           for (var i = 0; i < titles.length; i++)
             NavigationDestination(icon: Icon(icons[i]), label: titles[i]),

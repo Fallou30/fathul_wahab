@@ -1077,4 +1077,7 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get linkTitle => 'Bopp bi (misaal : Canal Telegram Kourel 1)';
+
+  @override
+  String get checkConnection => 'Seetal sa connexion, nga jéemaat.';
 }

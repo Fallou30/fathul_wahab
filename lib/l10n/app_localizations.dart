@@ -2157,6 +2157,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Titre (ex. : Canal Telegram Kourel 1)'**
   String get linkTitle;
+
+  /// No description provided for @checkConnection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre connexion, puis réessayez.'**
+  String get checkConnection;
 }
 
 class _AppLocalizationsDelegate

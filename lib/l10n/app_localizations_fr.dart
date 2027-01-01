@@ -1083,4 +1083,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkTitle => 'Titre (ex. : Canal Telegram Kourel 1)';
+
+  @override
+  String get checkConnection => 'Vérifiez votre connexion, puis réessayez.';
 }

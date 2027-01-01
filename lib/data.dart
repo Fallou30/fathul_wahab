@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'files.dart';
+
 SupabaseClient get db => Supabase.instance.client;
 
 class Profile {
@@ -67,6 +69,11 @@ final userIdProvider = StreamProvider<String?>(
   (ref) => db.auth.onAuthStateChange.map((e) => e.session?.user.id).distinct(),
 );
 
+/// Compte en cours : les listes gardées sont vidées quand il change.
+final accountProvider = Provider<String?>(
+  (ref) => ref.watch(userIdProvider).valueOrNull ?? db.auth.currentUser?.id,
+);
+
 final profileProvider = FutureProvider<Profile?>((ref) async {
   // Au démarrage, la session enregistrée est lue avant le premier événement.
   final id = ref.watch(userIdProvider).valueOrNull ?? db.auth.currentUser?.id;
@@ -75,18 +82,25 @@ final profileProvider = FutureProvider<Profile?>((ref) async {
 });
 
 /// Toutes les fiches (réservé aux administrateurs par la base).
-final allProfilesProvider = FutureProvider.autoDispose<List<Profile>>((ref) async {
+final allProfilesProvider = FutureProvider<List<Profile>>((ref) async {
+  ref.watch(accountProvider);
   final rows = await db.from('profiles').select().order('full_name', ascending: true);
-  return rows.map(Profile.new).toList();
+  final list = rows.map(Profile.new).toList();
+  prefetch('avatars', list.map((p) => p.photoPath), fileBytes);
+  return list;
 });
 
 /// Annuaire sans coordonnées privées.
-final directoryProvider = FutureProvider.autoDispose<List<Profile>>((ref) async {
+final directoryProvider = FutureProvider<List<Profile>>((ref) async {
+  ref.watch(accountProvider);
   final rows = await db.rpc('member_directory') as List;
-  return rows.map((r) => Profile(Map<String, dynamic>.from(r as Map))).toList();
+  final list = rows.map((r) => Profile(Map<String, dynamic>.from(r as Map))).toList();
+  prefetch('avatars', list.map((p) => p.photoPath), fileBytes);
+  return list;
 });
 
-final commissionsProvider = FutureProvider.autoDispose<List<Commission>>((ref) async {
+final commissionsProvider = FutureProvider<List<Commission>>((ref) async {
+  ref.watch(accountProvider);
   final rows = await db
       .from('commissions')
       .select('id, name, key, name_ar, name_wo, commission_members(member_id, role)')

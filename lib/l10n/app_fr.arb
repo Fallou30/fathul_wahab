@@ -414,15 +414,42 @@
   "cancelSwap": "Annuler ma demande",
   "refuseSwap": "Refuser l'échange",
   "nSwapRequest": "{name} demande un échange pour le {date}.",
-  "@nSwapRequest": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@nSwapRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "nSwapRefused": "Échange refusé : vous gardez le {date}.",
-  "@nSwapRefused": {"placeholders": {"date": {"type": "String"}}},
+  "@nSwapRefused": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "nSwapDone": "Échange fait : vous n'accueillez plus le {date}.",
-  "@nSwapDone": {"placeholders": {"date": {"type": "String"}}},
+  "@nSwapDone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "sharePost": "Partager une photo ou un fichier",
   "caption": "Ajouter une légende…",
   "visibleDays": "Visible : {days} jour(s)",
-  "@visibleDays": {"placeholders": {"days": {"type": "String"}}},
+  "@visibleDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "emojis": "Émojis",
   "writeText": "Écrire un texte",
   "changeFile": "Choisir un autre fichier",
@@ -430,5 +457,6 @@
   "takePicture": "Prendre une photo",
   "photosVideos": "Photos et vidéos",
   "documentAudio": "Document ou audio",
-  "linkTitle": "Titre (ex. : Canal Telegram Kourel 1)"
+  "linkTitle": "Titre (ex. : Canal Telegram Kourel 1)",
+  "checkConnection": "Vérifiez votre connexion, puis réessayez."
 }

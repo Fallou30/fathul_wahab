@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
+// Une page déjà dessinée n'est pas redessinée au retour sur l'écran.
+final _pages = Expando<Future<Uint8List>>();
+
 /// La première page d'un PDF, en image.
 class PdfThumb extends StatefulWidget {
   const PdfThumb(this.bytes, {super.key});
@@ -15,8 +18,11 @@ class PdfThumb extends StatefulWidget {
 class _PdfThumbState extends State<PdfThumb> {
   late Future<Uint8List> page = render();
 
-  Future<Uint8List> render() async =>
-      (await Printing.raster(widget.bytes, pages: [0], dpi: 110).first).toPng();
+  Future<Uint8List> render() {
+    final bytes = widget.bytes;
+    return _pages[bytes] ??=
+        Printing.raster(bytes, pages: [0], dpi: 110).first.then((p) => p.toPng());
+  }
 
   @override
   void didUpdateWidget(PdfThumb old) {

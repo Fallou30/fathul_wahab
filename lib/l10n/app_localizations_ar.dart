@@ -1072,4 +1072,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkTitle => 'العنوان (مثال: قناة تلغرام كورال 1)';
+
+  @override
+  String get checkConnection => 'تحققوا من اتصالكم ثم أعيدوا المحاولة.';
 }

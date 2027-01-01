@@ -1,14 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../files.dart';
+import '../file_provider.dart';
 import 'pdf_thumb.dart';
 import 'save_button.dart';
 import 'viewer.dart';
-
-final imageProvider = FutureProvider.autoDispose
-    .family<Uint8List, String>((ref, path) => fileBytes('attachments', path));
 
 /// Type du fichier joint, ou null s'il n'est pas accepté.
 String? mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
@@ -28,7 +24,7 @@ class Attachment extends ConsumerWidget {
     final image = mimeOf(path)?.startsWith('image/') ?? false;
     void open() => openMedia(context, 'attachments', path, name);
 
-    final bytes = image ? ref.watch(imageProvider(path)).valueOrNull : null;
+    final bytes = image ? ref.watch(fileProvider(('attachments', path))).valueOrNull : null;
     if (bytes != null) {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -50,7 +46,7 @@ class Attachment extends ConsumerWidget {
     );
     if (image) return tile;
     final pdf = mimeOf(path) == 'application/pdf'
-        ? ref.watch(imageProvider(path)).valueOrNull
+        ? ref.watch(fileProvider(('attachments', path))).valueOrNull
         : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (pdf != null) InkWell(onTap: open, child: SizedBox(height: 200, child: PdfThumb(pdf))),

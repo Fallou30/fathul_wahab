@@ -1,13 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data.dart';
+import '../file_provider.dart';
+import '../files.dart';
 import 'common.dart';
-
-final avatarUrlProvider = FutureProvider.autoDispose.family<String, String>(
-    (ref, path) => db.storage.from('avatars').createSignedUrl(path, 3600));
 
 /// Photo d'un membre, ou son initiale.
 class Avatar extends ConsumerWidget {
@@ -18,19 +18,20 @@ class Avatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final url = path == null ? null : ref.watch(avatarUrlProvider(path!)).valueOrNull;
+    final bytes =
+        path == null ? null : ref.watch(fileProvider(('avatars', path!))).valueOrNull;
     final circle = CircleAvatar(
       radius: radius,
-      backgroundImage: url == null ? null : NetworkImage(url),
-      child: url != null || name.isEmpty ? null : Text(name.substring(0, 1).toUpperCase()),
+      backgroundImage: bytes == null ? null : MemoryImage(bytes),
+      child: bytes != null || name.isEmpty ? null : Text(name.substring(0, 1).toUpperCase()),
     );
-    if (url == null) return circle;
-    return GestureDetector(onTap: () => showPhoto(context, url, name), child: circle);
+    if (bytes == null) return circle;
+    return GestureDetector(onTap: () => showPhoto(context, bytes, name), child: circle);
   }
 }
 
 /// Comme sur WhatsApp : la photo en grand, puis en plein écran (avec zoom).
-void showPhoto(BuildContext context, String url, String name) {
+void showPhoto(BuildContext context, Uint8List bytes, String name) {
   showDialog<void>(
     context: context,
     builder: (dialog) => Dialog(
@@ -45,9 +46,9 @@ void showPhoto(BuildContext context, String url, String name) {
                         backgroundColor: Colors.black,
                         foregroundColor: Colors.white,
                         title: Text(name)),
-                    body: Center(child: InteractiveViewer(child: Image.network(url))),
+                    body: Center(child: InteractiveViewer(child: Image.memory(bytes))),
                   ))),
-          child: AspectRatio(aspectRatio: 1, child: Image.network(url, fit: BoxFit.cover)),
+          child: AspectRatio(aspectRatio: 1, child: Image.memory(bytes, fit: BoxFit.cover)),
         ),
       ]),
     ),
@@ -61,7 +62,9 @@ Future<XFile?> pickPhoto() => ImagePicker()
 Future<void> uploadPhoto(XFile file) async {
   final id = db.auth.currentUser!.id;
   final path = '$id/${DateTime.now().millisecondsSinceEpoch}.jpg';
-  await db.storage.from('avatars').uploadBinary(path, await file.readAsBytes(),
+  final bytes = await file.readAsBytes();
+  await keepFile('avatars', path, bytes);
+  await db.storage.from('avatars').uploadBinary(path, bytes,
       fileOptions: FileOptions(contentType: file.mimeType ?? 'image/jpeg'));
   await db.from('profiles').update({'photo_path': path}).eq('id', id);
 }
