@@ -9,7 +9,7 @@ import 'notifications_screen.dart';
 import 'voice.dart';
 
 final reminderRulesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
-  return db.from('reminder_rules').select().order('weekday').order('hour');
+  return db.from('reminder_rules').select().order('weekday', ascending: true).order('hour', ascending: true);
 });
 
 /// Rappels réguliers (dieuwrigne et administrateurs des annonces).

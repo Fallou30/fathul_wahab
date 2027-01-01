@@ -227,6 +227,7 @@ class _RightsDialogState extends State<RightsDialog> {
       'manage_commissions': t.manageCommissions,
       'manage_announcements': t.manageAnnouncements,
       'manage_planning': t.managePlanning,
+      'manage_tasks': t.manageTasks,
     };
     return AlertDialog(
       title: Text(widget.member.fullName),

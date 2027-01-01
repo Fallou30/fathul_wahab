@@ -64,7 +64,7 @@ class OfflineClient extends http.BaseClient {
     // Ces fonctions ne font que lire, même si Supabase les appelle en POST.
     const readRpc = [
       '/rpc/planning', '/rpc/member_directory', '/rpc/my_cell_members',
-      '/rpc/cell_names', '/rpc/get_hosting',
+      '/rpc/cell_names', '/rpc/get_hosting', '/rpc/attendance_members',
     ];
     final read = rest && (method == 'GET' || readRpc.any(path.endsWith));
     // Tout le reste (connexion, liens de fichiers...) exige le réseau.

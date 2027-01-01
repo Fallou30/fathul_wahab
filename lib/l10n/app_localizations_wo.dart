@@ -604,4 +604,94 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get skipNoDahira => 'Bul fàttali su daayira amul ëllëg sa';
+
+  @override
+  String get tasks => 'Liggéey yi';
+
+  @override
+  String get myTasks => 'Samay liggéey';
+
+  @override
+  String get allTasks => 'Liggéey yépp';
+
+  @override
+  String get newTask => 'Liggéey bu bees';
+
+  @override
+  String get noTasks => 'Amul liggéey';
+
+  @override
+  String get details => 'Leeral';
+
+  @override
+  String get priority => 'Gëna jamp';
+
+  @override
+  String get low => 'Suufe';
+
+  @override
+  String get normal => 'Yemamaay';
+
+  @override
+  String get high => 'Kawe';
+
+  @override
+  String get dueDate => 'Bés bu mujj (du wareef)';
+
+  @override
+  String get late => 'Yéex na';
+
+  @override
+  String get todo => 'War a def';
+
+  @override
+  String get doing => 'Mingi ci yoon';
+
+  @override
+  String get done => 'Jeex na';
+
+  @override
+  String get validated => 'Nangu nañu';
+
+  @override
+  String get reopen => 'Ubbi ko';
+
+  @override
+  String get assignTo => 'Jox ko';
+
+  @override
+  String get chooseMember => 'Tànn nit';
+
+  @override
+  String get categories => 'Xeet yi';
+
+  @override
+  String get newCategory => 'Xeet bu bees';
+
+  @override
+  String get manageTasks => 'Saytu liggéey yi';
+
+  @override
+  String get nTask => 'Liggéey bu bees';
+
+  @override
+  String get nTaskDue => 'Liggéey bi war a jeex suba';
+
+  @override
+  String get nTaskDone => 'Liggéey bi jeex na';
+
+  @override
+  String get nTaskValidated => 'Nangu nañu liggéey bi';
+
+  @override
+  String get attendance => 'Ñi teew alxames';
+
+  @override
+  String get present => 'Teew na';
+
+  @override
+  String get absent => 'Teewul';
+
+  @override
+  String get recentAbsences => 'Yoon yi mu teewul ci 4 alxames yu mujj';
 }

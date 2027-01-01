@@ -26,10 +26,17 @@ const texts: Record<string, Record<string, string>> = {
   },
   approval: { fr: "Une annonce attend votre validation.", ar: "إعلان ينتظر موافقتكم.", wo: "Am na yégle yu ñu wara nangu." },
   rejected: { fr: "Votre annonce a été refusée.", ar: "تم رفض إعلانكم.", wo: "Nanguwuñu sa yégle." },
+  // Pour les tâches, le titre est ajouté à la suite.
+  task: { fr: "Nouvelle tâche :", ar: "مهمة جديدة:", wo: "Liggéey bu bees :" },
+  task_due: { fr: "Tâche à finir demain :", ar: "مهمة تنتهي غدًا:", wo: "Liggéey bi war a jeex suba :" },
+  task_done: { fr: "Tâche terminée :", ar: "تم إنجاز المهمة:", wo: "Liggéey bi jeex na :" },
+  task_validated: { fr: "Tâche validée :", ar: "تم اعتماد المهمة:", wo: "Nangu nañu liggéey bi :" },
 };
 
 // Le rappel du jeudi ne part pas par e-mail : il épuiserait le quota gratuit.
-const emailKinds = ["announcement", "host_assigned", "host_reminder", "event_reminder"];
+const emailKinds = [
+  "announcement", "host_assigned", "host_reminder", "event_reminder", "task", "task_due",
+];
 
 async function sendPush(record: any, text: (lang: string) => string) {
   const { data: devices, error } = await db.from("device_tokens")
@@ -85,9 +92,12 @@ Deno.serve(async (req) => {
     .select("email, lang, notify_push, notify_email").eq("id", record.member_id).single();
   if (error) return new Response(error.message, { status: 500 });
 
-  const text = (lang: string) =>
-    texts[record.kind]?.[lang] || texts[record.kind]?.fr ||
-    record.data?.[`title_${lang}`] || record.data?.title_fr || "Nouvelle notification";
+  const text = (lang: string) => {
+    const title = record.data?.[`title_${lang}`] || record.data?.title_fr || "";
+    const fixed = texts[record.kind]?.[lang] || texts[record.kind]?.fr;
+    if (fixed && record.kind.startsWith("task")) return `${fixed} ${title}`;
+    return fixed || title || "Nouvelle notification";
+  };
 
   // Un échec d'un canal n'empêche pas l'autre.
   const jobs: Promise<void>[] = [];

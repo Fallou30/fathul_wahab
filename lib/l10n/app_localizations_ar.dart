@@ -602,4 +602,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get skipNoDahira => 'لا تذكير عشية أسبوع بدون دائرة';
+
+  @override
+  String get tasks => 'المهام';
+
+  @override
+  String get myTasks => 'مهامي';
+
+  @override
+  String get allTasks => 'كل المهام';
+
+  @override
+  String get newTask => 'مهمة جديدة';
+
+  @override
+  String get noTasks => 'لا توجد مهام';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get priority => 'الأولوية';
+
+  @override
+  String get low => 'منخفضة';
+
+  @override
+  String get normal => 'عادية';
+
+  @override
+  String get high => 'عالية';
+
+  @override
+  String get dueDate => 'الأجل (اختياري)';
+
+  @override
+  String get late => 'متأخرة';
+
+  @override
+  String get todo => 'للإنجاز';
+
+  @override
+  String get doing => 'قيد الإنجاز';
+
+  @override
+  String get done => 'منجزة';
+
+  @override
+  String get validated => 'معتمدة';
+
+  @override
+  String get reopen => 'إعادة فتح';
+
+  @override
+  String get assignTo => 'إسناد إلى';
+
+  @override
+  String get chooseMember => 'اختيار عضو';
+
+  @override
+  String get categories => 'الفئات';
+
+  @override
+  String get newCategory => 'فئة جديدة';
+
+  @override
+  String get manageTasks => 'تسيير المهام';
+
+  @override
+  String get nTask => 'مهمة جديدة';
+
+  @override
+  String get nTaskDue => 'مهمة تنتهي غدا';
+
+  @override
+  String get nTaskDone => 'تم إنجاز المهمة';
+
+  @override
+  String get nTaskValidated => 'تم اعتماد المهمة';
+
+  @override
+  String get attendance => 'حضور الخميس';
+
+  @override
+  String get present => 'حاضر';
+
+  @override
+  String get absent => 'غائب';
+
+  @override
+  String get recentAbsences => 'الغياب في آخر 4 أيام خميس';
 }

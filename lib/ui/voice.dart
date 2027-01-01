@@ -118,6 +118,8 @@ class ReminderVoices extends ConsumerWidget {
           'host_assigned': t.voiceHostAssigned,
           'host_reminder': t.voiceHostReminder,
           'event_reminder': t.voiceEvent,
+          'task': t.nTask,
+          'task_due': t.nTaskDue,
           screenClips[0]: t.home,
           screenClips[1]: t.announcements,
           screenClips[2]: t.planning,

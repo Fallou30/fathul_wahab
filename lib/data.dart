@@ -74,7 +74,7 @@ final profileProvider = FutureProvider<Profile?>((ref) async {
 
 /// Toutes les fiches (réservé aux administrateurs par la base).
 final allProfilesProvider = FutureProvider.autoDispose<List<Profile>>((ref) async {
-  final rows = await db.from('profiles').select().order('full_name');
+  final rows = await db.from('profiles').select().order('full_name', ascending: true);
   return rows.map(Profile.new).toList();
 });
 
@@ -88,7 +88,7 @@ final commissionsProvider = FutureProvider.autoDispose<List<Commission>>((ref) a
   final rows = await db
       .from('commissions')
       .select('id, name, key, name_ar, name_wo, commission_members(member_id, role)')
-      .order('name');
+      .order('name', ascending: true);
   return rows.map(Commission.new).toList();
 });
 
@@ -103,7 +103,7 @@ class Cell {
 }
 
 final cellsProvider = FutureProvider.autoDispose<List<Cell>>((ref) async {
-  final rows = await db.from('cells').select().order('name');
+  final rows = await db.from('cells').select().order('name', ascending: true);
   return rows.map(Cell.new).toList();
 });
 

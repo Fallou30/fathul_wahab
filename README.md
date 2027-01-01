@@ -26,8 +26,12 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Notifications push, e-mails (désactivés tant que le membre ne les active pas)
 - 🧪 Annonces par cellule ou par rôle, mode hors connexion
 
+### Phase 3 : organisation
+- 🧪 Catégories de membres configurables
+- 🧪 Tâches (membre, cellule, commission, catégorie), priorité, échéance, validation, rappel la veille
+- 🧪 Présences du jeudi par cellule, suivi des absences
+
 ### Phases suivantes (⬜)
-3. Catégories et tâches, présences par cellule
 4. Cotisations et collecte
 5. Discussions et sondages
 6. Pilote puis version 1.0
@@ -39,9 +43,9 @@ Flutter, Supabase, Firebase Cloud Messaging.
 | Acteur | Disponible | À faire |
 | --- | --- | --- |
 | Visiteur | Présentation, demande d'adhésion avec photo et cellule | |
-| Membre | Profil, annuaire, annonces, planning, notifications, audios, suppression du compte | Tâches, cotisations, discussions |
-| Responsable de cellule | Voit ses membres, propose des annonces à sa cellule | Présences, tâches |
-| Dieuwrigne et adjoints de commission | Gèrent les membres, proposent des annonces | Tâches, discussion |
+| Membre | Profil, annuaire, annonces, planning, tâches, notifications, audios, suppression du compte | Cotisations, discussions |
+| Responsable de cellule | Voit ses membres, annonces, tâches et présences de sa cellule | |
+| Dieuwrigne et adjoints de commission | Gèrent les membres, annonces, tâches | Discussion |
 | Commission organisation (responsables) | Planning, disponibilité d'accueil | |
 | Dieuwrigne du dahira | Consulte les fiches, publie, valide, rappels, audios | Suivi |
 | Trésorier, collecteur, commissaire aux comptes | Rôle attribué | Finances (phase 4) |
@@ -51,7 +55,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0009`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0010`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql` et `supabase/photos_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
@@ -88,6 +92,12 @@ Flutter, Supabase, Firebase Cloud Messaging.
 La fonction vérifie elle-même que l'appelant a le droit de gérer les membres. Un membre inscrit
 avec un e-mail se connecte avec « mot de passe oublié » ; sans e-mail, il n'a pas de connexion
 tant qu'un administrateur n'en ajoute pas un.
+
+### Tâches et présences
+- Confier une tâche : administrateur avec le droit « tâches » ou dieuwrigne du dahira (à tous),
+  responsable de commission ou de cellule (aux siens). La personne qui l'a donnée valide.
+- Présences : le responsable pour sa cellule ; dieuwrigne et administrateurs des membres pour tous.
+- Catégories : administrateurs des membres (onglet Commissions).
 
 ### E-mails de notification
 La fonction `push` envoie aussi un e-mail pour les annonces, les tours d'accueil et les événements

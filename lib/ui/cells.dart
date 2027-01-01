@@ -17,7 +17,7 @@ Map<String, String> dutyLabels(BuildContext context) => {
 Future<void> chooseCell(BuildContext context, WidgetRef ref, Profile member) async {
   List<Cell> cells = const [];
   final loaded = await guard(context, () async {
-    final rows = await db.from('cells').select().order('name');
+    final rows = await db.from('cells').select().order('name', ascending: true);
     cells = rows.map(Cell.new).toList();
   });
   if (!loaded || !context.mounted) return;

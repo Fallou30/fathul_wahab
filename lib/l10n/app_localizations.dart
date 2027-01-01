@@ -1251,6 +1251,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas de rappel la veille d\'une semaine sans dahira'**
   String get skipNoDahira;
+  /// Tâches
+  String get tasks;
+
+  /// Mes tâches
+  String get myTasks;
+
+  /// Toutes les tâches
+  String get allTasks;
+
+  /// Nouvelle tâche
+  String get newTask;
+
+  /// Aucune tâche
+  String get noTasks;
+
+  /// Détails
+  String get details;
+
+  /// Priorité
+  String get priority;
+
+  /// Basse
+  String get low;
+
+  /// Normale
+  String get normal;
+
+  /// Haute
+  String get high;
+
+  /// Échéance (facultative)
+  String get dueDate;
+
+  /// En retard
+  String get late;
+
+  /// À faire
+  String get todo;
+
+  /// En cours
+  String get doing;
+
+  /// Terminée
+  String get done;
+
+  /// Validée
+  String get validated;
+
+  /// Rouvrir
+  String get reopen;
+
+  /// Confier à
+  String get assignTo;
+
+  /// Choisir un membre
+  String get chooseMember;
+
+  /// Catégories
+  String get categories;
+
+  /// Nouvelle catégorie
+  String get newCategory;
+
+  /// Gérer les tâches
+  String get manageTasks;
+
+  /// Nouvelle tâche
+  String get nTask;
+
+  /// Tâche à finir demain
+  String get nTaskDue;
+
+  /// Tâche terminée
+  String get nTaskDone;
+
+  /// Tâche validée
+  String get nTaskValidated;
+
+  /// Présences du jeudi
+  String get attendance;
+
+  /// Présent
+  String get present;
+
+  /// Absent
+  String get absent;
+
+  /// Absences sur les 4 derniers jeudis
+  String get recentAbsences;
+
 }
 
 class _AppLocalizationsDelegate

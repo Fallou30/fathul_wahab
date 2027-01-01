@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data.dart';
+import 'attendance_screen.dart';
 import 'common.dart';
 import 'notification_prefs.dart';
 import 'phone_field.dart';
@@ -10,6 +11,7 @@ import 'planning_screen.dart';
 import 'profile.dart';
 import 'reminders_screen.dart';
 import 'role_cards.dart';
+import 'tasks_screen.dart';
 import 'voice.dart';
 
 class HomeTab extends ConsumerWidget {
@@ -31,6 +33,20 @@ class HomeTab extends ConsumerWidget {
           Text(me.fullName, style: Theme.of(context).textTheme.headlineMedium),
           if (me.adminTitle != null) Text(me.adminTitle!),
           const NextHostingCard(),
+          const SizedBox(height: 16),
+          const MyTasksCard(),
+          if (me.can('manage_members') ||
+              me.has('dieuwrigne') ||
+              (ref.watch(cellsProvider).valueOrNull ?? const <Cell>[])
+                  .any((c) => c.leaderId == me.id))
+            OutlinedButton.icon(
+              icon: const Icon(Icons.how_to_reg),
+              label: Text(t.attendance),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (c) => Scaffold(
+                      appBar: AppBar(title: Text(c.t.attendance)),
+                      body: const AttendanceScreen()))),
+            ),
           const SizedBox(height: 16),
           Text(t.myCommissions, style: Theme.of(context).textTheme.titleMedium),
           if (mine.isEmpty) ListTile(title: Text(t.none)),

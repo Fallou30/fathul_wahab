@@ -611,4 +611,94 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get skipNoDahira =>
       'Pas de rappel la veille d\'une semaine sans dahira';
+
+  @override
+  String get tasks => 'Tâches';
+
+  @override
+  String get myTasks => 'Mes tâches';
+
+  @override
+  String get allTasks => 'Toutes les tâches';
+
+  @override
+  String get newTask => 'Nouvelle tâche';
+
+  @override
+  String get noTasks => 'Aucune tâche';
+
+  @override
+  String get details => 'Détails';
+
+  @override
+  String get priority => 'Priorité';
+
+  @override
+  String get low => 'Basse';
+
+  @override
+  String get normal => 'Normale';
+
+  @override
+  String get high => 'Haute';
+
+  @override
+  String get dueDate => 'Échéance (facultative)';
+
+  @override
+  String get late => 'En retard';
+
+  @override
+  String get todo => 'À faire';
+
+  @override
+  String get doing => 'En cours';
+
+  @override
+  String get done => 'Terminée';
+
+  @override
+  String get validated => 'Validée';
+
+  @override
+  String get reopen => 'Rouvrir';
+
+  @override
+  String get assignTo => 'Confier à';
+
+  @override
+  String get chooseMember => 'Choisir un membre';
+
+  @override
+  String get categories => 'Catégories';
+
+  @override
+  String get newCategory => 'Nouvelle catégorie';
+
+  @override
+  String get manageTasks => 'Gérer les tâches';
+
+  @override
+  String get nTask => 'Nouvelle tâche';
+
+  @override
+  String get nTaskDue => 'Tâche à finir demain';
+
+  @override
+  String get nTaskDone => 'Tâche terminée';
+
+  @override
+  String get nTaskValidated => 'Tâche validée';
+
+  @override
+  String get attendance => 'Présences du jeudi';
+
+  @override
+  String get present => 'Présent';
+
+  @override
+  String get absent => 'Absent';
+
+  @override
+  String get recentAbsences => 'Absences sur les 4 derniers jeudis';
 }
