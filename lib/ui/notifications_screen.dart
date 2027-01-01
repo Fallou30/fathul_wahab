@@ -36,6 +36,8 @@ String notificationText(BuildContext context, Map<String, dynamic> n) {
     'host_reminder' => t.nHostReminder(date),
     'thursday' => t.nThursday,
     'event_reminder' => t.nEventReminder(localized(data, 'title', lang)),
+    'approval' => '${t.annToApprove} : ${localized(data, 'title', lang)}',
+    'rejected' => '${t.annRejected} : ${localized(data, 'title', lang)}',
     _ => localized(data, 'title', lang),
   };
 }
@@ -58,7 +60,8 @@ class NotificationsList extends ConsumerWidget {
                   title: Text(notificationText(context, n)),
                   subtitle: Text(formatMoment(
                       DateTime.parse(n['created_at'] as String).toLocal(), lang)),
-                  trailing: VoiceButtons(n['kind'] as String),
+                  trailing: VoiceButtons(
+                      ((n['data'] as Map?)?['clip'] ?? n['kind']) as String),
                   onTap: () => guard(
                       context,
                       () => db.from('notifications').update(

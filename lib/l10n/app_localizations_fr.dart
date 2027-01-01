@@ -490,4 +490,125 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get blockedMonths => 'Mois où je ne peux pas accueillir';
+
+  @override
+  String get wantedCell => 'Cellule souhaitée';
+
+  @override
+  String get photo => 'Photo (facultative)';
+
+  @override
+  String get myProfile => 'Mon profil';
+
+  @override
+  String get phoneVisible => 'Montrer mon numéro aux membres';
+
+  @override
+  String get textSize => 'Taille du texte';
+
+  @override
+  String get about => 'À propos et confidentialité';
+
+  @override
+  String get privacy =>
+      'Vos informations servent seulement au fonctionnement du dahira. Les administrateurs voient votre fiche, les autres membres votre nom, quartier, photo, et votre numéro seulement si vous le permettez. Vous pouvez les corriger ou supprimer votre compte ici.';
+
+  @override
+  String get deleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get irreversible => 'Cette action est définitive.';
+
+  @override
+  String get lastSuperAdmin => 'Nommez d\'abord un autre super admin.';
+
+  @override
+  String get addMember => 'Ajouter un membre';
+
+  @override
+  String get emailOptional => 'E-mail (facultatif)';
+
+  @override
+  String get memberConsent => 'La personne est d\'accord pour être inscrite';
+
+  @override
+  String get memberAdded => 'Membre ajouté';
+
+  @override
+  String get giveEmail => 'Ajouter un e-mail';
+
+  @override
+  String get noAccount => 'sans e-mail';
+
+  @override
+  String get deleteMember => 'Supprimer le membre';
+
+  @override
+  String get hostingAdmin => 'Accueil des dahiras';
+
+  @override
+  String get lockHosting =>
+      'Fixé par le bureau (le membre ne peut pas changer)';
+
+  @override
+  String get lockedInfo => 'Votre disponibilité est fixée par le bureau.';
+
+  @override
+  String get pendingApproval => 'En attente de validation';
+
+  @override
+  String get approve => 'Valider';
+
+  @override
+  String get annRejected => 'Annonce refusée';
+
+  @override
+  String get annToApprove => 'Annonce à valider';
+
+  @override
+  String get sentForApproval => 'Envoyée pour validation';
+
+  @override
+  String get urgent =>
+      'Message urgent (arrive même si les notifications sont coupées)';
+
+  @override
+  String get urgentLabel => 'Urgent';
+
+  @override
+  String get repeat => 'Répétition';
+
+  @override
+  String get once => 'Une seule fois';
+
+  @override
+  String get weekly => 'Chaque semaine';
+
+  @override
+  String get monthly => 'Chaque mois';
+
+  @override
+  String get reminders => 'Rappels réguliers';
+
+  @override
+  String get newReminder => 'Rappel';
+
+  @override
+  String get weekday => 'Jour';
+
+  @override
+  String get hourLabel => 'Heure';
+
+  @override
+  String get pause => 'Suspendre jusqu\'à une date';
+
+  @override
+  String get pausedUntil => 'Suspendu jusqu\'au';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get skipNoDahira =>
+      'Pas de rappel la veille d\'une semaine sans dahira';
 }

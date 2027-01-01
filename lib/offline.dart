@@ -62,13 +62,17 @@ class OfflineClient extends http.BaseClient {
         !path.contains('/object/sign') &&
         (method == 'POST' || method == 'PUT');
     // Ces fonctions ne font que lire, même si Supabase les appelle en POST.
-    const readRpc = ['/rpc/planning', '/rpc/member_directory', '/rpc/my_cell_members'];
+    const readRpc = [
+      '/rpc/planning', '/rpc/member_directory', '/rpc/my_cell_members',
+      '/rpc/cell_names', '/rpc/get_hosting',
+    ];
     final read = rest && (method == 'GET' || readRpc.any(path.endsWith));
     // Tout le reste (connexion, liens de fichiers...) exige le réseau.
     final write = !read &&
         (rest || upload) &&
-        !path.endsWith('/rpc/generate_planning') &&
-        !path.endsWith('/rpc/register_device');
+        // Jamais différés : il faut la réponse du serveur.
+        !const ['generate_planning', 'register_device', 'delete_my_account', 'delete_member']
+            .any((f) => path.endsWith('/rpc/$f'));
     if (!read && !write) return _inner.send(request);
 
     var body = await request.finalize().toBytes();

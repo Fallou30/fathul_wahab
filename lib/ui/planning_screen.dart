@@ -184,7 +184,7 @@ class HostPreferenceCard extends StatefulWidget {
 
 class _HostPreferenceCardState extends State<HostPreferenceCard> {
   final address = TextEditingController();
-  bool available = false, ready = false;
+  bool available = false, ready = false, locked = false;
   final blocked = <int>{};
 
   @override
@@ -203,6 +203,7 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
       if (!mounted) return;
       setState(() {
         available = (row?['available'] ?? false) as bool;
+        locked = (row?['locked'] ?? false) as bool;
         address.text = (row?['address'] ?? '') as String;
         blocked.addAll(List<int>.from((row?['blocked_months'] ?? const []) as List));
         ready = true;
@@ -230,8 +231,9 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
             value: available,
             title: Text(t.canHost),
             contentPadding: EdgeInsets.zero,
-            onChanged: (v) => setState(() => available = v),
+            onChanged: locked ? null : (v) => setState(() => available = v),
           ),
+          if (locked) Text(t.lockedInfo),
           if (available) ...[
             TextField(controller: address, decoration: InputDecoration(labelText: t.address)),
             const SizedBox(height: 12),
@@ -241,7 +243,9 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
                 FilterChip(
                   label: Text(monthName(m, Localizations.localeOf(context).languageCode)),
                   selected: blocked.contains(m),
-                  onSelected: (v) => setState(() => v ? blocked.add(m) : blocked.remove(m)),
+                  onSelected: locked
+                      ? null
+                      : (v) => setState(() => v ? blocked.add(m) : blocked.remove(m)),
                 ),
             ]),
           ],

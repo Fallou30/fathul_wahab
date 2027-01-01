@@ -486,4 +486,122 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get blockedMonths => 'Weer yi ma mënul dalal';
+
+  @override
+  String get wantedCell => 'Selil bi nga bëgg';
+
+  @override
+  String get photo => 'Nataal (du wareef)';
+
+  @override
+  String get myProfile => 'Samay leeral';
+
+  @override
+  String get phoneVisible => 'Won sama nimero ci mbooloo mi';
+
+  @override
+  String get textSize => 'Dayo mbind mi';
+
+  @override
+  String get about => 'Ci mbirum app bi';
+
+  @override
+  String get privacy =>
+      'Say leeral ñu ngi leen di jëfandikoo ci daayira ji rekk. Njiit yi gis nañu sa fiche, ñeneen ñi gis sa tur, sa dëkkuwaay, sa nataal, ak sa nimero su la neexee. Mën nga leen jubbanti walla far sa compte.';
+
+  @override
+  String get deleteAccount => 'Far sama compte';
+
+  @override
+  String get irreversible => 'Loolu mënul dellusi.';
+
+  @override
+  String get lastSuperAdmin => 'Jëkkal a tabb beneen super admin.';
+
+  @override
+  String get addMember => 'Dugal ab nit';
+
+  @override
+  String get emailOptional => 'E-mail (du wareef)';
+
+  @override
+  String get memberConsent => 'Nit ki nangu na ñu bindal ko';
+
+  @override
+  String get memberAdded => 'Dugal nañu ko';
+
+  @override
+  String get giveEmail => 'Dolli e-mail';
+
+  @override
+  String get noAccount => 'amul e-mail';
+
+  @override
+  String get deleteMember => 'Far nit ki';
+
+  @override
+  String get hostingAdmin => 'Dalal daayira';
+
+  @override
+  String get lockHosting => 'Biro bi tëral (nit ki mënu ko soppi)';
+
+  @override
+  String get lockedInfo => 'Biro bi mooy tëral sa dalal.';
+
+  @override
+  String get pendingApproval => 'Mingi xaar ñu nangu ko';
+
+  @override
+  String get approve => 'Nangu';
+
+  @override
+  String get annRejected => 'Yégle bi ñu bañ';
+
+  @override
+  String get annToApprove => 'Yégle bu ñu wara nangu';
+
+  @override
+  String get sentForApproval => 'Yónnee nañu ko ngir ñu nangu ko';
+
+  @override
+  String get urgent => 'Xibaar bu jamp (dina yegg lu mu mëna doon)';
+
+  @override
+  String get urgentLabel => 'Jamp na';
+
+  @override
+  String get repeat => 'Baamtu';
+
+  @override
+  String get once => 'Benn yoon';
+
+  @override
+  String get weekly => 'Ayu-bés bu nekk';
+
+  @override
+  String get monthly => 'Weer wu nekk';
+
+  @override
+  String get reminders => 'Fàttali yi';
+
+  @override
+  String get newReminder => 'Fàttali';
+
+  @override
+  String get weekday => 'Bés';
+
+  @override
+  String get hourLabel => 'Waxtu';
+
+  @override
+  String get pause => 'Taxawal ba ci ab bés';
+
+  @override
+  String get pausedUntil => 'Taxaw na ba';
+
+  @override
+  String get edit => 'Soppi';
+
+  @override
+  String get skipNoDahira => 'Bul fàttali su daayira amul ëllëg sa';
 }

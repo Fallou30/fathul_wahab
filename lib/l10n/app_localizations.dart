@@ -999,15 +999,258 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} action(s) refusée(s) par le serveur.'**
   String syncRefused(String n);
-  /// Notifications sur ce téléphone
+
+  /// No description provided for @pushChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications sur ce téléphone'**
   String get pushChannel;
 
-  /// Notifications par e-mail
+  /// No description provided for @emailChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications par e-mail'**
   String get emailChannel;
 
-  /// Mois où je ne peux pas accueillir
+  /// No description provided for @blockedMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois où je ne peux pas accueillir'**
   String get blockedMonths;
 
+  /// No description provided for @wantedCell.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cellule souhaitée'**
+  String get wantedCell;
+
+  /// No description provided for @photo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo (facultative)'**
+  String get photo;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get myProfile;
+
+  /// No description provided for @phoneVisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrer mon numéro aux membres'**
+  String get phoneVisible;
+
+  /// No description provided for @textSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille du texte'**
+  String get textSize;
+
+  /// No description provided for @about.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos et confidentialité'**
+  String get about;
+
+  /// No description provided for @privacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos informations servent seulement au fonctionnement du dahira. Les administrateurs voient votre fiche, les autres membres votre nom, quartier, photo, et votre numéro seulement si vous le permettez. Vous pouvez les corriger ou supprimer votre compte ici.'**
+  String get privacy;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get deleteAccount;
+
+  /// No description provided for @irreversible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action est définitive.'**
+  String get irreversible;
+
+  /// No description provided for @lastSuperAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommez d\'abord un autre super admin.'**
+  String get lastSuperAdmin;
+
+  /// No description provided for @addMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un membre'**
+  String get addMember;
+
+  /// No description provided for @emailOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail (facultatif)'**
+  String get emailOptional;
+
+  /// No description provided for @memberConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'La personne est d\'accord pour être inscrite'**
+  String get memberConsent;
+
+  /// No description provided for @memberAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre ajouté'**
+  String get memberAdded;
+
+  /// No description provided for @giveEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un e-mail'**
+  String get giveEmail;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'sans e-mail'**
+  String get noAccount;
+
+  /// No description provided for @deleteMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le membre'**
+  String get deleteMember;
+
+  /// No description provided for @hostingAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil des dahiras'**
+  String get hostingAdmin;
+
+  /// No description provided for @lockHosting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fixé par le bureau (le membre ne peut pas changer)'**
+  String get lockHosting;
+
+  /// No description provided for @lockedInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre disponibilité est fixée par le bureau.'**
+  String get lockedInfo;
+
+  /// No description provided for @pendingApproval.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de validation'**
+  String get pendingApproval;
+
+  /// No description provided for @approve.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get approve;
+
+  /// No description provided for @annRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonce refusée'**
+  String get annRejected;
+
+  /// No description provided for @annToApprove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonce à valider'**
+  String get annToApprove;
+
+  /// No description provided for @sentForApproval.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée pour validation'**
+  String get sentForApproval;
+
+  /// No description provided for @urgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message urgent (arrive même si les notifications sont coupées)'**
+  String get urgent;
+
+  /// No description provided for @urgentLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgent'**
+  String get urgentLabel;
+
+  /// No description provided for @repeat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répétition'**
+  String get repeat;
+
+  /// No description provided for @once.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une seule fois'**
+  String get once;
+
+  /// No description provided for @weekly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque semaine'**
+  String get weekly;
+
+  /// No description provided for @monthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque mois'**
+  String get monthly;
+
+  /// No description provided for @reminders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels réguliers'**
+  String get reminders;
+
+  /// No description provided for @newReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel'**
+  String get newReminder;
+
+  /// No description provided for @weekday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get weekday;
+
+  /// No description provided for @hourLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure'**
+  String get hourLabel;
+
+  /// No description provided for @pause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre jusqu\'à une date'**
+  String get pause;
+
+  /// No description provided for @pausedUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendu jusqu\'au'**
+  String get pausedUntil;
+
+  /// No description provided for @edit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get edit;
+
+  /// No description provided for @skipNoDahira.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de rappel la veille d\'une semaine sans dahira'**
+  String get skipNoDahira;
 }
 
 class _AppLocalizationsDelegate

@@ -20,14 +20,18 @@ class Profile {
         duties = List<String>.from((m['duties'] ?? const []) as List),
         cellId = m['cell_id'] as String?,
         notifyPush = (m['notify_push'] ?? true) as bool,
-        notifyEmail = (m['notify_email'] ?? true) as bool;
+        notifyEmail = (m['notify_email'] ?? false) as bool,
+        photoPath = m['photo_path'] as String?,
+        phoneVisible = (m['phone_visible'] ?? false) as bool,
+        wantedCell = m['wanted_cell'] as String?;
 
   final String id, fullName, phone, email, neighbourhood, status;
   final String? rejectionReason, adminTitle;
   final bool isSuperAdmin;
   final List<String> permissions, duties;
   final String? cellId;
-  final bool notifyPush, notifyEmail;
+  final bool notifyPush, notifyEmail, phoneVisible;
+  final String? photoPath, wantedCell;
 
   bool get accepted => status == 'accepted';
   bool can(String p) => accepted && (isSuperAdmin || permissions.contains(p));
@@ -110,9 +114,12 @@ final myCellMembersProvider = FutureProvider.autoDispose<List<Map<String, dynami
 });
 
 class Settings {
-  const Settings(this.locale, this.theme);
+  const Settings(this.locale, this.theme, this.scale);
   final Locale locale;
   final ThemeMode theme;
+
+  /// Taille du texte, en plus du réglage du téléphone.
+  final double scale;
 }
 
 class SettingsNotifier extends StateNotifier<Settings> {
@@ -120,18 +127,24 @@ class SettingsNotifier extends StateNotifier<Settings> {
       : super(Settings(
           Locale(prefs.getString('locale') ?? 'fr'),
           ThemeMode.values[prefs.getInt('theme') ?? 0],
+          prefs.getDouble('scale') ?? 1,
         ));
 
   final SharedPreferences prefs;
 
   void setLocale(String code) {
     prefs.setString('locale', code);
-    state = Settings(Locale(code), state.theme);
+    state = Settings(Locale(code), state.theme, state.scale);
   }
 
   void setTheme(ThemeMode mode) {
     prefs.setInt('theme', mode.index);
-    state = Settings(state.locale, mode);
+    state = Settings(state.locale, mode, state.scale);
+  }
+
+  void setScale(double scale) {
+    prefs.setDouble('scale', scale);
+    state = Settings(state.locale, state.theme, scale);
   }
 }
 

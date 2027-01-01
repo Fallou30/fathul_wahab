@@ -62,7 +62,14 @@ class App extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     return MaterialApp.router(
       title: 'Fathoul Wahab',
-      builder: (_, child) => UpdateBanner(child: child!),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+              textScaler: TextScaler.linear(media.textScaler.scale(1) * settings.scale)),
+          child: UpdateBanner(child: child!),
+        );
+      },
       routerConfig: ref.watch(routerProvider),
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,

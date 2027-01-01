@@ -24,6 +24,8 @@ const texts: Record<string, Record<string, string>> = {
     ar: "تذكير: اقترب دورك في الاستضافة.",
     wo: "Fàttali : sa waxtu dalal daayira ji jege na.",
   },
+  approval: { fr: "Une annonce attend votre validation.", ar: "إعلان ينتظر موافقتكم.", wo: "Am na yégle yu ñu wara nangu." },
+  rejected: { fr: "Votre annonce a été refusée.", ar: "تم رفض إعلانكم.", wo: "Nanguwuñu sa yégle." },
 };
 
 // Le rappel du jeudi ne part pas par e-mail : il épuiserait le quota gratuit.
@@ -89,8 +91,10 @@ Deno.serve(async (req) => {
 
   // Un échec d'un canal n'empêche pas l'autre.
   const jobs: Promise<void>[] = [];
-  if (member.notify_push) jobs.push(sendPush(record, text));
-  if (member.notify_email && emailKinds.includes(record.kind)) {
+  // Un message urgent ignore les réglages de réception.
+  const urgent = record.data?.urgent === true;
+  if (urgent || member.notify_push) jobs.push(sendPush(record, text));
+  if ((urgent || member.notify_email) && emailKinds.includes(record.kind)) {
     const date = record.data?.date ? ` (${record.data.date})` : "";
     jobs.push(sendEmail(member.email, text(member.lang) + date));
   }

@@ -9,6 +9,7 @@ import '../dates.dart';
 import 'attachment.dart';
 import 'cells.dart';
 import 'common.dart';
+import 'members_screen.dart';
 import 'voice.dart';
 import 'notifications_screen.dart';
 
@@ -19,6 +20,20 @@ final announcementsProvider = FutureProvider.autoDispose<List<Map<String, dynami
       .order('created_at', ascending: false)
       .limit(50);
 });
+
+/// Destinataires possibles : « colonne:valeur », vide pour tout le dahira.
+List<(String, String)> audienceOptions(BuildContext context,
+    {required bool everyone, required List<Commission> commissions, required List<Cell> cells}) {
+  final t = context.t;
+  final lang = Localizations.localeOf(context).languageCode;
+  return [
+    if (everyone) ('', t.everyone),
+    for (final c in commissions) ('commission_id:${c.id}', c.label(lang)),
+    for (final c in cells) ('cell_id:${c.id}', '${t.cell} : ${c.name}'),
+    if (everyone)
+      for (final e in dutyLabels(context).entries) ('duty:${e.key}', e.value),
+  ];
+}
 
 class AnnouncementsTab extends ConsumerWidget {
   const AnnouncementsTab({super.key});
@@ -37,14 +52,10 @@ class AnnouncementsTab extends ConsumerWidget {
     final cells = ref.watch(cellsProvider).valueOrNull ?? const <Cell>[];
     final ledCells = cells.where((c) => c.leaderId == me?.id).toList();
     final duties = dutyLabels(context);
-    // Destinataires possibles : « colonne:valeur », vide pour tout le dahira.
-    final targets = <(String, String)>[
-      if (everywhere) ('', t.everyone),
-      for (final c in everywhere ? commissions : led) ('commission_id:${c.id}', c.label(lang)),
-      for (final c in everywhere ? cells : ledCells) ('cell_id:${c.id}', '${t.cell} : ${c.name}'),
-      if (everywhere)
-        for (final e in duties.entries) ('duty:${e.key}', e.value),
-    ];
+    final targets = audienceOptions(context,
+        everyone: everywhere,
+        commissions: everywhere ? commissions : led,
+        cells: everywhere ? cells : ledCells);
     String? audienceOf(Map<String, dynamic> a) {
       if (a['duty'] != null) return duties[a['duty']];
       for (final c in cells) {
@@ -69,7 +80,7 @@ class AnnouncementsTab extends ConsumerWidget {
               label: Text(t.newAnnouncement),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => AnnouncementForm(targets)));
+                    builder: (_) => AnnouncementForm(targets, approver: everywhere)));
                 ref.invalidate(announcementsProvider);
               },
             ),
@@ -92,7 +103,23 @@ class AnnouncementsTab extends ConsumerWidget {
                   final when = a['event_at'] == null
                       ? null
                       : DateTime.parse(a['event_at'] as String).toLocal();
+                  final status = (a['status'] ?? 'published') as String;
+                  final repeats = (a['repeats'] ?? '') as String;
+                  Future<void> decide(bool approve) async {
+                    String? reason;
+                    if (!approve) {
+                      reason = await askText(context, t.reason);
+                      if (reason == null) return;
+                    }
+                    await run(() => db.rpc('decide_announcement', params: {
+                          'announcement': a['id'],
+                          'approve': approve,
+                          'reason': reason,
+                        }));
+                  }
+
                   final canDelete = everywhere ||
+                      a['author_id'] == me?.id ||
                       led.any((c) => c.id == a['commission_id']) ||
                       ledCells.any((c) => c.id == a['cell_id']);
                   final audience = audienceOf(a);
@@ -131,6 +158,18 @@ class AnnouncementsTab extends ConsumerWidget {
                                   .eq('id', a['id'] as String)),
                             ),
                         ]),
+                        if (a['urgent'] == true)
+                          Text(t.urgentLabel,
+                              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        if (status == 'pending') Chip(label: Text(t.pendingApproval)),
+                        if (status == 'rejected')
+                          Text('${t.annRejected} : ${a['rejection_reason'] ?? ''}',
+                              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        if (status == 'pending' && everywhere)
+                          OverflowBar(spacing: 8, children: [
+                            TextButton(onPressed: () => decide(false), child: Text(t.reject)),
+                            FilledButton(onPressed: () => decide(true), child: Text(t.approve)),
+                          ]),
                         if (audience != null)
                           Text(audience, style: Theme.of(context).textTheme.labelMedium),
                         Text(localized(a, 'body', lang)),
@@ -139,7 +178,12 @@ class AnnouncementsTab extends ConsumerWidget {
                         VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id),
                         if (when != null) ...[
                           const SizedBox(height: 8),
-                          Text('${formatMoment(when, lang)} · ${a['place']}'),
+                          Text([
+                            formatMoment(when, lang),
+                            a['place'] as String,
+                            if (repeats == 'weekly') t.weekly,
+                            if (repeats == 'monthly') t.monthly,
+                          ].where((s) => s.isNotEmpty).join(' · ')),
                           Text(t.comingCount(
                               '${responses.where((r) => r['coming'] == true).length}')),
                           Wrap(spacing: 8, children: [
@@ -166,8 +210,11 @@ class AnnouncementsTab extends ConsumerWidget {
 }
 
 class AnnouncementForm extends StatefulWidget {
-  const AnnouncementForm(this.targets, {super.key});
+  const AnnouncementForm(this.targets, {super.key, required this.approver});
   final List<(String, String)> targets;
+
+  /// Publie sans validation et peut marquer un message urgent.
+  final bool approver;
 
   @override
   State<AnnouncementForm> createState() => _AnnouncementFormState();
@@ -181,7 +228,8 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
   late String target = widget.targets.first.$1;
   DateTime? when;
   XFile? file;
-  bool busy = false;
+  bool busy = false, urgent = false;
+  String repeats = '';
 
   @override
   void dispose() {
@@ -253,11 +301,19 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
         if (target.isNotEmpty) target.split(':').first: target.split(':').last,
         'event_at': when?.toUtc().toIso8601String(),
         if (path != null) ...{'attachment_path': path, 'attachment_name': file!.name},
+        if (urgent) 'urgent': true,
+        if (when != null && repeats.isNotEmpty) 'repeats': repeats,
       });
     });
     if (!mounted) return;
     setState(() => busy = false);
-    if (ok) Navigator.pop(context);
+    if (ok) {
+      if (!widget.approver) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.t.sentForApproval)));
+      }
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -299,6 +355,26 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
         ),
         const SizedBox(height: 12),
         input('place', t.place),
+        if (when != null) ...[
+          DropdownButtonFormField<String>(
+            initialValue: repeats,
+            decoration: InputDecoration(labelText: t.repeat),
+            items: [
+              DropdownMenuItem(value: '', child: Text(t.once)),
+              DropdownMenuItem(value: 'weekly', child: Text(t.weekly)),
+              DropdownMenuItem(value: 'monthly', child: Text(t.monthly)),
+            ],
+            onChanged: (v) => setState(() => repeats = v!),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (widget.approver)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.urgent),
+            value: urgent,
+            onChanged: (v) => setState(() => urgent = v),
+          ),
         OutlinedButton.icon(
           onPressed: busy ? null : pickFile,
           icon: const Icon(Icons.attach_file),

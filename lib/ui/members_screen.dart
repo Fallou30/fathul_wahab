@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data.dart';
 import 'cells.dart';
 import 'common.dart';
+import 'member_admin.dart';
+import 'profile.dart';
 
 class MembersTab extends ConsumerStatefulWidget {
   const MembersTab({super.key});
@@ -22,6 +24,10 @@ class _MembersTabState extends ConsumerState<MembersTab> {
     final admin = me?.can('manage_members') ?? false;
     final full = admin || (me?.has('dieuwrigne') ?? false);
     final provider = full ? allProfilesProvider : directoryProvider;
+    final planner = (me?.can('manage_planning') ?? false) ||
+        (ref.watch(commissionsProvider).valueOrNull ?? const <Commission>[]).any(
+            (c) => c.key == 'organisation' && const ['head', 'deputy'].contains(c.roles[me?.id]));
+    final cells = ref.watch(cellsProvider).valueOrNull ?? const <Cell>[];
 
     Future<void> decide(Profile p, String status, [String? reason]) async {
       await guard(
@@ -40,7 +46,14 @@ class _MembersTabState extends ConsumerState<MembersTab> {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.fullName, style: Theme.of(context).textTheme.titleMedium),
+              Row(children: [
+                Avatar(p.photoPath, p.fullName),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: Text(p.fullName, style: Theme.of(context).textTheme.titleMedium)),
+              ]),
+              for (final c in cells)
+                if (c.id == p.wantedCell) Text('${t.wantedCell} : ${c.name}'),
               Text('${p.phone} · ${p.neighbourhood}'),
               Text(p.email),
               OverflowBar(alignment: MainAxisAlignment.end, spacing: 8, children: [
@@ -57,14 +70,16 @@ class _MembersTabState extends ConsumerState<MembersTab> {
       // Le super admin peut aussi se donner un rôle à lui-même.
       final editable = manageable || (superAdmin && p.accepted);
       return ListTile(
+        leading: Avatar(p.photoPath, p.fullName),
         title: Text(p.fullName),
         subtitle: Text([
           p.neighbourhood,
-          if (full) p.phone,
+          p.phone,
+          if (full && p.email.isEmpty) t.noAccount,
           if (p.adminTitle != null) p.adminTitle!,
           if (p.status == 'suspended') t.suspendedTitle,
         ].where((s) => s.isNotEmpty).join(' · ')),
-        trailing: !editable
+        trailing: !(editable || planner && p.accepted)
             ? null
             : PopupMenuButton<String>(
                 onSelected: (action) async {
@@ -74,6 +89,23 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                     ref.invalidate(profileProvider);
                   } else if (action == 'cell') {
                     await chooseCell(context, ref, p);
+                    ref.invalidate(provider);
+                  } else if (action == 'hosting') {
+                    await showDialog<void>(context: context, builder: (_) => HostingDialog(p));
+                  } else if (action == 'email') {
+                    final email = await askText(context, t.email);
+                    if (email == null || !context.mounted) return;
+                    await guard(
+                        context,
+                        () => db.functions.invoke('members',
+                            body: {'action': 'email', 'member': p.id, 'email': email}));
+                    ref.invalidate(provider);
+                  } else if (action == 'delete') {
+                    if (!await confirmAction(context, '${t.deleteMember} : ${p.fullName}') ||
+                        !context.mounted) {
+                      return;
+                    }
+                    await guard(context, () => db.rpc('delete_member', params: {'member': p.id}));
                     ref.invalidate(provider);
                   } else {
                     await decide(p, action);
@@ -87,6 +119,11 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                   if (admin && p.accepted) PopupMenuItem(value: 'cell', child: Text(t.cell)),
                   if (p.accepted && superAdmin)
                     PopupMenuItem(value: 'rights', child: Text(t.adminRights)),
+                  if (planner && p.accepted)
+                    PopupMenuItem(value: 'hosting', child: Text(t.hostingAdmin)),
+                  if (admin && p.accepted && p.email.isEmpty)
+                    PopupMenuItem(value: 'email', child: Text(t.giveEmail)),
+                  if (manageable) PopupMenuItem(value: 'delete', child: Text(t.deleteMember)),
                 ],
               ),
       );
@@ -103,6 +140,22 @@ class _MembersTabState extends ConsumerState<MembersTab> {
             .toList();
         final head = <Widget>[
           if (admin) ...[
+            FilledButton.icon(
+              icon: const Icon(Icons.person_add),
+              label: Text(t.addMember),
+              onPressed: () async {
+                final added = await Navigator.of(context).push(MaterialPageRoute<bool>(
+                    builder: (_) => const AddMemberDialog()));
+                if (added == true) {
+                  ref.invalidate(provider);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(context.t.memberAdded)));
+                  }
+                }
+              },
+            ),
+            const SizedBox(height: 12),
             Text(t.requests, style: Theme.of(context).textTheme.titleMedium),
             if (pending.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(t.noRequests)),
             ...pending.map(request),

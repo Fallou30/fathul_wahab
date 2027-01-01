@@ -7,6 +7,8 @@ import 'common.dart';
 import 'notification_prefs.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
+import 'profile.dart';
+import 'reminders_screen.dart';
 import 'role_cards.dart';
 import 'voice.dart';
 
@@ -51,6 +53,8 @@ class SettingsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final theme = ref.watch(settingsProvider).theme;
+    final scale = ref.watch(settingsProvider).scale;
+    final me = ref.watch(profileProvider).valueOrNull;
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text(t.language, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
@@ -68,10 +72,38 @@ class SettingsTab extends ConsumerWidget {
         onChanged: (m) => ref.read(settingsProvider.notifier).setTheme(m!),
       ),
       const SizedBox(height: 24),
-      if (ref.watch(profileProvider).valueOrNull case final me?) MyPhoneCard(me.phone),
+      Text(t.textSize, style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
+      SegmentedButton<double>(
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: 0.9, label: Text('A', style: TextStyle(fontSize: 12))),
+          ButtonSegment(value: 1, label: Text('A', style: TextStyle(fontSize: 16))),
+          ButtonSegment(value: 1.2, label: Text('A', style: TextStyle(fontSize: 20))),
+          ButtonSegment(value: 1.4, label: Text('A', style: TextStyle(fontSize: 24))),
+        ],
+        selected: {scale},
+        onSelectionChanged: (s) => ref.read(settingsProvider.notifier).setScale(s.first),
+      ),
+      const SizedBox(height: 24),
+      if (me != null) ...[
+        Text(t.myProfile, style: Theme.of(context).textTheme.titleMedium),
+        MyProfileCard(me, key: ValueKey(me.id)),
+        MyPhoneCard(me.phone),
+      ],
       const NotificationPrefsCard(),
       const HostPreferenceCard(),
       const ReminderVoices(),
+      if (me != null && (me.can('manage_announcements') || me.has('dieuwrigne')))
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.alarm),
+            title: Text(t.reminders),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (c) => Scaffold(
+                    appBar: AppBar(title: Text(c.t.reminders)), body: const ReminderRules()))),
+          ),
+        ),
       const SizedBox(height: 32),
       OutlinedButton.icon(
         onPressed: () => context.push('/password'),
@@ -83,6 +115,23 @@ class SettingsTab extends ConsumerWidget {
         onPressed: () => db.auth.signOut(),
         icon: const Icon(Icons.logout),
         label: Text(t.signOut),
+      ),
+      const SizedBox(height: 12),
+      TextButton.icon(
+        onPressed: () => showAboutDialog(
+          context: context,
+          applicationName: 'Fathoul Wahab',
+          applicationVersion: const String.fromEnvironment('APP_VERSION'),
+          children: [Text(t.privacy)],
+        ),
+        icon: const Icon(Icons.info_outline),
+        label: Text(t.about),
+      ),
+      TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+        onPressed: () => deleteMyAccount(context),
+        icon: const Icon(Icons.delete_forever),
+        label: Text(t.deleteAccount),
       ),
     ]);
   }

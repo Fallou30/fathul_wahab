@@ -8,6 +8,15 @@ const _months = {
     'Sàttumbar', 'Oktoobar', 'Nowàmbar', 'Desàmbar'],
 };
 
+const _weekdays = {
+  'fr': ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
+  'ar': ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'],
+  'wo': ['Altine', 'Talaata', 'Àllarba', 'Alxames', 'Àjjuma', 'Gaawu', 'Dibéer'],
+};
+
+/// 1 = lundi … 7 = dimanche.
+String weekdayName(int day, String lang) => (_weekdays[lang] ?? _weekdays['fr']!)[day - 1];
+
 String monthName(int month, String lang) => (_months[lang] ?? _months['fr']!)[month - 1];
 
 String formatDay(DateTime d, String lang) => '${d.day} ${monthName(d.month, lang)} ${d.year}';

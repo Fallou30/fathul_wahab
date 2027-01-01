@@ -484,4 +484,122 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get blockedMonths => 'الأشهر التي لا يمكنني فيها الاستضافة';
+
+  @override
+  String get wantedCell => 'الخلية المطلوبة';
+
+  @override
+  String get photo => 'صورة (اختيارية)';
+
+  @override
+  String get myProfile => 'ملفي الشخصي';
+
+  @override
+  String get phoneVisible => 'إظهار رقمي للأعضاء';
+
+  @override
+  String get textSize => 'حجم النص';
+
+  @override
+  String get about => 'حول التطبيق والخصوصية';
+
+  @override
+  String get privacy =>
+      'تُستعمل معلوماتكم لتسيير الدائرة فقط. يرى المسؤولون ملفكم، ويرى الأعضاء اسمكم وحيكم وصورتكم، ورقمكم إن سمحتم بذلك. يمكنكم تصحيحها أو حذف حسابكم من هنا.';
+
+  @override
+  String get deleteAccount => 'حذف حسابي';
+
+  @override
+  String get irreversible => 'هذا الإجراء نهائي.';
+
+  @override
+  String get lastSuperAdmin => 'عيّنوا أولاً مشرفاً عاماً آخر.';
+
+  @override
+  String get addMember => 'إضافة عضو';
+
+  @override
+  String get emailOptional => 'البريد الإلكتروني (اختياري)';
+
+  @override
+  String get memberConsent => 'الشخص موافق على تسجيله';
+
+  @override
+  String get memberAdded => 'تمت إضافة العضو';
+
+  @override
+  String get giveEmail => 'إضافة بريد إلكتروني';
+
+  @override
+  String get noAccount => 'بدون بريد';
+
+  @override
+  String get deleteMember => 'حذف العضو';
+
+  @override
+  String get hostingAdmin => 'استضافة الدائرة';
+
+  @override
+  String get lockHosting => 'يحدده المكتب (لا يمكن للعضو تغييره)';
+
+  @override
+  String get lockedInfo => 'المكتب هو من حدد إمكانية استضافتكم.';
+
+  @override
+  String get pendingApproval => 'في انتظار الموافقة';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get annRejected => 'إعلان مرفوض';
+
+  @override
+  String get annToApprove => 'إعلان ينتظر الموافقة';
+
+  @override
+  String get sentForApproval => 'أُرسل للموافقة';
+
+  @override
+  String get urgent => 'رسالة عاجلة (تصل حتى مع إيقاف الإشعارات)';
+
+  @override
+  String get urgentLabel => 'عاجل';
+
+  @override
+  String get repeat => 'التكرار';
+
+  @override
+  String get once => 'مرة واحدة';
+
+  @override
+  String get weekly => 'كل أسبوع';
+
+  @override
+  String get monthly => 'كل شهر';
+
+  @override
+  String get reminders => 'تذكيرات منتظمة';
+
+  @override
+  String get newReminder => 'تذكير';
+
+  @override
+  String get weekday => 'اليوم';
+
+  @override
+  String get hourLabel => 'الساعة';
+
+  @override
+  String get pause => 'إيقاف حتى تاريخ';
+
+  @override
+  String get pausedUntil => 'متوقف حتى';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get skipNoDahira => 'لا تذكير عشية أسبوع بدون دائرة';
 }

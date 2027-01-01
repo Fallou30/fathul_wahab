@@ -4,12 +4,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data.dart';
 import '../phone.dart';
 import 'common.dart';
 import 'phone_field.dart';
+import 'profile.dart';
 
 /// Mot de passe aléatoire, jamais montré : le membre choisit le sien après acceptation.
 String temporaryPassword() {
@@ -47,6 +49,26 @@ class _AuthScreenState extends State<AuthScreen> {
   final area = TextEditingController();
   bool consent = false, busy = false;
   String dialCode = '+221';
+  String cell = '';
+  List<(String, String)> cells = const [];
+  XFile? photo;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.signUp) loadCells();
+  }
+
+  Future<void> loadCells() async {
+    try {
+      final rows = await db.rpc('cell_names') as List;
+      if (mounted) {
+        setState(() => cells = [for (final r in rows) (r['id'] as String, r['name'] as String)]);
+      }
+    } catch (e) {
+      debugPrint('$e'); // Le choix de cellule est facultatif.
+    }
+  }
 
   @override
   void dispose() {
@@ -63,6 +85,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!form.currentState!.validate()) return;
     if (widget.signUp && !consent) return say(context.t.consentNeeded);
     setState(() => busy = true);
+    final picture = photo; // L'écran change dès que le compte est créé.
     try {
       if (widget.signUp) {
         final result = await db.auth.signUp(
@@ -74,8 +97,16 @@ class _AuthScreenState extends State<AuthScreen> {
             'phone': internationalNumber(dialCode, phone.text),
             'neighbourhood': area.text.trim(),
             'consent': true,
+            if (cell.isNotEmpty) 'wanted_cell': cell,
           },
         );
+        if (result.session != null && picture != null) {
+          try {
+            await uploadPhoto(picture);
+          } catch (e) {
+            debugPrint('$e'); // La photo pourra être ajoutée dans les réglages.
+          }
+        }
         // Sans session (confirmation d'e-mail activée), on l'explique.
         if (result.session == null && mounted) say(context.t.pendingText);
       } else {
@@ -138,6 +169,30 @@ class _AuthScreenState extends State<AuthScreen> {
               check: (v) => v.contains('@') ? null : t.badEmail),
           if (!up) field(password, t.password, secret: true),
           if (up) field(area, t.neighbourhood),
+          if (up && cells.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: DropdownButtonFormField<String>(
+                initialValue: cell,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.wantedCell),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(t.none)),
+                  for (final (id, label) in cells)
+                    DropdownMenuItem(value: id, child: Text(label)),
+                ],
+                onChanged: (v) => setState(() => cell = v!),
+              ),
+            ),
+          if (up)
+            OutlinedButton.icon(
+              icon: Icon(photo == null ? Icons.photo_camera : Icons.check),
+              label: Text(t.photo),
+              onPressed: () async {
+                final file = await pickPhoto();
+                if (file != null && mounted) setState(() => photo = file);
+              },
+            ),
           if (up)
             CheckboxListTile(
               value: consent,
