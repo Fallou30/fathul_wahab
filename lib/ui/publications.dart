@@ -106,6 +106,18 @@ class Publications extends ConsumerWidget {
   }
 }
 
+/// Urgente ou évènement à venir. Les annonces non validées sont exclues.
+bool isImportant(_Row a) {
+  if (a['status'] != 'published') return false;
+  final at = DateTime.tryParse(a['event_at'] as String? ?? '');
+  return at != null ? at.isAfter(DateTime.now().toUtc()) : a['urgent'] == true;
+}
+
+void openAnnouncements(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (c) => Scaffold(
+            appBar: AppBar(title: Text(c.t.announcements)), body: const AnnouncementsTab())));
+
 /// Annonces urgentes et évènements à venir, en tête de l'accueil.
 class ImportantNews extends ConsumerWidget {
   const ImportantNews({super.key});
@@ -113,13 +125,9 @@ class ImportantNews extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = Localizations.localeOf(context).languageCode;
-    final now = DateTime.now().toUtc();
-    final list = (ref.watch(announcementsProvider).valueOrNull ?? const <_Row>[]).where((a) {
-      // Les annonces en attente de validation ne s'affichent pas à l'accueil.
-      if (a['status'] != 'published') return false;
-      final at = DateTime.tryParse(a['event_at'] as String? ?? '');
-      return at != null ? at.isAfter(now) : a['urgent'] == true;
-    }).take(3);
+    final list = (ref.watch(announcementsProvider).valueOrNull ?? const <_Row>[])
+        .where(isImportant)
+        .take(3);
     return Column(children: [
       for (final a in list)
         Card(
@@ -129,6 +137,7 @@ class ImportantNews extends ConsumerWidget {
             title: Text(localized(a, 'title', lang)),
             subtitle: Text(localized(a, 'body', lang),
                 maxLines: 2, overflow: TextOverflow.ellipsis),
+            onTap: () => openAnnouncements(context),
           ),
         ),
     ]);

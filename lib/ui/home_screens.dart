@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data.dart';
+import '../dates.dart';
+import 'announcements_screen.dart';
 import 'attendance_screen.dart';
 import 'common.dart';
 import 'money_screen.dart';
 import 'notification_prefs.dart';
+import 'notifications_screen.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'profile.dart';
@@ -30,32 +33,98 @@ class HomeTab extends ConsumerWidget {
       (commissions) {
         final mine = commissions.where((c) => c.roles.containsKey(me.id)).toList();
         final roleNames = {'head': t.head, 'deputy': t.deputy, 'member': t.member};
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          Text(t.greeting),
-          Text(me.fullName, style: Theme.of(context).textTheme.headlineMedium),
-          if (me.adminTitle != null) Text(me.adminTitle!),
-          const ImportantNews(),
-          const NextHostingCard(),
-          const MoneyCard(),
-          const SizedBox(height: 16),
-          const MyTasksCard(),
-          // Les présences ne se proposent que le jour du dahira, à ceux qui les prennent.
-          if (DateTime.now().weekday == ref.watch(dahiraDayProvider) && takesAttendance(ref, me))
-            FilledButton.tonalIcon(
-              icon: const Icon(Icons.how_to_reg),
-              label: Text(t.attendance),
-              onPressed: () => openAttendance(context),
-            ),
-          if (mine.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(t.myCommissions, style: Theme.of(context).textTheme.titleMedium),
-          ],
-          for (final c in mine)
-            Card(
-              child: ListTile(title: Text(c.label(Localizations.localeOf(context).languageCode)), subtitle: Text(roleNames[c.roles[me.id]]!)),
-            ),
-          const Publications(),
-        ]);
+        final lang = Localizations.localeOf(context).languageCode;
+        final theme = Theme.of(context);
+        final colors = theme.colorScheme;
+        final now = DateTime.now();
+        final dahiraToday = now.weekday == ref.watch(dahiraDayProvider);
+        final recent = (ref.watch(announcementsProvider).valueOrNull ?? const <Map<String, dynamic>>[])
+            .where((a) => a['status'] == 'published' && !isImportant(a))
+            .take(3)
+            .toList();
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(profileProvider);
+            ref.invalidate(commissionsProvider);
+            ref.invalidate(announcementsProvider);
+            ref.invalidate(tasksProvider);
+            ref.invalidate(postsProvider);
+            ref.invalidate(channelsProvider);
+            refreshMoney(ref);
+          },
+          child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  color: colors.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(children: [
+                      Avatar(me.photoPath, me.fullName, radius: 30),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(t.greeting),
+                          Text(me.fullName, style: theme.textTheme.titleLarge),
+                          if (me.adminTitle != null) Text(me.adminTitle!),
+                          Text(formatDay(now, lang), style: theme.textTheme.bodySmall),
+                          if (dahiraToday)
+                            Chip(
+                              avatar: const Icon(Icons.event_available, size: 18),
+                              label: Text(t.dahiraDay),
+                            ),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+                const ImportantNews(),
+                // Les présences ne se proposent que le jour du dahira, à ceux qui les prennent.
+                if (dahiraToday && takesAttendance(ref, me))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.how_to_reg),
+                      label: Text(t.attendance),
+                      onPressed: () => openAttendance(context),
+                    ),
+                  ),
+                const MoneyCard(),
+                const NextHostingCard(),
+                const SizedBox(height: 12),
+                const MyTasksCard(),
+                if (recent.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(t.announcements, style: theme.textTheme.titleMedium),
+                  for (final a in recent)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.campaign_outlined),
+                        title: Text(localized(a, 'title', lang)),
+                        subtitle: Text(localized(a, 'body', lang),
+                            maxLines: 2, overflow: TextOverflow.ellipsis),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => openAnnouncements(context),
+                      ),
+                    ),
+                ],
+                const Publications(),
+                if (mine.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(t.myCommissions, style: theme.textTheme.titleMedium),
+                ],
+                for (final c in mine)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.groups),
+                      title: Text(c.label(lang)),
+                      subtitle: Text(roleNames[c.roles[me.id]]!),
+                    ),
+                  ),
+              ]),
+        );
       },
     );
   }
