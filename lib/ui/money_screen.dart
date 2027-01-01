@@ -385,12 +385,17 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               collectors.firstOrNull;
           collector = chosen?['member_id'] as String?;
           final om = campaign == null ? '' : settings['treasurer_om'] as String;
-          final name = (campaign == null ? chosen?['full_name'] : settings['treasurer_name'])
-                  as String? ??
+          final name = (campaign == null
+                  ? (chosen?['full_name'] as String?)
+                  : (settings['treasurer_name'] as String?)) ??
               '';
+          final collectorNumber =
+              chosen == null ? null : chosen['phone'] as String?;
           final number = method == 'om'
               ? om
-              : (campaign == null ? chosen?['phone'] : settings['treasurer_wave']) as String? ??
+              : (campaign == null
+                      ? collectorNumber
+                      : settings['treasurer_wave'] as String?) ??
                   '';
           if (!prefilled) {
             prefilled = true;

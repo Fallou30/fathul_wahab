@@ -166,7 +166,8 @@ class _ThursdayTabState extends ConsumerState<_ThursdayTab> {
     final unit = ref.watch(moneySettingsProvider).valueOrNull?['weekly_amount'] as int? ?? 100;
     // Jusqu'à deux jours après : le dahira passé. Ensuite : le prochain.
     final today = DateTime.now();
-    final since = (today.weekday - ref.watch(dahiraDayProvider) + 7) % 7;
+    final dahiraDay = ref.watch(dahiraDayProvider);
+    final since = (today.weekday - dahiraDay + 7) % 7;
     final day = chosenDay ??
         DateTime(today.year, today.month, today.day + (since <= 2 ? -since : 7 - since));
 

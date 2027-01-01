@@ -61,7 +61,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final manager = managesAttendance(me);
     if (manager) ref.watch(takersProvider); // Prêt avant d'ouvrir la liste.
     final now = DateTime.now();
-    final since = (now.weekday - ref.watch(dahiraDayProvider) + 7) % 7;
+    final since = ((now.weekday - ref.watch(dahiraDayProvider) + 7) % 7).toInt();
     // Le dernier jour de dahira, aujourd'hui compris.
     final day = DateTime(now.year, now.month, now.day - since - 7 * weeksBack);
     final current = isoDay(day);
