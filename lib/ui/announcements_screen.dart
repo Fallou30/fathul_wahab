@@ -177,7 +177,7 @@ class AnnouncementsTab extends ConsumerWidget {
                         Text(localized(a, 'body', lang)),
                         if (a['attachment_path'] != null)
                           Attachment(a['attachment_path'] as String, a['attachment_name'] as String),
-                        VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id),
+                        VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id || isAdmin(me)),
                         if (when != null) ...[
                           const SizedBox(height: 8),
                           Text([

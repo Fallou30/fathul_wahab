@@ -2043,6 +2043,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisir le trésorier parmi les membres'**
   String get chooseTreasurer;
+
+  /// No description provided for @myDates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes dates d’accueil'**
+  String get myDates;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get clearAll;
 }
 
 class _AppLocalizationsDelegate

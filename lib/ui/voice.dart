@@ -82,13 +82,18 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
     final path = ref.watch(clipProvider(widget.clip)).valueOrNull;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       if (path != null)
+        PlayButtons(
+            widget.clip, () async => (await fileBytes('voices', path), audioMime(path))),
+      if (widget.canRecord && path != null)
         IconButton(
-          iconSize: 32,
-          tooltip: context.t.listen,
-          icon: const Icon(Icons.volume_up),
-          onPressed: () => guard(context, () async {
-            await playBytes(await fileBytes('voices', path), audioMime(path));
-          }),
+          tooltip: context.t.delete,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () async {
+            final yes = await confirm(context, context.t.delete);
+            if (!yes || !context.mounted) return;
+            await guard(context, () => db.from('voice_clips').delete().eq('key', widget.clip));
+            ref.invalidate(clipProvider(widget.clip));
+          },
         ),
       if (widget.canRecord)
         IconButton(
@@ -109,7 +114,7 @@ class ReminderVoices extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(profileProvider).valueOrNull;
     final t = context.t;
-    if (me == null || !(me.can('manage_announcements') || me.has('dieuwrigne'))) {
+    if (me == null || !(isAdmin(me) || me.has('dieuwrigne'))) {
       return const SizedBox.shrink();
     }
     return Card(
@@ -132,3 +137,6 @@ class ReminderVoices extends ConsumerWidget {
     );
   }
 }
+
+bool isAdmin(Profile? me) =>
+    me != null && me.accepted && (me.isSuperAdmin || me.permissions.isNotEmpty);

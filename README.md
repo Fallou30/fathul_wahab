@@ -179,3 +179,9 @@ Chaque membre qui les active en consomme un par annonce. Au-delà, les e-mails n
 - 🧪 Seul le prochain hôte est prévenu ; le suivant après son passage (9 h).
 - 🧪 Échange : menu du planning, « Échanger avec le suivant ».
 - 🧪 Trésorier choisi parmi les membres, numéros modifiables.
+
+## Lot 5 (`0016`)
+- 🧪 Accueil : une seule date notifiée par personne, au plus 2 mois avant ; page « Mes dates d'accueil ».
+- 🧪 Tout effacer dans les notifications.
+- 🧪 Audio : pause, arrêt, reprise ; les admins peuvent remplacer ou supprimer.
+- ⬜ « Télécharger » et « Supprimer pour moi » sur les fichiers et audios ; barre de progression.

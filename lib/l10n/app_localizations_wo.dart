@@ -1012,4 +1012,10 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get chooseTreasurer => 'Tànn trésorier bi ci membre yi';
+
+  @override
+  String get myDates => 'Sama bis yiy dalal';
+
+  @override
+  String get clearAll => 'Far lépp';
 }

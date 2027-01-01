@@ -344,5 +344,7 @@
   "unsupportedFile": "لا يمكن قراءة هذا الملف.",
   "invalidLink": "هذا الرابط غير صالح.",
   "swapNext": "التبديل مع التالي",
-  "chooseTreasurer": "اختر أمين الصندوق من الأعضاء"
+  "chooseTreasurer": "اختر أمين الصندوق من الأعضاء",
+  "myDates": "مواعيد استضافتي",
+  "clearAll": "مسح الكل"
 }

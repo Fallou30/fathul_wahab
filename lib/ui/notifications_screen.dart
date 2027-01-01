@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data.dart';
 import '../dates.dart';
 import 'common.dart';
+import 'my_dates.dart';
 import 'voice.dart';
 
 /// Mises à jour en direct.
@@ -59,9 +60,32 @@ class NotificationsList extends ConsumerWidget {
     return Loaded<List<Map<String, dynamic>>>(
       ref.watch(notificationsProvider),
       onRetry: () => ref.invalidate(notificationsProvider),
-      (list) => list.isEmpty
-          ? Center(child: Text(context.t.noNotifications))
-          : ListView(children: [
+      (list) => ListView(children: [
+              OverflowBar(alignment: MainAxisAlignment.end, children: [
+                TextButton.icon(
+                  icon: const Icon(Icons.event),
+                  label: Text(context.t.myDates),
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const MyDatesScreen())),
+                ),
+                if (list.isNotEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.delete_sweep),
+                    label: Text(context.t.clearAll),
+                    onPressed: () async {
+                      final yes = await confirm(context, context.t.clearAll);
+                      if (!yes || !context.mounted) return;
+                      await guard(
+                          context,
+                          () => db
+                              .from('notifications')
+                              .delete()
+                              .eq('member_id', db.auth.currentUser!.id));
+                      ref.invalidate(notificationsProvider);
+                    },
+                  ),
+              ]),
+              if (list.isEmpty) Center(child: Text(context.t.noNotifications)),
               for (final n in list)
                 ListTile(
                   leading: Icon(n['read_at'] == null ? Icons.circle : Icons.check, size: 14),

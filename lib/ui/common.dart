@@ -60,3 +60,17 @@ class LanguagePicker extends ConsumerWidget {
         onSelectionChanged: (s) => ref.read(settingsProvider.notifier).setLocale(s.first),
       );
 }
+
+Future<bool> confirm(BuildContext context, String action) async =>
+    await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+              title: Text('$action ?'),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(c, false),
+                    child: Text(MaterialLocalizations.of(c).cancelButtonLabel)),
+                FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action)),
+              ],
+            )) ??
+    false;

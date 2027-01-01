@@ -11,6 +11,54 @@ typedef Draft = ({Uint8List bytes, String extension});
 
 final _player = AudioPlayer();
 
+final _current = ValueNotifier<String?>(null);
+
+/// Lecture, pause, arrêt et reprise au début. Un seul audio à la fois.
+class PlayButtons extends StatelessWidget {
+  const PlayButtons(this.id, this.load, {super.key});
+  final String id;
+  final Future<(Uint8List, String)> Function() load;
+
+  Future<void> start(BuildContext context) => guard(context, () async {
+        _current.value = id;
+        final (bytes, mime) = await load();
+        if (_current.value == id) await playBytes(bytes, mime);
+      });
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+      valueListenable: _current,
+      builder: (context, current, _) => StreamBuilder(
+          stream: _player.onPlayerStateChanged,
+          builder: (context, _) {
+            final state = current == id ? _player.state : PlayerState.stopped;
+            final active = state == PlayerState.playing || state == PlayerState.paused;
+            return Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(
+                iconSize: 32,
+                tooltip: context.t.listen,
+                icon: Icon(state == PlayerState.playing
+                    ? Icons.pause
+                    : active ? Icons.play_arrow : Icons.volume_up),
+                onPressed: () => switch (state) {
+                  PlayerState.playing => _player.pause(),
+                  PlayerState.paused => _player.resume(),
+                  _ => start(context),
+                },
+              ),
+              if (active) ...[
+                IconButton(icon: const Icon(Icons.stop), onPressed: _player.stop),
+                IconButton(
+                    icon: const Icon(Icons.replay),
+                    onPressed: () async {
+                      await _player.stop();
+                      if (context.mounted) await start(context);
+                    }),
+              ],
+            ]);
+          }));
+}
+
 String audioMime(String extension) => extension.endsWith('webm') ? 'audio/webm' : 'audio/mp4';
 
 Future<void> playBytes(Uint8List bytes, String mime) => _player.play(kIsWeb
@@ -76,11 +124,7 @@ class _VoiceDraftState extends State<VoiceDraft> {
         ),
       ),
       if (draft != null && !recording) ...[
-        IconButton(
-          tooltip: t.listen,
-          icon: const Icon(Icons.play_arrow),
-          onPressed: () => playBytes(draft.bytes, audioMime(draft.extension)),
-        ),
+        PlayButtons('draft', () async => (draft.bytes, audioMime(draft.extension))),
         IconButton(
           tooltip: t.delete,
           icon: const Icon(Icons.delete_outline),

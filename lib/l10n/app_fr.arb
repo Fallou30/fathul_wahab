@@ -407,5 +407,7 @@
     }
   },
   "swapNext": "Échanger avec le suivant",
-  "chooseTreasurer": "Choisir le trésorier parmi les membres"
+  "chooseTreasurer": "Choisir le trésorier parmi les membres",
+  "myDates": "Mes dates d’accueil",
+  "clearAll": "Tout effacer"
 }

@@ -1007,4 +1007,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseTreasurer => 'اختر أمين الصندوق من الأعضاء';
+
+  @override
+  String get myDates => 'مواعيد استضافتي';
+
+  @override
+  String get clearAll => 'مسح الكل';
 }

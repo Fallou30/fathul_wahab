@@ -1018,4 +1018,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chooseTreasurer => 'Choisir le trésorier parmi les membres';
+
+  @override
+  String get myDates => 'Mes dates d’accueil';
+
+  @override
+  String get clearAll => 'Tout effacer';
 }
