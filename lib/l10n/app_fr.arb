@@ -60,7 +60,7 @@
   "themeSystem": "Celui du téléphone",
   "themeLight": "Clair",
   "themeDark": "Sombre",
-  "welcomeText": "Le dahira se retrouve chaque jeudi. Pour accéder à l'application, demandez votre adhésion.",
+  "welcomeText": "Le dahira se retrouve chaque semaine. Pour accéder à l'application, demandez votre adhésion.",
   "cell": "Cellule",
   "cells": "Cellules",
   "newCell": "Nouvelle cellule",
@@ -137,7 +137,7 @@
       }
     }
   },
-  "nThursday": "Demain jeudi : n'oubliez pas vos 100 francs.",
+  "nThursday": "Demain dahira : n'oubliez pas vos 100 francs.",
   "nEventReminder": "Demain : {title}",
   "@nEventReminder": {
     "placeholders": {
@@ -267,12 +267,12 @@
   "nTaskDue": "Tâche à finir demain",
   "nTaskDone": "Tâche terminée",
   "nTaskValidated": "Tâche validée",
-  "attendance": "Présences du jeudi",
+  "attendance": "Présences du dahira",
   "present": "Présent",
   "absent": "Absent",
-  "recentAbsences": "Absences sur les 4 derniers jeudis",
+  "recentAbsences": "Absences sur les 4 dernières fois",
   "money": "Cotisations",
-  "weeklyFee": "Les 100 francs du jeudi",
+  "weeklyFee": "Les 100 francs du dahira",
   "paidUntil": "À jour jusqu'au {date}",
   "@paidUntil": {
     "placeholders": {
@@ -281,10 +281,10 @@
       }
     }
   },
-  "notPaid": "Le prochain jeudi n'est pas encore payé",
+  "notPaid": "Le prochain dahira n'est pas encore payé",
   "pay": "Payer",
   "amount": "Montant (F)",
-  "coversWeeks": "Couvre {count} jeudi(s)",
+  "coversWeeks": "Couvre {count} dahira(s)",
   "@coversWeeks": {
     "placeholders": {
       "count": {
@@ -321,7 +321,7 @@
   "cash": "Espèces",
   "mobile": "Wave / Orange Money",
   "cashDesk": "Caisse",
-  "thursdayTab": "Jeudi",
+  "thursdayTab": "Dahira",
   "covered": "À jour",
   "recordCash": "Noter les espèces",
   "recordPayment": "Noter un paiement",
@@ -334,7 +334,7 @@
   "expenseLabel": "Libellé",
   "balance": "Solde de la caisse",
   "moneySettings": "Numéros et montant",
-  "weeklyAmount": "Montant du jeudi (F)",
+  "weeklyAmount": "Montant par dahira (F)",
   "collectorName": "Nom du collecteur",
   "collectorWave": "Numéro Wave du collecteur",
   "treasurerName": "Nom du trésorier",
@@ -347,5 +347,36 @@
   "nPaymentDeclared": "Paiement à vérifier",
   "nPaymentConfirmed": "Paiement confirmé",
   "nPaymentRejected": "Paiement refusé",
-  "nCampaign": "Nouvelle collecte"
+  "nCampaign": "Nouvelle collecte",
+  "excused": "Empêchement",
+  "markedBy": "Noté par {name}",
+  "@markedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "takers": "Qui prend les présences",
+  "gender": "Sexe",
+  "male": "Homme",
+  "female": "Femme",
+  "bothGenders": "Hommes et femmes",
+  "collectors": "Collecteurs",
+  "addCollector": "Ajouter un collecteur",
+  "sentWaiting": "Envoyé, en attente de confirmation",
+  "purpose": "Pour quoi ?",
+  "event": "Évènement",
+  "social": "Demande sociale",
+  "dahiraDay": "Jour du dahira",
+  "handoverFor": "Versement pour",
+  "weeklyCollection": "Collecte du dahira",
+  "percentReached": "{percent} % atteint",
+  "@percentReached": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

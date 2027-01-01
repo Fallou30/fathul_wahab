@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data.dart';
 import '../dates.dart';
 import 'announcements_screen.dart';
+import 'categories.dart';
 import 'commissions_screen.dart';
 import 'common.dart';
 import 'members_screen.dart';
@@ -152,12 +153,7 @@ class _ThursdayTab extends ConsumerStatefulWidget {
 }
 
 class _ThursdayTabState extends ConsumerState<_ThursdayTab> {
-  // Vendredi et samedi : le jeudi passé. Les autres jours : le prochain (ou aujourd'hui).
-  DateTime day = () {
-    final now = DateTime.now();
-    final since = (now.weekday - DateTime.thursday + 7) % 7;
-    return DateTime(now.year, now.month, now.day + (since <= 2 ? -since : 7 - since));
-  }();
+  DateTime? chosenDay;
   String query = '';
 
   @override
@@ -168,6 +164,11 @@ class _ThursdayTabState extends ConsumerState<_ThursdayTab> {
     final collector =
         (me?.isSuperAdmin ?? false) || (me?.has('treasurer') ?? false) || (me?.has('collector') ?? false);
     final unit = ref.watch(moneySettingsProvider).valueOrNull?['weekly_amount'] as int? ?? 100;
+    // Jusqu'à deux jours après : le dahira passé. Ensuite : le prochain.
+    final today = DateTime.now();
+    final since = (today.weekday - ref.watch(dahiraDayProvider) + 7) % 7;
+    final day = chosenDay ??
+        DateTime(today.year, today.month, today.day + (since <= 2 ? -since : 7 - since));
 
     Future<void> record(Row_ row) async {
       final choice = await askAmount(context, row['full_name'] as String,
@@ -192,12 +193,12 @@ class _ThursdayTabState extends ConsumerState<_ThursdayTab> {
         IconButton(
             icon: const Icon(Icons.chevron_left),
             onPressed: () =>
-                setState(() => day = DateTime(day.year, day.month, day.day - 7))),
+                setState(() => chosenDay = DateTime(day.year, day.month, day.day - 7))),
         Text(formatDay(day, lang), style: Theme.of(context).textTheme.titleMedium),
         IconButton(
             icon: const Icon(Icons.chevron_right),
             onPressed: () =>
-                setState(() => day = DateTime(day.year, day.month, day.day + 7))),
+                setState(() => chosenDay = DateTime(day.year, day.month, day.day + 7))),
       ]),
       Expanded(
         child: Loaded<List<Row_>>(
@@ -323,6 +324,10 @@ class _DeskTab extends ConsumerWidget {
     final treasurer = (me?.isSuperAdmin ?? false) || (me?.has('treasurer') ?? false);
     final auditor = treasurer || (me?.has('auditor') ?? false);
     final collector = treasurer || (me?.has('collector') ?? false);
+    // Seul le trésorier confirme qu'il a reçu l'argent.
+    final receiver = me?.has('treasurer') ?? false;
+    final collectors = ref.watch(collectorsProvider).valueOrNull ?? const <Row_>[];
+    if (treasurer && (me?.can('manage_members') ?? false)) ref.watch(allProfilesProvider);
     final names = _names(ref);
     final title = Theme.of(context).textTheme.titleMedium;
     final handovers = ref.watch(handoversProvider).valueOrNull ?? const <Row_>[];
@@ -356,10 +361,15 @@ class _DeskTab extends ConsumerWidget {
         ListTile(
           title: Text('${francs(h['amount'])} · ${date(h['day'])}'),
           subtitle: Text([
+            campaigns
+                    .where((c) => c['id'] == h['campaign_id'])
+                    .map((c) => c['title'] as String)
+                    .firstOrNull ??
+                (h['campaign_id'] == null ? t.weeklyCollection : '…'),
             names[h['collector_id']] ?? '…',
             h['confirmed_by'] == null ? t.toCheck : t.confirmed,
           ].join(' · ')),
-          trailing: treasurer && h['confirmed_by'] == null
+          trailing: receiver && h['confirmed_by'] == null
               ? FilledButton(
                   onPressed: () => run(() => db
                       .from('handovers')
@@ -372,13 +382,75 @@ class _DeskTab extends ConsumerWidget {
           icon: const Icon(Icons.handshake),
           label: Text(t.handover),
           onPressed: () async {
+            final target = await _pickCampaign(context,
+                campaigns.where((c) => c['closed'] != true).toList(), t.weeklyCollection,
+                title: t.handoverFor);
+            if (target == null || !context.mounted) return;
             final choice = await askAmount(context, t.handover);
             if (choice == null || !context.mounted) return;
-            await run(() => db
-                .from('handovers')
-                .insert({'day': isoDay(DateTime.now()), 'amount': choice.$1}));
+            await run(() => db.from('handovers').insert({
+                  'day': isoDay(DateTime.now()),
+                  'amount': choice.$1,
+                  'campaign_id': target.isEmpty ? null : target,
+                }));
           },
         ),
+      if (treasurer) ...[
+        const SizedBox(height: 16),
+        Text(t.collectors, style: title),
+        for (final c in collectors)
+          ListTile(
+            title: Text(c['full_name'] as String),
+            subtitle: Text(c['phone'] as String, textDirection: TextDirection.ltr),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(
+                  tooltip: t.collectorWave,
+                  icon: const Icon(Icons.edit),
+                  onPressed: () async {
+                    final number =
+                        await askText(context, t.collectorWave, initial: c['phone'] as String);
+                    if (number == null || number.length < 6) return;
+                    await run(() => db
+                        .from('collectors')
+                        .update({'phone': number}).eq('member_id', c['member_id'] as String));
+                    ref.invalidate(collectorsProvider);
+                  }),
+              IconButton(
+                  tooltip: t.remove,
+                  icon: const Icon(Icons.close),
+                  onPressed: () async {
+                    await run(() => db
+                        .from('collectors')
+                        .delete()
+                        .eq('member_id', c['member_id'] as String));
+                    ref.invalidate(collectorsProvider);
+                  }),
+            ]),
+          ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.person_add),
+          label: Text(t.addCollector),
+          onPressed: () async {
+            // Les fiches complètes (avec numéro) si j'y ai droit, sinon l'annuaire.
+            final people = (me?.can('manage_members') ?? false)
+                ? (await ref.read(allProfilesProvider.future)).where((p) => p.accepted).toList()
+                : await ref.read(directoryProvider.future);
+            if (!context.mounted) return;
+            final member = await showDialog<(String, String)>(
+                context: context,
+                builder: (_) => PickMember(
+                    people.where((p) => !collectors.any((c) => c['member_id'] == p.id)).toList(),
+                    canChooseRole: false));
+            if (member == null || !context.mounted) return;
+            final number = await askText(context, t.collectorWave,
+                initial: people.firstWhere((p) => p.id == member.$1).phone);
+            if (number == null || number.length < 6) return;
+            await run(
+                () => db.from('collectors').insert({'member_id': member.$1, 'phone': number}));
+            ref.invalidate(collectorsProvider);
+          },
+        ),
+      ],
       const SizedBox(height: 16),
       Text(t.campaigns, style: title),
       for (final c in campaigns)
@@ -392,6 +464,7 @@ class _DeskTab extends ConsumerWidget {
               if (c['closed'] == true) t.closedCampaign,
             ].join(' · ')),
             children: [
+              ...progress(context, c),
               if (treasurer && c['closed'] != true) ...[
                 TextButton.icon(
                   icon: const Icon(Icons.add_card),
@@ -476,7 +549,7 @@ class _DeskTab extends ConsumerWidget {
               final choice = await askAmount(context, label);
               if (choice == null || !context.mounted) return;
               final campaign = await _pickCampaign(
-                  context, campaigns.where((c) => c['closed'] != true).toList());
+                  context, campaigns.where((c) => c['closed'] != true).toList(), t.cashDesk);
               if (campaign == null || !context.mounted) return;
               await run(() => db.from('expenses').insert({
                     'label': label,
@@ -513,16 +586,16 @@ class _DeskTab extends ConsumerWidget {
   }
 }
 
-/// Rattacher une dépense : « » pour la caisse générale, null si on abandonne.
-Future<String?> _pickCampaign(BuildContext context, List<Row_> campaigns) {
+/// Rattacher à une collecte : « » pour le premier choix (caisse, dahira), null si on abandonne.
+Future<String?> _pickCampaign(BuildContext context, List<Row_> campaigns, String first,
+    {String? title}) {
   if (campaigns.isEmpty) return Future.value('');
   return showDialog<String>(
     context: context,
     builder: (dialog) => SimpleDialog(
-      title: Text(context.t.campaigns),
+      title: Text(title ?? context.t.campaigns),
       children: [
-        SimpleDialogOption(
-            onPressed: () => Navigator.pop(dialog, ''), child: Text(context.t.cashDesk)),
+        SimpleDialogOption(onPressed: () => Navigator.pop(dialog, ''), child: Text(first)),
         for (final c in campaigns)
           SimpleDialogOption(
               onPressed: () => Navigator.pop(dialog, c['id'] as String),
@@ -546,6 +619,8 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   final goal = TextEditingController();
   final beneficiary = TextEditingController();
   String kind = 'sass';
+  String purpose = 'project';
+  String sex = '';
   String audience = '';
   DateTime? due;
   bool busy = false;
@@ -559,7 +634,9 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   }
 
   Future<void> save() async {
-    if (title.text.trim().length < 2) {
+    // Un sass a un montant par membre ; un adiya n'en demande aucun.
+    final each = int.tryParse(amount.text) ?? 0;
+    if (title.text.trim().length < 2 || (kind == 'sass' && each < 1)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t.required)));
       return;
     }
@@ -571,7 +648,9 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               'title': title.text.trim(),
               'details': details.text.trim(),
               'kind': kind,
-              'amount': int.tryParse(amount.text),
+              'purpose': purpose,
+              'gender': sex.isEmpty ? null : sex,
+              'amount': kind == 'sass' ? each : null,
               'goal': int.tryParse(goal.text),
               'beneficiary': beneficiary.text.trim(),
               'due': due == null ? null : isoDay(due!),
@@ -589,7 +668,11 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
     final targets = audienceOptions(context,
         everyone: true,
         commissions: ref.watch(commissionsProvider).valueOrNull ?? const <Commission>[],
-        cells: ref.watch(cellsProvider).valueOrNull ?? const <Cell>[]);
+        cells: ref.watch(cellsProvider).valueOrNull ?? const <Cell>[])
+      ..addAll([
+        for (final c in ref.watch(categoriesProvider).valueOrNull ?? const <MemberCategory>[])
+          ('category_id:${c.id}', '${t.categories} : ${c.name}'),
+      ]);
 
     Widget number(TextEditingController c, String label) => TextField(
         controller: c,
@@ -612,12 +695,22 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
           segments: [
             ButtonSegment(value: 'sass', label: Text(t.sass)),
             ButtonSegment(value: 'adiya', label: Text(t.adiya)),
-            ButtonSegment(value: 'project', label: Text(t.project)),
           ],
           selected: {kind},
           onSelectionChanged: (s) => setState(() => kind = s.first),
         ),
-        number(amount, t.perMember),
+        if (kind == 'sass') number(amount, t.amount),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          initialValue: purpose,
+          decoration: InputDecoration(labelText: t.purpose),
+          items: [
+            DropdownMenuItem(value: 'project', child: Text(t.project)),
+            DropdownMenuItem(value: 'event', child: Text(t.event)),
+            DropdownMenuItem(value: 'social', child: Text(t.social)),
+          ],
+          onChanged: (v) => setState(() => purpose = v!),
+        ),
         number(goal, t.goal),
         TextField(
             controller: beneficiary,
@@ -632,6 +725,17 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               DropdownMenuItem(value: value, child: Text(label)),
           ],
           onChanged: (v) => setState(() => audience = v!),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          initialValue: sex,
+          decoration: InputDecoration(labelText: t.gender),
+          items: [
+            DropdownMenuItem(value: '', child: Text(t.bothGenders)),
+            DropdownMenuItem(value: 'm', child: Text(t.male)),
+            DropdownMenuItem(value: 'f', child: Text(t.female)),
+          ],
+          onChanged: (v) => setState(() => sex = v!),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -663,10 +767,8 @@ class MoneySettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
-  static const keys = [
-    'weekly_amount', 'collector_name', 'collector_wave',
-    'treasurer_name', 'treasurer_wave', 'treasurer_om',
-  ];
+  static const keys = ['weekly_amount', 'treasurer_name', 'treasurer_wave', 'treasurer_om'];
+  int weekday = 4;
   final fields = {for (final k in keys) k: TextEditingController()};
   bool filled = false;
 
@@ -689,6 +791,7 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
         () => db.from('money_settings').update({
               for (final k in keys) k: fields[k]!.text.trim(),
               'weekly_amount': weekly,
+              'dahira_weekday': weekday,
             }).eq('id', true));
     if (ok && mounted) Navigator.pop(context);
   }
@@ -696,10 +799,9 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
+    final lang = Localizations.localeOf(context).languageCode;
     final labels = {
       'weekly_amount': t.weeklyAmount,
-      'collector_name': t.collectorName,
-      'collector_wave': t.collectorWave,
       'treasurer_name': t.treasurerName,
       'treasurer_wave': t.treasurerWave,
       'treasurer_om': t.treasurerOm,
@@ -715,8 +817,18 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
             for (final k in keys) {
               fields[k]!.text = '${settings[k]}';
             }
+            weekday = settings['dahira_weekday'] as int? ?? 4;
           }
           return ListView(padding: const EdgeInsets.all(16), children: [
+            DropdownButtonFormField<int>(
+              initialValue: weekday,
+              decoration: InputDecoration(labelText: t.dahiraDay),
+              items: [
+                for (var d = 1; d <= 7; d++)
+                  DropdownMenuItem(value: d, child: Text(weekdayName(d, lang))),
+              ],
+              onChanged: (v) => setState(() => weekday = v!),
+            ),
             for (final k in keys)
               TextField(
                 controller: fields[k],

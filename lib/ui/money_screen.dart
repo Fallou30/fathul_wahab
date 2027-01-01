@@ -20,6 +20,15 @@ Row_ _map(dynamic r) => Map<String, dynamic>.from(r as Map);
 final moneySettingsProvider = FutureProvider.autoDispose<Row_>(
     (ref) async => _map(await db.from('money_settings').select().single()));
 
+/// Le jour du dahira (1 = lundi … 7 = dimanche), jeudi tant que la base n'a pas répondu.
+final dahiraDayProvider = Provider.autoDispose<int>(
+    (ref) => ref.watch(moneySettingsProvider).valueOrNull?['dahira_weekday'] as int? ?? 4);
+
+final collectorsProvider = FutureProvider.autoDispose<List<Row_>>((ref) async {
+  final rows = await db.rpc('collector_list') as List;
+  return rows.map(_map).toList();
+});
+
 final myWeeklyProvider = FutureProvider.autoDispose<Row_?>((ref) async {
   final rows = await db.rpc('my_weekly') as List;
   return rows.isEmpty ? null : _map(rows.first);
@@ -98,24 +107,51 @@ class MoneyCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
+    final weekly = ref.watch(myWeeklyProvider).valueOrNull;
+    final due = (ref.watch(campaignsProvider).valueOrNull ?? const <Row_>[]).any((c) =>
+        c['closed'] != true &&
+        c['amount'] != null &&
+        (c['my_paid'] as num) + (c['my_pending'] as num) < (c['amount'] as num));
+    final payToday = weekly?['pay_today'] == true;
+    if (!payToday && !due && !handlesMoney(ref.watch(profileProvider).valueOrNull)) {
+      return const SizedBox.shrink();
+    }
+    Future<void> open(Widget page) async {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+      refreshMoney(ref);
+    }
+
     return Card(
-      child: ListTile(
-        leading: const Icon(Icons.payments),
-        title: Text(t.money),
-        subtitle: Text(weeklyStatus(context, ref.watch(myWeeklyProvider).valueOrNull)),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () async {
-          await Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: (_) => const MoneyScreen()));
-          ref.invalidate(myWeeklyProvider);
-        },
-      ),
+      child: Column(children: [
+        ListTile(
+          leading: const Icon(Icons.payments),
+          title: Text(t.money),
+          subtitle: Text(weeklyStatus(context, weekly)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => open(const MoneyScreen()),
+        ),
+        if (payToday)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: FilledButton.icon(
+              icon: const Icon(Icons.send),
+              label: Text('${t.pay} · ${t.weeklyFee}'),
+              onPressed: () => open(const PayScreen(null)),
+            ),
+          ),
+      ]),
     );
   }
 }
 
 String weeklyStatus(BuildContext context, Row_? weekly) {
   if (weekly == null) return '';
+  // Jour du dahira, rien de confirmé et pourtant plus à payer : l'envoi attend sa vérification.
+  if (weekly['next_covered'] != true &&
+      weekly['pay_today'] != true &&
+      weekly['next_day'] == isoDay(DateTime.now())) {
+    return context.t.sentWaiting;
+  }
   final until = weekly['covered_until'] as String?;
   if (weekly['next_covered'] != true || until == null) return context.t.notPaid;
   return context.t.paidUntil(
@@ -169,11 +205,11 @@ class MoneyScreen extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('${t.weeklyFee} · ${francs(settings['weekly_amount'])}', style: title),
                   Text(weeklyStatus(context, weekly)),
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                      icon: const Icon(Icons.send),
-                      label: Text(t.pay),
-                      onPressed: () => pay(null)),
+                  if (weekly?['pay_today'] == true)
+                    FilledButton.icon(
+                        icon: const Icon(Icons.send),
+                        label: Text(t.pay),
+                        onPressed: () => pay(null)),
                 ]),
               ),
             ),
@@ -195,11 +231,7 @@ class MoneyScreen extends ConsumerWidget {
                         Text(formatDay(DateTime.parse(c['due'] as String), lang)),
                       if ((c['beneficiary'] as String).isNotEmpty)
                         Text(c['beneficiary'] as String),
-                      if (c['goal'] != null)
-                        LinearProgressIndicator(
-                            value: ((c['collected'] as num) / (c['goal'] as num))
-                                .clamp(0, 1)
-                                .toDouble()),
+                      ...progress(context, c),
                       Text('${t.collected} : ${francs(c['collected'])}'
                           '${c['goal'] == null ? '' : ' / ${francs(c['goal'])}'}'),
                       Text('${t.spent} : ${francs(c['spent'])}'),
@@ -284,6 +316,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   final reference = TextEditingController();
   final requestId = newRequestId();
   String method = 'wave';
+  String? collector;
   bool prefilled = false, busy = false;
 
   @override
@@ -324,6 +357,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               'p_amount': value,
               'p_method': method,
               'p_reference': reference.text.trim(),
+              'p_collector': widget.campaign == null ? collector : null,
             }));
     if (!mounted) return;
     setState(() => busy = false);
@@ -344,12 +378,20 @@ class _PayScreenState extends ConsumerState<PayScreen> {
         onRetry: () => ref.invalidate(moneySettingsProvider),
         (settings) {
           final unit = settings['weekly_amount'] as int;
-          final wave =
-              settings[campaign == null ? 'collector_wave' : 'treasurer_wave'] as String;
+          final collectors = campaign == null
+              ? ref.watch(collectorsProvider).valueOrNull ?? const <Row_>[]
+              : const <Row_>[];
+          final chosen = collectors.where((c) => c['member_id'] == collector).firstOrNull ??
+              collectors.firstOrNull;
+          collector = chosen?['member_id'] as String?;
           final om = campaign == null ? '' : settings['treasurer_om'] as String;
-          final name =
-              settings[campaign == null ? 'collector_name' : 'treasurer_name'] as String;
-          final number = method == 'om' ? om : wave;
+          final name = (campaign == null ? chosen?['full_name'] : settings['treasurer_name'])
+                  as String? ??
+              '';
+          final number = method == 'om'
+              ? om
+              : (campaign == null ? chosen?['phone'] : settings['treasurer_wave']) as String? ??
+                  '';
           if (!prefilled) {
             prefilled = true;
             if (campaign == null) {
@@ -391,6 +433,18 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             ),
             if (campaign == null && value >= unit) Text(t.coversWeeks('${value ~/ unit}')),
             const SizedBox(height: 16),
+            if (collectors.length > 1)
+              DropdownButtonFormField<String>(
+                initialValue: collector,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: t.recipient),
+                items: [
+                  for (final c in collectors)
+                    DropdownMenuItem(
+                        value: c['member_id'] as String, child: Text(c['full_name'] as String)),
+                ],
+                onChanged: (v) => setState(() => collector = v),
+              ),
             if (number.isEmpty)
               Text(t.noNumber)
             else ...[
@@ -420,4 +474,16 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       ),
     );
   }
+}
+
+/// Avancement par rapport à l'objectif, ou à ce qu'on attend des personnes concernées (sass).
+List<Widget> progress(BuildContext context, Row_ c) {
+  final target = (c['goal'] as num?) ??
+      (c['amount'] == null ? null : (c['amount'] as num) * (c['expected'] as num));
+  if (target == null || target <= 0) return const [];
+  final ratio = (c['collected'] as num) / target;
+  return [
+    LinearProgressIndicator(value: ratio.clamp(0, 1).toDouble()),
+    Text(context.t.percentReached('${(ratio * 100).floor()}')),
+  ];
 }

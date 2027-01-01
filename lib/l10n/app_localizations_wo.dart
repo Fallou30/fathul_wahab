@@ -189,8 +189,7 @@ class AppLocalizationsWo extends AppLocalizations {
   String get themeDark => 'Lëndëm';
 
   @override
-  String get welcomeText =>
-      'Daayira ji dafay daje alxamis ju nekk. Ngir duggu ci application bi, laajal bokk.';
+  String get welcomeText => 'Daayira ji dafay daje ayu-bis bu nekk. Ngir dugg ci appli bi, laajal sa adhésion.';
 
   @override
   String get cell => 'Selil';
@@ -366,7 +365,7 @@ class AppLocalizationsWo extends AppLocalizations {
   }
 
   @override
-  String get nThursday => 'Suba alxamis : bul fàtte sa 100 F.';
+  String get nThursday => 'Suba la daayira : bul fàtte sa 100 F.';
 
   @override
   String nEventReminder(String title) {
@@ -684,7 +683,7 @@ class AppLocalizationsWo extends AppLocalizations {
   String get nTaskValidated => 'Nangu nañu liggéey bi';
 
   @override
-  String get attendance => 'Ñi teew alxames';
+  String get attendance => 'Ñi teew daayira';
 
   @override
   String get present => 'Teew na';
@@ -693,13 +692,13 @@ class AppLocalizationsWo extends AppLocalizations {
   String get absent => 'Teewul';
 
   @override
-  String get recentAbsences => 'Yoon yi mu teewul ci 4 alxames yu mujj';
+  String get recentAbsences => 'Yoon yi mu teewul ci 4 yu mujj';
 
   @override
   String get money => 'Ndawtal yi';
 
   @override
-  String get weeklyFee => 'Téemeeri alxames';
+  String get weeklyFee => 'Téemeeri daayira';
 
   @override
   String paidUntil(String date) {
@@ -707,7 +706,7 @@ class AppLocalizationsWo extends AppLocalizations {
   }
 
   @override
-  String get notPaid => 'Alxames bii di ñëw feyoo ko';
+  String get notPaid => 'Daayira jii di ñëw feyoo ko';
 
   @override
   String get pay => 'Fey';
@@ -717,7 +716,7 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String coversWeeks(String count) {
-    return 'Fey na $count alxames';
+    return 'Fey na $count daayira';
   }
 
   @override
@@ -808,7 +807,7 @@ class AppLocalizationsWo extends AppLocalizations {
   String get cashDesk => 'Kees gi';
 
   @override
-  String get thursdayTab => 'Alxames';
+  String get thursdayTab => 'Daayira';
 
   @override
   String get covered => 'Fey na';
@@ -847,7 +846,7 @@ class AppLocalizationsWo extends AppLocalizations {
   String get moneySettings => 'Nimero yi ak limu bi';
 
   @override
-  String get weeklyAmount => 'Limu alxames (F)';
+  String get weeklyAmount => 'Limu daayira (F)';
 
   @override
   String get collectorName => 'Turu collecteur bi';
@@ -887,4 +886,59 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get nCampaign => 'Dajale bu bees';
+
+  @override
+  String get excused => 'Ngànt';
+
+  @override
+  String markedBy(String name) {
+    return '$name moo ko bind';
+  }
+
+  @override
+  String get takers => 'Ñiy bind ñi teew';
+
+  @override
+  String get gender => 'Góor walla jigéen';
+
+  @override
+  String get male => 'Góor';
+
+  @override
+  String get female => 'Jigéen';
+
+  @override
+  String get bothGenders => 'Góor ñi ak jigéen ñi';
+
+  @override
+  String get collectors => 'Collecteur yi';
+
+  @override
+  String get addCollector => 'Dugal ab collecteur';
+
+  @override
+  String get sentWaiting => 'Yónnee nga ko, ñu ngi ko seet';
+
+  @override
+  String get purpose => 'Lu tax ?';
+
+  @override
+  String get event => 'Xew-xew';
+
+  @override
+  String get social => 'Wallu nit ñi';
+
+  @override
+  String get dahiraDay => 'Bisu daayira ji';
+
+  @override
+  String get handoverFor => 'Xaalis bi dafa jëm ci';
+
+  @override
+  String get weeklyCollection => 'Ndawtalu daayira ji';
+
+  @override
+  String percentReached(String percent) {
+    return '$percent % dajaloo na';
+  }
 }

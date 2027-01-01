@@ -37,32 +37,36 @@ class HomeTab extends ConsumerWidget {
           const MoneyCard(),
           const SizedBox(height: 16),
           const MyTasksCard(),
-          if (me.can('manage_members') ||
-              me.has('dieuwrigne') ||
-              (ref.watch(cellsProvider).valueOrNull ?? const <Cell>[])
-                  .any((c) => c.leaderId == me.id))
-            OutlinedButton.icon(
+          // Les présences ne se proposent que le jour du dahira, à ceux qui les prennent.
+          if (DateTime.now().weekday == ref.watch(dahiraDayProvider) && takesAttendance(ref, me))
+            FilledButton.tonalIcon(
               icon: const Icon(Icons.how_to_reg),
               label: Text(t.attendance),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (c) => Scaffold(
-                      appBar: AppBar(title: Text(c.t.attendance)),
-                      body: const AttendanceScreen()))),
+              onPressed: () => openAttendance(context),
             ),
-          const SizedBox(height: 16),
-          Text(t.myCommissions, style: Theme.of(context).textTheme.titleMedium),
-          if (mine.isEmpty) ListTile(title: Text(t.none)),
+          if (mine.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(t.myCommissions, style: Theme.of(context).textTheme.titleMedium),
+          ],
           for (final c in mine)
             Card(
               child: ListTile(title: Text(c.label(Localizations.localeOf(context).languageCode)), subtitle: Text(roleNames[c.roles[me.id]]!)),
             ),
-          const SizedBox(height: 16),
-          const RoleCards(),
         ]);
       },
     );
   }
 }
+
+bool takesAttendance(WidgetRef ref, Profile me) =>
+    managesAttendance(me) ||
+    (ref.watch(takersProvider).valueOrNull?.contains(me.id) ?? false) ||
+    (ref.watch(cellsProvider).valueOrNull ?? const <Cell>[]).any((c) => c.leaderId == me.id);
+
+void openAttendance(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (c) => Scaffold(
+            appBar: AppBar(title: Text(c.t.attendance)), body: const AttendanceScreen())));
 
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
@@ -108,6 +112,33 @@ class SettingsTab extends ConsumerWidget {
         Text(t.myProfile, style: Theme.of(context).textTheme.titleMedium),
         MyProfileCard(me, key: ValueKey(me.id)),
         MyPhoneCard(me.phone),
+        const RoleCards(),
+        const SizedBox(height: 16),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.checklist),
+            title: Text(t.tasks),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (c) =>
+                    Scaffold(appBar: AppBar(title: Text(c.t.tasks)), body: const TasksList()))),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.payments),
+            title: Text(t.money),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const MoneyScreen())),
+          ),
+        ),
+        if (takesAttendance(ref, me))
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.how_to_reg),
+              title: Text(t.attendance),
+              onTap: () => openAttendance(context),
+            ),
+          ),
       ],
       const NotificationPrefsCard(),
       const HostPreferenceCard(),

@@ -190,8 +190,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeDark => 'Sombre';
 
   @override
-  String get welcomeText =>
-      'Le dahira se retrouve chaque jeudi. Pour accéder à l\'application, demandez votre adhésion.';
+  String get welcomeText => 'Le dahira se retrouve chaque semaine. Pour accéder à l\'application, demandez votre adhésion.';
 
   @override
   String get cell => 'Cellule';
@@ -367,7 +366,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get nThursday => 'Demain jeudi : n\'oubliez pas vos 100 francs.';
+  String get nThursday => 'Demain dahira : n\'oubliez pas vos 100 francs.';
 
   @override
   String nEventReminder(String title) {
@@ -690,7 +689,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nTaskValidated => 'Tâche validée';
 
   @override
-  String get attendance => 'Présences du jeudi';
+  String get attendance => 'Présences du dahira';
 
   @override
   String get present => 'Présent';
@@ -699,13 +698,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get absent => 'Absent';
 
   @override
-  String get recentAbsences => 'Absences sur les 4 derniers jeudis';
+  String get recentAbsences => 'Absences sur les 4 dernières fois';
 
   @override
   String get money => 'Cotisations';
 
   @override
-  String get weeklyFee => 'Les 100 francs du jeudi';
+  String get weeklyFee => 'Les 100 francs du dahira';
 
   @override
   String paidUntil(String date) {
@@ -713,7 +712,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get notPaid => 'Le prochain jeudi n\'est pas encore payé';
+  String get notPaid => 'Le prochain dahira n\'est pas encore payé';
 
   @override
   String get pay => 'Payer';
@@ -723,7 +722,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String coversWeeks(String count) {
-    return 'Couvre $count jeudi(s)';
+    return 'Couvre $count dahira(s)';
   }
 
   @override
@@ -814,7 +813,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashDesk => 'Caisse';
 
   @override
-  String get thursdayTab => 'Jeudi';
+  String get thursdayTab => 'Dahira';
 
   @override
   String get covered => 'À jour';
@@ -853,7 +852,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get moneySettings => 'Numéros et montant';
 
   @override
-  String get weeklyAmount => 'Montant du jeudi (F)';
+  String get weeklyAmount => 'Montant par dahira (F)';
 
   @override
   String get collectorName => 'Nom du collecteur';
@@ -893,4 +892,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nCampaign => 'Nouvelle collecte';
+
+  @override
+  String get excused => 'Empêchement';
+
+  @override
+  String markedBy(String name) {
+    return 'Noté par $name';
+  }
+
+  @override
+  String get takers => 'Qui prend les présences';
+
+  @override
+  String get gender => 'Sexe';
+
+  @override
+  String get male => 'Homme';
+
+  @override
+  String get female => 'Femme';
+
+  @override
+  String get bothGenders => 'Hommes et femmes';
+
+  @override
+  String get collectors => 'Collecteurs';
+
+  @override
+  String get addCollector => 'Ajouter un collecteur';
+
+  @override
+  String get sentWaiting => 'Envoyé, en attente de confirmation';
+
+  @override
+  String get purpose => 'Pour quoi ?';
+
+  @override
+  String get event => 'Évènement';
+
+  @override
+  String get social => 'Demande sociale';
+
+  @override
+  String get dahiraDay => 'Jour du dahira';
+
+  @override
+  String get handoverFor => 'Versement pour';
+
+  @override
+  String get weeklyCollection => 'Collecte du dahira';
+
+  @override
+  String percentReached(String percent) {
+    return '$percent % atteint';
+  }
 }

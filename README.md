@@ -39,6 +39,16 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Le bureau du dahira (membres et fonctions), nommé par le super admin
 - ⬜ Verrouillage par empreinte, export de la caisse
 
+### Ajustements après essais
+- 🧪 Jour du dahira réglable ; présences et « Payer » proposés ce jour-là seulement
+- 🧪 Personnes désignées pour les présences, mise à jour en direct, « empêchement »
+- 🧪 Plusieurs collecteurs choisis parmi les membres, numéro modifiable
+- 🧪 Sexe des membres ; sass (montant) ou adiya (libre) pour un projet, un évènement ou du social
+- 🧪 Versement rattaché à une collecte, confirmé par le trésorier seul
+- 🧪 Accueil allégé, rôles dans les réglages, photo agrandie au toucher
+- ⬜ Images et fichiers hors connexion, aperçu et audio avant de publier une annonce
+- ⬜ Nouvel accueil, publications (vidéos, chants, khassida, conférences) et pages du dahira
+
 ### Phases suivantes (⬜)
 5. Discussions et sondages
 6. Pilote puis version 1.0
@@ -64,7 +74,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0011`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0012`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql` et `supabase/photos_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
@@ -112,9 +122,13 @@ tant qu'un administrateur n'en ajoute pas un.
 L'application ne manipule pas d'argent : l'envoi se fait dans Wave (ou Orange Money), ou de la main
 à la main, et l'application note qui a donné quoi.
 1. Membres : attribuer les rôles « Trésorier », « Collecteur » et « Commissaire aux comptes ».
-2. Super admin : Cotisations > Caisse > réglages (icône en haut) : montant du jeudi, nom et numéro
-   Wave du collecteur et du trésorier. Les numéros sont saisis dans l'application,
-   **jamais écrits dans le code** (ce dépôt est public).
+2. Super admin : Cotisations > Caisse > réglages (icône en haut) : jour du dahira, montant, nom et
+   numéro Wave du trésorier. Caisse > Collecteurs : choisir les membres et leur numéro.
+   Les numéros sont saisis dans l'application, **jamais écrits dans le code** (ce dépôt est public).
+- « Payer » pour le dahira apparaît le jour du dahira et disparaît après l'envoi signalé ou les
+  espèces notées. Wave ne prévient pas l'application : le collecteur confirme chaque envoi.
+- Un versement au trésorier n'est confirmé que par une personne ayant le rôle « Trésorier »
+  (un super admin doit se le donner).
 3. Le numéro du trésorier doit être réservé au dahira, distinct de ses dépenses personnelles.
 4. Un envoi déclaré par un membre ne compte qu'après vérification sur le compte Wave.
 - « Copier le numéro et ouvrir Wave » ouvre Wave sur Android ; le numéro et le montant sont à saisir

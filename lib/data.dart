@@ -23,7 +23,8 @@ class Profile {
         notifyEmail = (m['notify_email'] ?? false) as bool,
         photoPath = m['photo_path'] as String?,
         phoneVisible = (m['phone_visible'] ?? false) as bool,
-        wantedCell = m['wanted_cell'] as String?;
+        wantedCell = m['wanted_cell'] as String?,
+        gender = (m['gender'] ?? '') as String;
 
   final String id, fullName, phone, email, neighbourhood, status;
   final String? rejectionReason, adminTitle;
@@ -32,6 +33,7 @@ class Profile {
   final String? cellId;
   final bool notifyPush, notifyEmail, phoneVisible;
   final String? photoPath, wantedCell;
+  final String gender;
 
   bool get accepted => status == 'accepted';
   bool can(String p) => accepted && (isSuperAdmin || permissions.contains(p));

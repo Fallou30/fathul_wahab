@@ -90,6 +90,11 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                   } else if (action == 'cell') {
                     await chooseCell(context, ref, p);
                     ref.invalidate(provider);
+                  } else if (action == 'm' || action == 'f') {
+                    await guard(
+                        context,
+                        () => db.rpc('set_gender', params: {'member': p.id, 'value': action}));
+                    ref.invalidate(provider);
                   } else if (action == 'hosting') {
                     await showDialog<void>(context: context, builder: (_) => HostingDialog(p));
                   } else if (action == 'email') {
@@ -117,6 +122,10 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                   if (manageable && !p.accepted)
                     PopupMenuItem(value: 'accepted', child: Text(t.reactivate)),
                   if (admin && p.accepted) PopupMenuItem(value: 'cell', child: Text(t.cell)),
+                  if (admin && p.accepted && p.gender != 'm')
+                    PopupMenuItem(value: 'm', child: Text('${t.gender} : ${t.male}')),
+                  if (admin && p.accepted && p.gender != 'f')
+                    PopupMenuItem(value: 'f', child: Text('${t.gender} : ${t.female}')),
                   if (p.accepted && superAdmin)
                     PopupMenuItem(value: 'rights', child: Text(t.adminRights)),
                   if (planner && p.accepted)
@@ -181,12 +190,13 @@ class _MembersTabState extends ConsumerState<MembersTab> {
 }
 
 /// Boîte de saisie d'un texte ; renvoie null si l'on annule.
-Future<String?> askText(BuildContext context, String label) {
-  var value = '';
+Future<String?> askText(BuildContext context, String label, {String initial = ''}) {
+  var value = initial;
   return showDialog<String>(
     context: context,
     builder: (dialog) => AlertDialog(
-      content: TextField(
+      content: TextFormField(
+        initialValue: initial,
         autofocus: true,
         decoration: InputDecoration(labelText: label),
         onChanged: (v) => value = v,

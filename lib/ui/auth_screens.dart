@@ -48,6 +48,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final password = TextEditingController();
   final area = TextEditingController();
   bool consent = false, busy = false;
+  String gender = '';
   String dialCode = '+221';
   String cell = '';
   List<(String, String)> cells = const [];
@@ -97,6 +98,7 @@ class _AuthScreenState extends State<AuthScreen> {
             'phone': internationalNumber(dialCode, phone.text),
             'neighbourhood': area.text.trim(),
             'consent': true,
+            if (gender.isNotEmpty) 'gender': gender,
             if (cell.isNotEmpty) 'wanted_cell': cell,
           },
         );
@@ -169,6 +171,11 @@ class _AuthScreenState extends State<AuthScreen> {
               check: (v) => v.contains('@') ? null : t.badEmail),
           if (!up) field(password, t.password, secret: true),
           if (up) field(area, t.neighbourhood),
+          if (up)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: GenderField(gender, onChanged: (v) => setState(() => gender = v)),
+            ),
           if (up && cells.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),

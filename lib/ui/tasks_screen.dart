@@ -48,9 +48,10 @@ class MyTasksCard extends ConsumerWidget {
     final open = (ref.watch(tasksProvider).valueOrNull ?? const <Task>[])
         .where((task) => const ['todo', 'doing'].contains(myStatus(task, me)))
         .toList();
+    // Rien à faire : rien à montrer. La gestion des tâches est dans les réglages.
+    if (open.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(t.myTasks, style: Theme.of(context).textTheme.titleMedium),
-      if (open.isEmpty) ListTile(title: Text(t.noTasks)),
       for (final task in open.take(5))
         Card(
           child: ListTile(

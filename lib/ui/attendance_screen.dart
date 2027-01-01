@@ -4,26 +4,42 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../dates.dart';
+import 'categories.dart';
 import 'common.dart';
+import 'money_screen.dart';
 
-final attendanceMembersProvider =
-    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+typedef Mark = Map<String, dynamic>;
+
+final attendanceMembersProvider = FutureProvider.autoDispose<List<Mark>>((ref) async {
   final rows = await db.rpc('attendance_members') as List;
   return rows.map((r) => Map<String, dynamic>.from(r as Map)).toList();
 });
 
-/// Le jeudi affiché et les trois précédents, les plus récents d'abord.
-final attendanceProvider =
-    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, DateTime>((ref, day) async {
+/// Les présences du jour, mises à jour en direct : on voit ce que les autres notent.
+final dayMarksProvider = StreamProvider.autoDispose.family<List<Mark>, String>((ref, day) {
+  return db.from('attendance').stream(primaryKey: ['day', 'member_id']).eq('day', day);
+});
+
+/// Les semaines précédentes, pour repérer les absences répétées.
+final pastMarksProvider =
+    FutureProvider.autoDispose.family<List<Mark>, DateTime>((ref, day) async {
   return db
       .from('attendance')
       .select()
       .gte('day', isoDay(DateTime(day.year, day.month, day.day - 21)))
-      .lte('day', isoDay(day))
+      .lt('day', isoDay(day))
       .order('day', ascending: false);
 });
 
-/// Présences du jeudi, par le responsable de cellule ou le dieuwrigne.
+final takersProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  final rows = await db.from('attendance_takers').select();
+  return {for (final r in rows) r['member_id'] as String};
+});
+
+bool managesAttendance(Profile? me) =>
+    (me?.can('manage_members') ?? false) || (me?.has('dieuwrigne') ?? false);
+
+/// Présences du dahira : responsables de cellule, dieuwrigne, et personnes désignées.
 class AttendanceScreen extends ConsumerStatefulWidget {
   const AttendanceScreen({super.key});
 
@@ -32,44 +48,113 @@ class AttendanceScreen extends ConsumerStatefulWidget {
 }
 
 class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
-  // Le dernier jeudi, aujourd'hui compris.
-  DateTime day = () {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day - (now.weekday - DateTime.thursday + 7) % 7);
-  }();
+  int weeksBack = 0;
+
+  /// Mes derniers gestes, affichés sans attendre le serveur (et hors connexion).
+  final mine = <String, String>{};
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
     final lang = Localizations.localeOf(context).languageCode;
-    final marks = ref.watch(attendanceProvider(day)).valueOrNull ?? const [];
+    final me = ref.watch(profileProvider).valueOrNull;
+    final manager = managesAttendance(me);
+    if (manager) ref.watch(takersProvider); // Prêt avant d'ouvrir la liste.
+    final now = DateTime.now();
+    final since = (now.weekday - ref.watch(dahiraDayProvider) + 7) % 7;
+    // Le dernier jour de dahira, aujourd'hui compris.
+    final day = DateTime(now.year, now.month, now.day - since - 7 * weeksBack);
     final current = isoDay(day);
-    final next = DateTime(day.year, day.month, day.day + 7);
+    final marks = ref.watch(dayMarksProvider(current)).valueOrNull ?? const <Mark>[];
+    final past = ref.watch(pastMarksProvider(day)).valueOrNull ?? const <Mark>[];
+    final names = {
+      for (final p in ref.watch(directoryProvider).valueOrNull ?? const <Profile>[])
+        p.id: p.fullName,
+    };
 
-    Future<void> mark(String member, bool present) async {
-      await guard(
-          context,
-          () => db
-              .from('attendance')
-              .upsert({'day': current, 'member_id': member, 'present': present}));
-      ref.invalidate(attendanceProvider);
+    // Dès qu'une valeur arrive du serveur, elle remplace mon geste (la sienne ou celle d'un autre).
+    ref.listen(dayMarksProvider(current), (before, after) {
+      for (final row in after.valueOrNull ?? const <Mark>[]) {
+        final old = before?.valueOrNull
+            ?.where((m) => m['member_id'] == row['member_id'])
+            .firstOrNull;
+        if (old == null ||
+            old['present'] != row['present'] ||
+            old['excused'] != row['excused']) {
+          mine.remove('$current/${row['member_id']}');
+        }
+      }
+    });
+
+    String? stateOf(String member) {
+      final local = mine['$current/$member'];
+      if (local != null) return local;
+      final row = marks.where((m) => m['member_id'] == member).firstOrNull;
+      if (row == null) return null;
+      return row['present'] == true
+          ? 'present'
+          : row['excused'] == true
+              ? 'excused'
+              : 'absent';
     }
 
+    Future<void> mark(String member, String state) async {
+      setState(() => mine['$current/$member'] = state);
+      final ok = await guard(
+          context,
+          () => db.from('attendance').upsert({
+                'day': current,
+                'member_id': member,
+                'present': state == 'present',
+                'excused': state == 'excused',
+              }));
+      // En cas de refus, on revient à la valeur partagée.
+      if (!ok && mounted) setState(() => mine.remove('$current/$member'));
+    }
+
+    Future<void> chooseTakers() async {
+      final people = ref.read(directoryProvider).valueOrNull ?? const <Profile>[];
+      final before = await ref.read(takersProvider.future);
+      if (!context.mounted) return;
+      final chosen = await showDialog<Set<String>>(
+          context: context, builder: (_) => PickMembers(people, before));
+      if (chosen == null || !context.mounted) return;
+      await guard(context, () async {
+        final added = chosen.difference(before);
+        if (added.isNotEmpty) {
+          await db
+              .from('attendance_takers')
+              .insert([for (final id in added) {'member_id': id}]);
+        }
+        for (final id in before.difference(chosen)) {
+          await db.from('attendance_takers').delete().eq('member_id', id);
+        }
+      });
+      ref.invalidate(takersProvider);
+    }
+
+    final labels = {'present': t.present, 'absent': t.absent, 'excused': t.excused};
     return Column(children: [
+      if (manager)
+        TextButton.icon(
+            icon: const Icon(Icons.group_add), label: Text(t.takers), onPressed: chooseTakers),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () =>
-                setState(() => day = DateTime(day.year, day.month, day.day - 7))),
-        Text(formatDay(day, lang), style: Theme.of(context).textTheme.titleMedium),
-        IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: next.isAfter(DateTime.now()) ? null : () => setState(() => day = next)),
+        // Revenir en arrière sert aux corrections des responsables.
+        if (manager)
+          IconButton(
+              icon: const Icon(Icons.chevron_left),
+              onPressed: () => setState(() => weeksBack++)),
+        Text('${weekdayName(day.weekday, lang)} ${formatDay(day, lang)}',
+            style: Theme.of(context).textTheme.titleMedium),
+        if (manager)
+          IconButton(
+              icon: const Icon(Icons.chevron_right),
+              onPressed: weeksBack == 0 ? null : () => setState(() => weeksBack--)),
       ]),
-      Text(
-          '${t.present} : ${marks.where((m) => m['day'] == current && m['present'] == true).length}'),
+      Text('${t.present} : ${marks.where((m) => m['present'] == true).length} · '
+          '${t.excused} : ${marks.where((m) => m['excused'] == true).length}'),
       Expanded(
-        child: Loaded<List<Map<String, dynamic>>>(
+        child: Loaded<List<Mark>>(
           ref.watch(attendanceMembersProvider),
           onRetry: () => ref.invalidate(attendanceMembersProvider),
           (members) => ListView.builder(
@@ -77,13 +162,20 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             itemCount: members.length,
             itemBuilder: (_, i) {
               final m = members[i];
-              final own = marks.where((a) => a['member_id'] == m['id']).toList();
-              final value = own
-                  .where((a) => a['day'] == current)
-                  .map((a) => a['present'] as bool)
+              final id = m['id'] as String;
+              final value = stateOf(id);
+              final by = marks
+                  .where((a) => a['member_id'] == id)
+                  .map((a) => a['marked_by'] as String?)
                   .firstOrNull;
-              // Absences sur les quatre derniers jeudis pointés.
-              final absences = own.take(4).where((a) => a['present'] == false).length;
+              // Absences non justifiées sur les trois fois précédentes et celle-ci.
+              final absences = past
+                      .where((a) =>
+                          a['member_id'] == id &&
+                          a['present'] == false &&
+                          a['excused'] != true)
+                      .length +
+                  (value == 'absent' ? 1 : 0);
               final phone = (m['phone'] as String).replaceAll('+', '');
               return Card(
                 child: Padding(
@@ -93,17 +185,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                         style: Theme.of(context).textTheme.titleMedium),
                     if ((m['cell_name'] as String).isNotEmpty) Text(m['cell_name'] as String),
                     if (absences > 0) Text('${t.recentAbsences} : $absences'),
-                    Row(children: [
-                      ChoiceChip(
-                          label: Text(t.present),
-                          selected: value == true,
-                          onSelected: (_) => mark(m['id'] as String, true)),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                          label: Text(t.absent),
-                          selected: value == false,
-                          onSelected: (_) => mark(m['id'] as String, false)),
-                      const Spacer(),
+                    if (by != null && by != me?.id) Text(t.markedBy(names[by] ?? '…')),
+                    Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      for (final state in labels.entries)
+                        ChoiceChip(
+                            label: Text(state.value),
+                            selected: value == state.key,
+                            onSelected: (_) => mark(id, state.key)),
                       // Prendre des nouvelles après plusieurs absences.
                       if (absences >= 2 && phone.isNotEmpty)
                         IconButton(

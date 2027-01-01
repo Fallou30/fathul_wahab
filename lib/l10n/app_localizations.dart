@@ -1718,6 +1718,107 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouvelle collecte'**
   String get nCampaign;
+  /// No description provided for @excused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Empêchement'**
+  String get excused;
+
+  /// No description provided for @markedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noté par {name}'**
+  String markedBy(String name);
+
+  /// No description provided for @takers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui prend les présences'**
+  String get takers;
+
+  /// No description provided for @gender.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sexe'**
+  String get gender;
+
+  /// No description provided for @male.
+  ///
+  /// In fr, this message translates to:
+  /// **'Homme'**
+  String get male;
+
+  /// No description provided for @female.
+  ///
+  /// In fr, this message translates to:
+  /// **'Femme'**
+  String get female;
+
+  /// No description provided for @bothGenders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hommes et femmes'**
+  String get bothGenders;
+
+  /// No description provided for @collectors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecteurs'**
+  String get collectors;
+
+  /// No description provided for @addCollector.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un collecteur'**
+  String get addCollector;
+
+  /// No description provided for @sentWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé, en attente de confirmation'**
+  String get sentWaiting;
+
+  /// No description provided for @purpose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour quoi ?'**
+  String get purpose;
+
+  /// No description provided for @event.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évènement'**
+  String get event;
+
+  /// No description provided for @social.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande sociale'**
+  String get social;
+
+  /// No description provided for @dahiraDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour du dahira'**
+  String get dahiraDay;
+
+  /// No description provided for @handoverFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versement pour'**
+  String get handoverFor;
+
+  /// No description provided for @weeklyCollection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte du dahira'**
+  String get weeklyCollection;
+
+  /// No description provided for @percentReached.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % atteint'**
+  String percentReached(String percent);
 }
 
 class _AppLocalizationsDelegate

@@ -19,12 +19,39 @@ class Avatar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final url = path == null ? null : ref.watch(avatarUrlProvider(path!)).valueOrNull;
-    return CircleAvatar(
+    final circle = CircleAvatar(
       radius: radius,
       backgroundImage: url == null ? null : NetworkImage(url),
       child: url != null || name.isEmpty ? null : Text(name.substring(0, 1).toUpperCase()),
     );
+    if (url == null) return circle;
+    return GestureDetector(onTap: () => showPhoto(context, url, name), child: circle);
   }
+}
+
+/// Comme sur WhatsApp : la photo en grand, puis en plein écran (avec zoom).
+void showPhoto(BuildContext context, String url, String name) {
+  showDialog<void>(
+    context: context,
+    builder: (dialog) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Padding(padding: const EdgeInsets.all(12), child: Text(name)),
+        GestureDetector(
+          onTap: () => Navigator.of(dialog).push(MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                    backgroundColor: Colors.black,
+                    appBar: AppBar(
+                        backgroundColor: Colors.black,
+                        foregroundColor: Colors.white,
+                        title: Text(name)),
+                    body: Center(child: InteractiveViewer(child: Image.network(url))),
+                  ))),
+          child: AspectRatio(aspectRatio: 1, child: Image.network(url, fit: BoxFit.cover)),
+        ),
+      ]),
+    ),
+  );
 }
 
 /// Image réduite par le téléphone avant l'envoi.
@@ -84,6 +111,10 @@ class _MyProfileCardState extends ConsumerState<MyProfileCard> {
           TextField(controller: name, decoration: InputDecoration(labelText: t.fullName)),
           const SizedBox(height: 12),
           TextField(controller: area, decoration: InputDecoration(labelText: t.neighbourhood)),
+          const SizedBox(height: 12),
+          GenderField(me.gender,
+              onChanged: (v) =>
+                  run(() => db.from('profiles').update({'gender': v}).eq('id', me.id))),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(t.phoneVisible),
@@ -143,4 +174,21 @@ Future<void> deleteMyAccount(BuildContext context) async {
     messenger.showSnackBar(SnackBar(
         content: Text('$e'.contains('last_super_admin') ? lastAdmin : failed)));
   }
+}
+
+class GenderField extends StatelessWidget {
+  const GenderField(this.value, {super.key, required this.onChanged});
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<String>(
+        initialValue: value.isEmpty ? null : value,
+        decoration: InputDecoration(labelText: context.t.gender),
+        items: [
+          DropdownMenuItem(value: 'm', child: Text(context.t.male)),
+          DropdownMenuItem(value: 'f', child: Text(context.t.female)),
+        ],
+        onChanged: (v) => onChanged(v!),
+      );
 }

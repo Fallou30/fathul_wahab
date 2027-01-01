@@ -5,6 +5,7 @@ import '../dates.dart';
 import '../phone.dart';
 import 'common.dart';
 import 'phone_field.dart';
+import 'profile.dart';
 
 /// Le bureau inscrit un membre, avec ou sans e-mail.
 class AddMemberDialog extends StatefulWidget {
@@ -21,6 +22,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   final area = TextEditingController();
   final email = TextEditingController();
   String dialCode = '+221';
+  String gender = '';
   bool consent = false, busy = false;
 
   @override
@@ -36,13 +38,19 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
     setState(() => busy = true);
     final ok = await guard(
         context,
-        () => db.functions.invoke('members', body: {
-              'action': 'add',
-              'full_name': name.text.trim(),
-              'phone': internationalNumber(dialCode, phone.text),
-              'neighbourhood': area.text.trim(),
-              'email': email.text.trim(),
-            }));
+        () async {
+          final added = await db.functions.invoke('members', body: {
+            'action': 'add',
+            'full_name': name.text.trim(),
+            'phone': internationalNumber(dialCode, phone.text),
+            'neighbourhood': area.text.trim(),
+            'email': email.text.trim(),
+          });
+          if (gender.isNotEmpty) {
+            await db.rpc('set_gender',
+                params: {'member': (added.data as Map)['id'], 'value': gender});
+          }
+        });
     if (!mounted) return;
     setState(() => busy = false);
     if (ok) Navigator.pop(context, true);
@@ -66,6 +74,8 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
           const SizedBox(height: 12),
           TextFormField(
               controller: area, decoration: InputDecoration(labelText: t.neighbourhood)),
+          const SizedBox(height: 12),
+          GenderField(gender, onChanged: (v) => setState(() => gender = v)),
           const SizedBox(height: 12),
           TextFormField(
             controller: email,

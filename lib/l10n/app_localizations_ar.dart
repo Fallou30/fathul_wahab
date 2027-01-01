@@ -189,8 +189,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
-  String get welcomeText =>
-      'تجتمع الدائرة كل خميس. للدخول إلى التطبيق اطلبوا الانتساب.';
+  String get welcomeText => 'تجتمع الدائرة كل أسبوع. لدخول التطبيق، اطلبوا الانخراط.';
 
   @override
   String get cell => 'الخلية';
@@ -365,7 +364,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get nThursday => 'غدا الخميس: لا تنسوا 100 فرنك.';
+  String get nThursday => 'غدا الدائرة: لا تنسوا 100 فرنك.';
 
   @override
   String nEventReminder(String title) {
@@ -681,7 +680,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nTaskValidated => 'تم اعتماد المهمة';
 
   @override
-  String get attendance => 'حضور الخميس';
+  String get attendance => 'حضور الدائرة';
 
   @override
   String get present => 'حاضر';
@@ -690,13 +689,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get absent => 'غائب';
 
   @override
-  String get recentAbsences => 'الغياب في آخر 4 أيام خميس';
+  String get recentAbsences => 'الغياب في آخر 4 مرات';
 
   @override
   String get money => 'المساهمات';
 
   @override
-  String get weeklyFee => 'مساهمة الخميس';
+  String get weeklyFee => 'مساهمة الدائرة';
 
   @override
   String paidUntil(String date) {
@@ -704,7 +703,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notPaid => 'الخميس القادم لم يُدفع بعد';
+  String get notPaid => 'الدائرة القادمة لم تُدفع بعد';
 
   @override
   String get pay => 'ادفع';
@@ -714,7 +713,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String coversWeeks(String count) {
-    return 'يغطي $count خميس';
+    return 'يغطي $count دائرة';
   }
 
   @override
@@ -805,7 +804,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cashDesk => 'الصندوق';
 
   @override
-  String get thursdayTab => 'الخميس';
+  String get thursdayTab => 'الدائرة';
 
   @override
   String get covered => 'مدفوع';
@@ -844,7 +843,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moneySettings => 'الأرقام والمبلغ';
 
   @override
-  String get weeklyAmount => 'مبلغ الخميس (فرنك)';
+  String get weeklyAmount => 'مبلغ الدائرة (فرنك)';
 
   @override
   String get collectorName => 'اسم الجامع';
@@ -884,4 +883,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nCampaign => 'حملة جمع جديدة';
+
+  @override
+  String get excused => 'معذور';
+
+  @override
+  String markedBy(String name) {
+    return 'سجّله $name';
+  }
+
+  @override
+  String get takers => 'من يسجّل الحضور';
+
+  @override
+  String get gender => 'الجنس';
+
+  @override
+  String get male => 'رجل';
+
+  @override
+  String get female => 'امرأة';
+
+  @override
+  String get bothGenders => 'الرجال والنساء';
+
+  @override
+  String get collectors => 'الجامعون';
+
+  @override
+  String get addCollector => 'إضافة جامع';
+
+  @override
+  String get sentWaiting => 'أُرسل، في انتظار التأكيد';
+
+  @override
+  String get purpose => 'الغرض';
+
+  @override
+  String get event => 'مناسبة';
+
+  @override
+  String get social => 'طلب اجتماعي';
+
+  @override
+  String get dahiraDay => 'يوم الدائرة';
+
+  @override
+  String get handoverFor => 'التسليم من أجل';
+
+  @override
+  String get weeklyCollection => 'مساهمة الدائرة';
+
+  @override
+  String percentReached(String percent) {
+    return 'تم بلوغ $percent ٪';
+  }
 }
