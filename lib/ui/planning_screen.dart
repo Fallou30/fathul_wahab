@@ -42,6 +42,11 @@ class NextHostingCard extends ConsumerWidget {
       ref.invalidate(planningProvider);
     }
 
+    Future<void> cancelSwap() async {
+      await guard(context, () => db.rpc('cancel_swap', params: {'d': day}));
+      ref.invalidate(planningProvider);
+    }
+
     return Card(
       color: Theme.of(context).colorScheme.secondaryContainer,
       child: Padding(
@@ -50,6 +55,7 @@ class NextHostingCard extends ConsumerWidget {
           Text(t.myTurn),
           Text('${formatDay(DateTime.parse(day), lang)} · ${t.atYourHome}',
               style: Theme.of(context).textTheme.titleMedium),
+          if (next['swap_requested'] == true) Text(t.swapAsked),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(
@@ -57,8 +63,8 @@ class NextHostingCard extends ConsumerWidget {
               child: Text(next['confirmed'] == true ? t.confirmed : t.iConfirm),
             ),
             OutlinedButton(
-              onPressed: next['swap_requested'] == true ? null : () => answer(true),
-              child: Text(next['swap_requested'] == true ? t.swapAsked : t.askSwap),
+              onPressed: next['swap_requested'] == true ? cancelSwap : () => answer(true),
+              child: Text(next['swap_requested'] == true ? t.cancelSwap : t.askSwap),
             ),
           ]),
         ]),
@@ -118,6 +124,7 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
     Future<void> manage(Map<String, dynamic> row, String action) async {
       if (action == 'skip') return run('skip_week', {'d': row['day']});
       if (action == 'next') return run('swap_with_next', {'d': row['day']});
+      if (action == 'refuse') return run('cancel_swap', {'d': row['day']});
       final choice = await showDialog<(String, String)>(
         context: context,
         builder: (_) => PickMember(people, canChooseRole: false),
@@ -165,6 +172,8 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
                             PopupMenuItem(value: 'host', child: Text(t.changeHost)),
                             PopupMenuItem(value: 'skip', child: Text(t.skipWeek)),
                             PopupMenuItem(value: 'next', child: Text(t.swapNext)),
+                            if (r['swap_requested'] == true)
+                              PopupMenuItem(value: 'refuse', child: Text(t.refuseSwap)),
                           ],
                         ),
                 ),

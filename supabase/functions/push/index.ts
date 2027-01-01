@@ -26,6 +26,9 @@ const texts: Record<string, Record<string, string>> = {
   },
   approval: { fr: "Une annonce attend votre validation.", ar: "إعلان ينتظر موافقتكم.", wo: "Am na yégle yu ñu wara nangu." },
   rejected: { fr: "Votre annonce a été refusée.", ar: "تم رفض إعلانكم.", wo: "Nanguwuñu sa yégle." },
+  swap_request: { fr: "Un membre demande un échange.", ar: "عضو يطلب تبديل دوره.", wo: "Am na ku laaj wecco." },
+  swap_refused: { fr: "Votre échange a été refusé.", ar: "تم رفض طلب التبديل.", wo: "Nanguwuñu sa wecco." },
+  swap_done: { fr: "Votre date d’accueil a changé.", ar: "تغيّر موعد استضافتكم.", wo: "Sa bés bu ngay dalal soppi na." },
   // Pour les tâches, le titre est ajouté à la suite.
   task: { fr: "Nouvelle tâche :", ar: "مهمة جديدة:", wo: "Liggéey bu bees :" },
   task_due: { fr: "Tâche à finir demain :", ar: "مهمة تنتهي غدًا:", wo: "Liggéey bi war a jeex suba :" },

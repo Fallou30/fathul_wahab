@@ -33,7 +33,7 @@ class PlayButtons extends StatelessWidget {
           builder: (context, _) {
             final state = current == id ? _player.state : PlayerState.stopped;
             final active = state == PlayerState.playing || state == PlayerState.paused;
-            return Row(mainAxisSize: MainAxisSize.min, children: [
+            final row = Row(mainAxisSize: MainAxisSize.min, children: [
               IconButton(
                 iconSize: 32,
                 tooltip: context.t.listen,
@@ -56,7 +56,27 @@ class PlayButtons extends StatelessWidget {
                     }),
               ],
             ]);
+            if (!active) return row;
+            return Column(mainAxisSize: MainAxisSize.min, children: [row, const _Progress()]);
           }));
+}
+
+class _Progress extends StatelessWidget {
+  const _Progress();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+      width: 140,
+      child: StreamBuilder<Duration>(
+          stream: _player.onPositionChanged,
+          builder: (_, position) => FutureBuilder<Duration?>(
+              future: _player.getDuration(),
+              builder: (_, total) {
+                final length = total.data?.inMilliseconds ?? 0;
+                final at = position.data?.inMilliseconds ?? 0;
+                return LinearProgressIndicator(
+                    value: length > 0 ? (at / length).clamp(0.0, 1.0) : 0);
+              })));
 }
 
 String audioMime(String extension) => extension.endsWith('webm') ? 'audio/webm' : 'audio/mp4';

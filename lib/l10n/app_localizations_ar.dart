@@ -1013,4 +1013,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearAll => 'مسح الكل';
+
+  @override
+  String get removeFromPhone => 'حذف من هاتفي';
+
+  @override
+  String get cancelSwap => 'إلغاء طلبي';
+
+  @override
+  String get refuseSwap => 'رفض التبديل';
+
+  @override
+  String nSwapRequest(String name, String date) {
+    return '$name يطلب تبديل موعد $date.';
+  }
+
+  @override
+  String nSwapRefused(String date) {
+    return 'رُفض التبديل: يبقى موعدكم $date.';
+  }
+
+  @override
+  String nSwapDone(String date) {
+    return 'تم التبديل: لم تعد الاستضافة عندكم يوم $date.';
+  }
 }

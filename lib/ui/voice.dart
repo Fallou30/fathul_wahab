@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data.dart';
 import '../files.dart';
 import 'common.dart';
+import 'save_button.dart';
 import 'voice_draft.dart';
 
 
@@ -20,15 +21,14 @@ const screenClips = [
 final clipProvider = FutureProvider.autoDispose.family<String?, String>((ref, key) async {
   final row = await db.from('voice_clips').select('path').eq('key', key).maybeSingle();
   final path = row?['path'] as String?;
-  if (path != null) fileBytes('voices', path).ignore();
   return path;
 });
 
 /// Haut-parleur pour écouter, micro pour enregistrer (un appui démarre, un autre envoie).
 class VoiceButtons extends ConsumerStatefulWidget {
-  const VoiceButtons(this.clip, {super.key, this.canRecord = false});
+  const VoiceButtons(this.clip, {super.key, this.canRecord = false, this.savable = false});
   final String clip;
-  final bool canRecord;
+  final bool canRecord, savable;
 
   @override
   ConsumerState<VoiceButtons> createState() => _VoiceButtonsState();
@@ -80,10 +80,13 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
   @override
   Widget build(BuildContext context) {
     final path = ref.watch(clipProvider(widget.clip)).valueOrNull;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
+    final row = Row(mainAxisSize: MainAxisSize.min, children: [
       if (path != null)
-        PlayButtons(
-            widget.clip, () async => (await fileBytes('voices', path), audioMime(path))),
+        PlayButtons(widget.clip, () async {
+          final bytes = await fileBytes('voices', path);
+          if (mounted) ref.invalidate(savedProvider(('voices', path)));
+          return (bytes, audioMime(path));
+        }),
       if (widget.canRecord && path != null)
         IconButton(
           tooltip: context.t.delete,
@@ -103,6 +106,11 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
           onPressed: busy ? null : toggle,
         ),
     ]);
+    if (!widget.savable || path == null) return row;
+    return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [row, SaveButton('voices', path)]);
   }
 }
 

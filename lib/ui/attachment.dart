@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data.dart';
 import '../files.dart';
 import 'common.dart';
+import 'save_button.dart';
 
 final imageProvider = FutureProvider.autoDispose
     .family<Uint8List, String>((ref, path) => fileBytes('attachments', path));
@@ -56,11 +57,15 @@ class Attachment extends ConsumerWidget {
         ),
       );
     }
-    return ListTile(
+    final tile = ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.attach_file),
       title: Text(name),
       onTap: open,
     );
+    if (image) return tile;
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [tile, SaveButton('attachments', path)]);
   }
 }

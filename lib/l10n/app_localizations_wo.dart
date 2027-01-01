@@ -1018,4 +1018,28 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get clearAll => 'Far lépp';
+
+  @override
+  String get removeFromPhone => 'Dindi ko ci sama telefon';
+
+  @override
+  String get cancelSwap => 'Bàyyi sama laaj';
+
+  @override
+  String get refuseSwap => 'Bañ wecco bi';
+
+  @override
+  String nSwapRequest(String name, String date) {
+    return '$name laaj na wecco ci $date.';
+  }
+
+  @override
+  String nSwapRefused(String date) {
+    return 'Nanguwuñu wecco bi : yaay dalal ci $date.';
+  }
+
+  @override
+  String nSwapDone(String date) {
+    return 'Wecco bi am na : dalatuloo ci $date.';
+  }
 }

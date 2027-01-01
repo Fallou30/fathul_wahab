@@ -409,5 +409,14 @@
   "swapNext": "Échanger avec le suivant",
   "chooseTreasurer": "Choisir le trésorier parmi les membres",
   "myDates": "Mes dates d’accueil",
-  "clearAll": "Tout effacer"
+  "clearAll": "Tout effacer",
+  "removeFromPhone": "Supprimer de mon téléphone",
+  "cancelSwap": "Annuler ma demande",
+  "refuseSwap": "Refuser l'échange",
+  "nSwapRequest": "{name} demande un échange pour le {date}.",
+  "@nSwapRequest": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "nSwapRefused": "Échange refusé : vous gardez le {date}.",
+  "@nSwapRefused": {"placeholders": {"date": {"type": "String"}}},
+  "nSwapDone": "Échange fait : vous n'accueillez plus le {date}.",
+  "@nSwapDone": {"placeholders": {"date": {"type": "String"}}}
 }

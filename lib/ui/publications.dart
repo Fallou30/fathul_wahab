@@ -9,6 +9,7 @@ import 'announcements_screen.dart';
 import 'common.dart';
 import 'notifications_screen.dart';
 import 'post_composer.dart';
+import 'save_button.dart';
 
 typedef _Row = Map<String, dynamic>;
 
@@ -203,6 +204,8 @@ class _PostCard extends StatelessWidget {
             title: Text(name),
             onTap: openFile,
           ),
+        if (path != null && !mime.startsWith('image/'))
+          Align(alignment: AlignmentDirectional.centerStart, child: SaveButton('posts', path)),
         if (text.isNotEmpty)
           Padding(
             padding: const EdgeInsets.all(12),

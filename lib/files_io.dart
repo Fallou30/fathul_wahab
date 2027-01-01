@@ -29,6 +29,14 @@ Future<bool> openSaved(String bucket, String path) async {
   return (await OpenFilex.open((await _file(bucket, path)).path)).type == ResultType.done;
 }
 
+Future<bool> isSaved(String bucket, String path) async => (await _file(bucket, path)).exists();
+
+/// Retire la copie de ce téléphone seulement ; rien n'est effacé pour les autres.
+Future<void> removeSaved(String bucket, String path) async {
+  final file = await _file(bucket, path);
+  if (await file.exists()) await file.delete();
+}
+
 Future<void> clearFiles() async {
   final folder = await _folder();
   if (await folder.exists()) await folder.delete(recursive: true);

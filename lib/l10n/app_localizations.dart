@@ -2055,6 +2055,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout effacer'**
   String get clearAll;
+
+  /// No description provided for @removeFromPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer de mon téléphone'**
+  String get removeFromPhone;
+
+  /// No description provided for @cancelSwap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ma demande'**
+  String get cancelSwap;
+
+  /// No description provided for @refuseSwap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser l\'échange'**
+  String get refuseSwap;
+
+  /// No description provided for @nSwapRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} demande un échange pour le {date}.'**
+  String nSwapRequest(String name, String date);
+
+  /// No description provided for @nSwapRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échange refusé : vous gardez le {date}.'**
+  String nSwapRefused(String date);
+
+  /// No description provided for @nSwapDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échange fait : vous n\'accueillez plus le {date}.'**
+  String nSwapDone(String date);
 }
 
 class _AppLocalizationsDelegate

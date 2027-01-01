@@ -1024,4 +1024,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get clearAll => 'Tout effacer';
+
+  @override
+  String get removeFromPhone => 'Supprimer de mon téléphone';
+
+  @override
+  String get cancelSwap => 'Annuler ma demande';
+
+  @override
+  String get refuseSwap => 'Refuser l\'échange';
+
+  @override
+  String nSwapRequest(String name, String date) {
+    return '$name demande un échange pour le $date.';
+  }
+
+  @override
+  String nSwapRefused(String date) {
+    return 'Échange refusé : vous gardez le $date.';
+  }
+
+  @override
+  String nSwapDone(String date) {
+    return 'Échange fait : vous n\'accueillez plus le $date.';
+  }
 }

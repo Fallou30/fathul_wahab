@@ -346,5 +346,11 @@
   "swapNext": "Wecci ak ki ci topp",
   "chooseTreasurer": "Tànn trésorier bi ci membre yi",
   "myDates": "Sama bis yiy dalal",
-  "clearAll": "Far lépp"
+  "clearAll": "Far lépp",
+  "removeFromPhone": "Dindi ko ci sama telefon",
+  "cancelSwap": "Bàyyi sama laaj",
+  "refuseSwap": "Bañ wecco bi",
+  "nSwapRequest": "{name} laaj na wecco ci {date}.",
+  "nSwapRefused": "Nanguwuñu wecco bi : yaay dalal ci {date}.",
+  "nSwapDone": "Wecco bi am na : dalatuloo ci {date}."
 }
