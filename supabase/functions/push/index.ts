@@ -31,6 +31,10 @@ const texts: Record<string, Record<string, string>> = {
   task_due: { fr: "Tâche à finir demain :", ar: "مهمة تنتهي غدًا:", wo: "Liggéey bi war a jeex suba :" },
   task_done: { fr: "Tâche terminée :", ar: "تم إنجاز المهمة:", wo: "Liggéey bi jeex na :" },
   task_validated: { fr: "Tâche validée :", ar: "تم اعتماد المهمة:", wo: "Nangu nañu liggéey bi :" },
+  payment_declared: { fr: "Paiement à vérifier :", ar: "دفعة تنتظر التحقق:", wo: "Feyit bu ñu wara seet :" },
+  payment_confirmed: { fr: "Paiement confirmé :", ar: "تم تأكيد الدفعة:", wo: "Dëggal nañu sa feyit :" },
+  payment_rejected: { fr: "Paiement refusé :", ar: "تم رفض الدفعة:", wo: "Nanguwuñu sa feyit :" },
+  campaign: { fr: "Nouvelle collecte :", ar: "حملة جمع جديدة:", wo: "Dajale bu bees :" },
 };
 
 // Le rappel du jeudi ne part pas par e-mail : il épuiserait le quota gratuit.
@@ -95,7 +99,7 @@ Deno.serve(async (req) => {
   const text = (lang: string) => {
     const title = record.data?.[`title_${lang}`] || record.data?.title_fr || "";
     const fixed = texts[record.kind]?.[lang] || texts[record.kind]?.fr;
-    if (fixed && record.kind.startsWith("task")) return `${fixed} ${title}`;
+    if (fixed && /^(task|payment|campaign)/.test(record.kind)) return `${fixed} ${title}`;
     return fixed || title || "Nouvelle notification";
   };
 

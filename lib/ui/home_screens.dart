@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../data.dart';
 import 'attendance_screen.dart';
 import 'common.dart';
+import 'money_screen.dart';
 import 'notification_prefs.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
@@ -33,6 +34,7 @@ class HomeTab extends ConsumerWidget {
           Text(me.fullName, style: Theme.of(context).textTheme.headlineMedium),
           if (me.adminTitle != null) Text(me.adminTitle!),
           const NextHostingCard(),
+          const MoneyCard(),
           const SizedBox(height: 16),
           const MyTasksCard(),
           if (me.can('manage_members') ||

@@ -241,8 +241,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous consultez toutes les fiches des membres. Les annonces arrivent en phase 2.';
 
   @override
-  String get moneyHelp =>
-      'Ce rôle est enregistré. La gestion des cotisations arrive en phase 4.';
+  String get moneyHelp => 'Votre rôle se trouve dans Accueil → Cotisations.';
 
   @override
   String get announcements => 'Annonces';
@@ -701,4 +700,197 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recentAbsences => 'Absences sur les 4 derniers jeudis';
+
+  @override
+  String get money => 'Cotisations';
+
+  @override
+  String get weeklyFee => 'Les 100 francs du jeudi';
+
+  @override
+  String paidUntil(String date) {
+    return 'À jour jusqu\'au $date';
+  }
+
+  @override
+  String get notPaid => 'Le prochain jeudi n\'est pas encore payé';
+
+  @override
+  String get pay => 'Payer';
+
+  @override
+  String get amount => 'Montant (F)';
+
+  @override
+  String coversWeeks(String count) {
+    return 'Couvre $count jeudi(s)';
+  }
+
+  @override
+  String get recipient => 'Destinataire';
+
+  @override
+  String get openWave => 'Copier le numéro et ouvrir Wave';
+
+  @override
+  String get numberCopied => 'Numéro copié. Dans Wave, choisissez « Envoyer » et collez-le.';
+
+  @override
+  String get openOrange => 'Orange Money (#144#)';
+
+  @override
+  String get iSent => 'J\'ai envoyé l\'argent';
+
+  @override
+  String get reference => 'Référence de la transaction (facultative)';
+
+  @override
+  String get declared => 'Noté. Il comptera après vérification.';
+
+  @override
+  String get noNumber => 'Le numéro n\'est pas encore enregistré.';
+
+  @override
+  String get campaigns => 'Collectes';
+
+  @override
+  String get newCampaign => 'Nouvelle collecte';
+
+  @override
+  String get sass => 'Sass';
+
+  @override
+  String get adiya => 'Adiya';
+
+  @override
+  String get project => 'Projet';
+
+  @override
+  String get goal => 'Objectif total (facultatif)';
+
+  @override
+  String get perMember => 'Montant par membre (facultatif)';
+
+  @override
+  String get beneficiary => 'Bénéficiaire (facultatif)';
+
+  @override
+  String get collected => 'Collecté';
+
+  @override
+  String get spent => 'Dépensé';
+
+  @override
+  String get myPaid => 'J\'ai versé';
+
+  @override
+  String get remaining => 'Reste à verser';
+
+  @override
+  String get closeCampaign => 'Clôturer';
+
+  @override
+  String get closedCampaign => 'Clôturée';
+
+  @override
+  String get myPayments => 'Mes paiements';
+
+  @override
+  String get toCheck => 'À vérifier';
+
+  @override
+  String get refused => 'Refusé';
+
+  @override
+  String get cancelled => 'Annulé';
+
+  @override
+  String get cash => 'Espèces';
+
+  @override
+  String get mobile => 'Wave / Orange Money';
+
+  @override
+  String get cashDesk => 'Caisse';
+
+  @override
+  String get thursdayTab => 'Jeudi';
+
+  @override
+  String get covered => 'À jour';
+
+  @override
+  String get recordCash => 'Noter les espèces';
+
+  @override
+  String get recordPayment => 'Noter un paiement';
+
+  @override
+  String get cancelPayment => 'Annuler ce paiement';
+
+  @override
+  String get handover => 'Remettre au trésorier';
+
+  @override
+  String get handovers => 'Versements au trésorier';
+
+  @override
+  String get received => 'J\'ai reçu';
+
+  @override
+  String get expenses => 'Dépenses';
+
+  @override
+  String get newExpense => 'Nouvelle dépense';
+
+  @override
+  String get expenseLabel => 'Libellé';
+
+  @override
+  String get balance => 'Solde de la caisse';
+
+  @override
+  String get moneySettings => 'Numéros et montant';
+
+  @override
+  String get weeklyAmount => 'Montant du jeudi (F)';
+
+  @override
+  String get collectorName => 'Nom du collecteur';
+
+  @override
+  String get collectorWave => 'Numéro Wave du collecteur';
+
+  @override
+  String get treasurerName => 'Nom du trésorier';
+
+  @override
+  String get treasurerWave => 'Numéro Wave du trésorier';
+
+  @override
+  String get treasurerOm => 'Numéro Orange Money du trésorier (facultatif)';
+
+  @override
+  String get sharePayment => 'Partager';
+
+  @override
+  String get bureau => 'Le bureau';
+
+  @override
+  String get addToBureau => 'Ajouter au bureau';
+
+  @override
+  String get position => 'Fonction (Président, Secrétaire…)';
+
+  @override
+  String get nPaymentDeclared => 'Paiement à vérifier';
+
+  @override
+  String get nPaymentConfirmed => 'Paiement confirmé';
+
+  @override
+  String get nPaymentRejected => 'Paiement refusé';
+
+  @override
+  String get nCampaign => 'Nouvelle collecte';
 }

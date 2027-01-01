@@ -1341,6 +1341,383 @@ abstract class AppLocalizations {
   /// Absences sur les 4 derniers jeudis
   String get recentAbsences;
 
+  /// No description provided for @money.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cotisations'**
+  String get money;
+
+  /// No description provided for @weeklyFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les 100 francs du jeudi'**
+  String get weeklyFee;
+
+  /// No description provided for @paidUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour jusqu\'au {date}'**
+  String paidUntil(String date);
+
+  /// No description provided for @notPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prochain jeudi n\'est pas encore payé'**
+  String get notPaid;
+
+  /// No description provided for @pay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer'**
+  String get pay;
+
+  /// No description provided for @amount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant (F)'**
+  String get amount;
+
+  /// No description provided for @coversWeeks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couvre {count} jeudi(s)'**
+  String coversWeeks(String count);
+
+  /// No description provided for @recipient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataire'**
+  String get recipient;
+
+  /// No description provided for @openWave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le numéro et ouvrir Wave'**
+  String get openWave;
+
+  /// No description provided for @numberCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro copié. Dans Wave, choisissez « Envoyer » et collez-le.'**
+  String get numberCopied;
+
+  /// No description provided for @openOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange Money (#144#)'**
+  String get openOrange;
+
+  /// No description provided for @iSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai envoyé l\'argent'**
+  String get iSent;
+
+  /// No description provided for @reference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence de la transaction (facultative)'**
+  String get reference;
+
+  /// No description provided for @declared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noté. Il comptera après vérification.'**
+  String get declared;
+
+  /// No description provided for @noNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro n\'est pas encore enregistré.'**
+  String get noNumber;
+
+  /// No description provided for @campaigns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collectes'**
+  String get campaigns;
+
+  /// No description provided for @newCampaign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle collecte'**
+  String get newCampaign;
+
+  /// No description provided for @sass.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sass'**
+  String get sass;
+
+  /// No description provided for @adiya.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adiya'**
+  String get adiya;
+
+  /// No description provided for @project.
+  ///
+  /// In fr, this message translates to:
+  /// **'Projet'**
+  String get project;
+
+  /// No description provided for @goal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif total (facultatif)'**
+  String get goal;
+
+  /// No description provided for @perMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant par membre (facultatif)'**
+  String get perMember;
+
+  /// No description provided for @beneficiary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bénéficiaire (facultatif)'**
+  String get beneficiary;
+
+  /// No description provided for @collected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecté'**
+  String get collected;
+
+  /// No description provided for @spent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépensé'**
+  String get spent;
+
+  /// No description provided for @myPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai versé'**
+  String get myPaid;
+
+  /// No description provided for @remaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à verser'**
+  String get remaining;
+
+  /// No description provided for @closeCampaign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer'**
+  String get closeCampaign;
+
+  /// No description provided for @closedCampaign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturée'**
+  String get closedCampaign;
+
+  /// No description provided for @myPayments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes paiements'**
+  String get myPayments;
+
+  /// No description provided for @toCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'À vérifier'**
+  String get toCheck;
+
+  /// No description provided for @refused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé'**
+  String get refused;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get cancelled;
+
+  /// No description provided for @cash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get cash;
+
+  /// No description provided for @mobile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wave / Orange Money'**
+  String get mobile;
+
+  /// No description provided for @cashDesk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse'**
+  String get cashDesk;
+
+  /// No description provided for @thursdayTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jeudi'**
+  String get thursdayTab;
+
+  /// No description provided for @covered.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get covered;
+
+  /// No description provided for @recordCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter les espèces'**
+  String get recordCash;
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter un paiement'**
+  String get recordPayment;
+
+  /// No description provided for @cancelPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce paiement'**
+  String get cancelPayment;
+
+  /// No description provided for @handover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre au trésorier'**
+  String get handover;
+
+  /// No description provided for @handovers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versements au trésorier'**
+  String get handovers;
+
+  /// No description provided for @received.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai reçu'**
+  String get received;
+
+  /// No description provided for @expenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get expenses;
+
+  /// No description provided for @newExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle dépense'**
+  String get newExpense;
+
+  /// No description provided for @expenseLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libellé'**
+  String get expenseLabel;
+
+  /// No description provided for @balance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de la caisse'**
+  String get balance;
+
+  /// No description provided for @moneySettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéros et montant'**
+  String get moneySettings;
+
+  /// No description provided for @weeklyAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant du jeudi (F)'**
+  String get weeklyAmount;
+
+  /// No description provided for @collectorName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du collecteur'**
+  String get collectorName;
+
+  /// No description provided for @collectorWave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Wave du collecteur'**
+  String get collectorWave;
+
+  /// No description provided for @treasurerName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du trésorier'**
+  String get treasurerName;
+
+  /// No description provided for @treasurerWave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Wave du trésorier'**
+  String get treasurerWave;
+
+  /// No description provided for @treasurerOm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro Orange Money du trésorier (facultatif)'**
+  String get treasurerOm;
+
+  /// No description provided for @sharePayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get sharePayment;
+
+  /// No description provided for @bureau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bureau'**
+  String get bureau;
+
+  /// No description provided for @addToBureau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter au bureau'**
+  String get addToBureau;
+
+  /// No description provided for @position.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction (Président, Secrétaire…)'**
+  String get position;
+
+  /// No description provided for @nPaymentDeclared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement à vérifier'**
+  String get nPaymentDeclared;
+
+  /// No description provided for @nPaymentConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement confirmé'**
+  String get nPaymentConfirmed;
+
+  /// No description provided for @nPaymentRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement refusé'**
+  String get nPaymentRejected;
+
+  /// No description provided for @nCampaign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle collecte'**
+  String get nCampaign;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
+import 'bureau.dart';
 import 'categories.dart';
 import 'cells.dart';
 import 'common.dart';
@@ -55,6 +56,7 @@ class CommissionsTab extends ConsumerWidget {
         (commissions) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
           children: [
+            const BureauSection(),
             for (final c in commissions)
               Builder(builder: (_) {
                 final head = const ['head', 'deputy'].contains(c.roles[me?.id]);

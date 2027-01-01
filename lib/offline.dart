@@ -65,6 +65,7 @@ class OfflineClient extends http.BaseClient {
     const readRpc = [
       '/rpc/planning', '/rpc/member_directory', '/rpc/my_cell_members',
       '/rpc/cell_names', '/rpc/get_hosting', '/rpc/attendance_members',
+      '/rpc/my_weekly', '/rpc/campaign_summary', '/rpc/thursday_list', '/rpc/money_totals',
     ];
     final read = rest && (method == 'GET' || readRpc.any(path.endsWith));
     // Tout le reste (connexion, liens de fichiers...) exige le réseau.

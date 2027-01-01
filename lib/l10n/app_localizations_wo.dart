@@ -240,7 +240,7 @@ class AppLocalizationsWo extends AppLocalizations {
       'Mën nga gis xibaari màmbar yépp. Yégle yi dinañu ñëw.';
 
   @override
-  String get moneyHelp => 'Sa wàll bindu na. Saytu xaalis dina ñëw ci kanam.';
+  String get moneyHelp => 'Sa liggéey mu ngi ci Dalal → Ndawtal yi.';
 
   @override
   String get announcements => 'Yégle yi';
@@ -694,4 +694,197 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get recentAbsences => 'Yoon yi mu teewul ci 4 alxames yu mujj';
+
+  @override
+  String get money => 'Ndawtal yi';
+
+  @override
+  String get weeklyFee => 'Téemeeri alxames';
+
+  @override
+  String paidUntil(String date) {
+    return 'Fey nga ba $date';
+  }
+
+  @override
+  String get notPaid => 'Alxames bii di ñëw feyoo ko';
+
+  @override
+  String get pay => 'Fey';
+
+  @override
+  String get amount => 'Limu xaalis bi (F)';
+
+  @override
+  String coversWeeks(String count) {
+    return 'Fey na $count alxames';
+  }
+
+  @override
+  String get recipient => 'Ki koy jot';
+
+  @override
+  String get openWave => 'Sotti nimero bi, ubbi Wave';
+
+  @override
+  String get numberCopied => 'Nimero bi sottiku na. Ci Wave, tànnal « Envoyer » nga taf ko.';
+
+  @override
+  String get openOrange => 'Orange Money (#144#)';
+
+  @override
+  String get iSent => 'Yónnee naa xaalis bi';
+
+  @override
+  String get reference => 'Nimero transaction bi (su la neexee)';
+
+  @override
+  String get declared => 'Bindees na. Dina ko jàppe gannaaw bu ñu ko seetee.';
+
+  @override
+  String get noNumber => 'Nimero bi bindagu ñu ko.';
+
+  @override
+  String get campaigns => 'Dajale xaalis';
+
+  @override
+  String get newCampaign => 'Dajale bu bees';
+
+  @override
+  String get sass => 'Sass';
+
+  @override
+  String get adiya => 'Àddiya';
+
+  @override
+  String get project => 'Projet';
+
+  @override
+  String get goal => 'Li ñu bëgg a dajale (su la neexee)';
+
+  @override
+  String get perMember => 'Limu ku nekk (su la neexee)';
+
+  @override
+  String get beneficiary => 'Ki koy jot (su la neexee)';
+
+  @override
+  String get collected => 'Li ñu dajale';
+
+  @override
+  String get spent => 'Li ñu génne';
+
+  @override
+  String get myPaid => 'Li ma joxe';
+
+  @override
+  String get remaining => 'Li ci des';
+
+  @override
+  String get closeCampaign => 'Tëj';
+
+  @override
+  String get closedCampaign => 'Tëj nañu ko';
+
+  @override
+  String get myPayments => 'Samay feyit';
+
+  @override
+  String get toCheck => 'Li ñu wara seet';
+
+  @override
+  String get refused => 'Nanguwuñu ko';
+
+  @override
+  String get cancelled => 'Neenal nañu ko';
+
+  @override
+  String get cash => 'Xaalis ci loxo';
+
+  @override
+  String get mobile => 'Wave / Orange Money';
+
+  @override
+  String get cashDesk => 'Kees gi';
+
+  @override
+  String get thursdayTab => 'Alxames';
+
+  @override
+  String get covered => 'Fey na';
+
+  @override
+  String get recordCash => 'Bind xaalis bu ci loxo';
+
+  @override
+  String get recordPayment => 'Bind ab feyit';
+
+  @override
+  String get cancelPayment => 'Neenal feyit bii';
+
+  @override
+  String get handover => 'Jox ko trésorier bi';
+
+  @override
+  String get handovers => 'Li ñu jox trésorier bi';
+
+  @override
+  String get received => 'Jot naa ko';
+
+  @override
+  String get expenses => 'Depaas yi';
+
+  @override
+  String get newExpense => 'Depaas bu bees';
+
+  @override
+  String get expenseLabel => 'Lan lañu jënd';
+
+  @override
+  String get balance => 'Li des ci kees gi';
+
+  @override
+  String get moneySettings => 'Nimero yi ak limu bi';
+
+  @override
+  String get weeklyAmount => 'Limu alxames (F)';
+
+  @override
+  String get collectorName => 'Turu collecteur bi';
+
+  @override
+  String get collectorWave => 'Nimero Wave collecteur bi';
+
+  @override
+  String get treasurerName => 'Turu trésorier bi';
+
+  @override
+  String get treasurerWave => 'Nimero Wave trésorier bi';
+
+  @override
+  String get treasurerOm => 'Nimero Orange Money trésorier bi (su la neexee)';
+
+  @override
+  String get sharePayment => 'Séddoo';
+
+  @override
+  String get bureau => 'Buro bi';
+
+  @override
+  String get addToBureau => 'Dugal ci buro bi';
+
+  @override
+  String get position => 'Wàll wi (Président, Secrétaire…)';
+
+  @override
+  String get nPaymentDeclared => 'Feyit bu ñu wara seet';
+
+  @override
+  String get nPaymentConfirmed => 'Dëggal nañu sa feyit';
+
+  @override
+  String get nPaymentRejected => 'Nanguwuñu sa feyit';
+
+  @override
+  String get nCampaign => 'Dajale bu bees';
 }

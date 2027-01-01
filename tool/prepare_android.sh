@@ -9,6 +9,9 @@ grep -q 'android.permission.INTERNET' "$MANIFEST" ||
   sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
 grep -q 'android.permission.RECORD_AUDIO' "$MANIFEST" ||
   sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application|' "$MANIFEST"
+# Pour que l'application puisse ouvrir Wave.
+grep -q 'com.wave.personal' "$MANIFEST" ||
+  sed -i 's|<application|<queries><package android:name="com.wave.personal"/></queries>\n    <application|' "$MANIFEST"
 sed -i 's|android:label="fathoul_wahab"|android:label="Fathoul Wahab"|' "$MANIFEST"
 flutter pub get
 dart run flutter_launcher_icons

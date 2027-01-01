@@ -239,8 +239,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تطلعون على بيانات جميع الأعضاء. الإعلانات في المرحلة الثانية.';
 
   @override
-  String get moneyHelp =>
-      'تم تسجيل هذا الدور. تسيير المساهمات في المرحلة الرابعة.';
+  String get moneyHelp => 'تجدون مهامكم في الرئيسية ← المساهمات.';
 
   @override
   String get announcements => 'الإعلانات';
@@ -692,4 +691,197 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recentAbsences => 'الغياب في آخر 4 أيام خميس';
+
+  @override
+  String get money => 'المساهمات';
+
+  @override
+  String get weeklyFee => 'مساهمة الخميس';
+
+  @override
+  String paidUntil(String date) {
+    return 'مدفوع حتى $date';
+  }
+
+  @override
+  String get notPaid => 'الخميس القادم لم يُدفع بعد';
+
+  @override
+  String get pay => 'ادفع';
+
+  @override
+  String get amount => 'المبلغ (فرنك)';
+
+  @override
+  String coversWeeks(String count) {
+    return 'يغطي $count خميس';
+  }
+
+  @override
+  String get recipient => 'المستلم';
+
+  @override
+  String get openWave => 'انسخ الرقم وافتح Wave';
+
+  @override
+  String get numberCopied => 'تم نسخ الرقم. في Wave اختر «إرسال» ثم الصقه.';
+
+  @override
+  String get openOrange => 'أورنج موني (#144#)';
+
+  @override
+  String get iSent => 'أرسلت المال';
+
+  @override
+  String get reference => 'رقم العملية (اختياري)';
+
+  @override
+  String get declared => 'تم التسجيل. سيُحتسب بعد التحقق.';
+
+  @override
+  String get noNumber => 'لم يُسجَّل الرقم بعد.';
+
+  @override
+  String get campaigns => 'حملات الجمع';
+
+  @override
+  String get newCampaign => 'حملة جديدة';
+
+  @override
+  String get sass => 'ساس';
+
+  @override
+  String get adiya => 'هدية';
+
+  @override
+  String get project => 'مشروع';
+
+  @override
+  String get goal => 'الهدف الإجمالي (اختياري)';
+
+  @override
+  String get perMember => 'المبلغ لكل عضو (اختياري)';
+
+  @override
+  String get beneficiary => 'المستفيد (اختياري)';
+
+  @override
+  String get collected => 'المبلغ المجموع';
+
+  @override
+  String get spent => 'المصروف';
+
+  @override
+  String get myPaid => 'دفعت';
+
+  @override
+  String get remaining => 'المتبقي';
+
+  @override
+  String get closeCampaign => 'إغلاق';
+
+  @override
+  String get closedCampaign => 'مغلقة';
+
+  @override
+  String get myPayments => 'مدفوعاتي';
+
+  @override
+  String get toCheck => 'للتحقق';
+
+  @override
+  String get refused => 'مرفوض';
+
+  @override
+  String get cancelled => 'ملغى';
+
+  @override
+  String get cash => 'نقدًا';
+
+  @override
+  String get mobile => 'Wave / أورنج موني';
+
+  @override
+  String get cashDesk => 'الصندوق';
+
+  @override
+  String get thursdayTab => 'الخميس';
+
+  @override
+  String get covered => 'مدفوع';
+
+  @override
+  String get recordCash => 'تسجيل النقد';
+
+  @override
+  String get recordPayment => 'تسجيل دفعة';
+
+  @override
+  String get cancelPayment => 'إلغاء هذه الدفعة';
+
+  @override
+  String get handover => 'التسليم لأمين الصندوق';
+
+  @override
+  String get handovers => 'التسليمات لأمين الصندوق';
+
+  @override
+  String get received => 'استلمت';
+
+  @override
+  String get expenses => 'المصاريف';
+
+  @override
+  String get newExpense => 'مصروف جديد';
+
+  @override
+  String get expenseLabel => 'البيان';
+
+  @override
+  String get balance => 'رصيد الصندوق';
+
+  @override
+  String get moneySettings => 'الأرقام والمبلغ';
+
+  @override
+  String get weeklyAmount => 'مبلغ الخميس (فرنك)';
+
+  @override
+  String get collectorName => 'اسم الجامع';
+
+  @override
+  String get collectorWave => 'رقم Wave للجامع';
+
+  @override
+  String get treasurerName => 'اسم أمين الصندوق';
+
+  @override
+  String get treasurerWave => 'رقم Wave لأمين الصندوق';
+
+  @override
+  String get treasurerOm => 'رقم أورنج موني لأمين الصندوق (اختياري)';
+
+  @override
+  String get sharePayment => 'مشاركة';
+
+  @override
+  String get bureau => 'المكتب';
+
+  @override
+  String get addToBureau => 'إضافة إلى المكتب';
+
+  @override
+  String get position => 'المنصب (رئيس، أمين…)';
+
+  @override
+  String get nPaymentDeclared => 'دفعة تنتظر التحقق';
+
+  @override
+  String get nPaymentConfirmed => 'تم تأكيد الدفعة';
+
+  @override
+  String get nPaymentRejected => 'تم رفض الدفعة';
+
+  @override
+  String get nCampaign => 'حملة جمع جديدة';
 }

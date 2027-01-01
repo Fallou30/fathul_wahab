@@ -14,7 +14,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Photo et cellule souhaitée à l'adhésion
 - 🧪 Inscription d'un membre par le bureau (avec ou sans e-mail), suppression d'un compte
 - 🧪 Profil, numéro visible ou non, taille du texte, « À propos »
-- Reporté en phase 4 (finances) : verrouillage par empreinte
+- ⬜ Verrouillage par empreinte des écrans d'argent
 
 ### Phase 2 : annonces, planning, rappels, audio
 - ✅ Annonces, « je viens / je ne viens pas », planning d'accueil, échanges
@@ -31,8 +31,15 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Tâches (membre, cellule, commission, catégorie), priorité, échéance, validation, rappel la veille
 - 🧪 Présences du jeudi par cellule, suivi des absences
 
+### Phase 4 : cotisations et collecte
+- 🧪 100 francs du jeudi : envoi par Wave au collecteur puis « J'ai envoyé », ou espèces notées par le collecteur
+- 🧪 Avance : 500 F couvrent les 5 prochains jeudis ; pas de rappel pour qui a déjà payé
+- 🧪 Collectes (sass, adiya, projet) avec objectif, montant par membre, échéance et destinataires
+- 🧪 Caisse : vérification des envois, versements du collecteur, dépenses, solde, annulation avec motif
+- 🧪 Le bureau du dahira (membres et fonctions), nommé par le super admin
+- ⬜ Verrouillage par empreinte, export de la caisse
+
 ### Phases suivantes (⬜)
-4. Cotisations et collecte
 5. Discussions et sondages
 6. Pilote puis version 1.0
 7. Appels audio et vidéo
@@ -43,19 +50,21 @@ Flutter, Supabase, Firebase Cloud Messaging.
 | Acteur | Disponible | À faire |
 | --- | --- | --- |
 | Visiteur | Présentation, demande d'adhésion avec photo et cellule | |
-| Membre | Profil, annuaire, annonces, planning, tâches, notifications, audios, suppression du compte | Cotisations, discussions |
+| Membre | Profil, annuaire, annonces, planning, tâches, notifications, audios, cotisations, suppression du compte | Discussions |
 | Responsable de cellule | Voit ses membres, annonces, tâches et présences de sa cellule | |
 | Dieuwrigne et adjoints de commission | Gèrent les membres, annonces, tâches | Discussion |
 | Commission organisation (responsables) | Planning, disponibilité d'accueil | |
 | Dieuwrigne du dahira | Consulte les fiches, publie, valide, rappels, audios | Suivi |
-| Trésorier, collecteur, commissaire aux comptes | Rôle attribué | Finances (phase 4) |
+| Trésorier | Collectes, vérification, versements reçus, dépenses, solde | Export |
+| Collecteur du jeudi | Liste du jeudi, espèces, envois Wave, versement au trésorier | |
+| Commissaire aux comptes | Consulte la caisse, sans rien modifier | Export |
 | Administrateur | Selon ses droits : adhésions et inscriptions, annonces et validation, planning | Nouveaux modules |
-| Super admin | Tous les droits, nomme les rôles | Nouveaux modules |
+| Super admin | Tous les droits, nomme les rôles et le bureau, règle les numéros Wave | Nouveaux modules |
 
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0010`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0011`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql` et `supabase/photos_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
@@ -98,6 +107,21 @@ tant qu'un administrateur n'en ajoute pas un.
   responsable de commission ou de cellule (aux siens). La personne qui l'a donnée valide.
 - Présences : le responsable pour sa cellule ; dieuwrigne et administrateurs des membres pour tous.
 - Catégories : administrateurs des membres (onglet Commissions).
+
+### Cotisations et collecte
+L'application ne manipule pas d'argent : l'envoi se fait dans Wave (ou Orange Money), ou de la main
+à la main, et l'application note qui a donné quoi.
+1. Membres : attribuer les rôles « Trésorier », « Collecteur » et « Commissaire aux comptes ».
+2. Super admin : Cotisations > Caisse > réglages (icône en haut) : montant du jeudi, nom et numéro
+   Wave du collecteur et du trésorier. Les numéros sont saisis dans l'application,
+   **jamais écrits dans le code** (ce dépôt est public).
+3. Le numéro du trésorier doit être réservé au dahira, distinct de ses dépenses personnelles.
+4. Un envoi déclaré par un membre ne compte qu'après vérification sur le compte Wave.
+- « Copier le numéro et ouvrir Wave » ouvre Wave sur Android ; le numéro et le montant sont à saisir
+  dans Wave. Sur iPhone, ouvrir Wave soi-même.
+- Aucun paiement n'est supprimé : il est refusé ou annulé avec un motif.
+- Chaque membre voit ses paiements et les totaux des collectes, pas ce que les autres ont donné.
+- Le bureau se compose dans l'onglet Commissions.
 
 ### E-mails de notification
 La fonction `push` envoie aussi un e-mail pour les annonces, les tours d'accueil et les événements

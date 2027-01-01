@@ -311,14 +311,21 @@ class _TaskFormState extends ConsumerState<TaskForm> {
           },
         ),
         const SizedBox(height: 24),
-        Text(t.assignTo, style: Theme.of(context).textTheme.titleMedium),
-        for (final (value, label) in groups)
-          RadioListTile<String>(
-            value: value,
-            groupValue: target,
-            title: Text(label),
-            onChanged: (v) => setState(() => target = v),
+        RadioGroup<String>(
+          groupValue: target,
+          onChanged: (v) => setState(() => target = v),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.assignTo, style: Theme.of(context).textTheme.titleMedium),
+              for (final (value, label) in groups)
+                RadioListTile<String>(
+                  value: value,
+                  title: Text(label),
+                ),
+            ],
           ),
+        ),
         OutlinedButton.icon(
           icon: Icon(target?.startsWith('member:') ?? false ? Icons.check : Icons.person_search),
           label: Text((target?.startsWith('member:') ?? false) ? memberName! : t.chooseMember),
