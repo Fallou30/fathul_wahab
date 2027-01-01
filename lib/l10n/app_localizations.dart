@@ -1995,6 +1995,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Visible aussi par les visiteurs'**
   String get visibleToAll;
+
+  /// No description provided for @postHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez une légende ou collez un lien'**
+  String get postHint;
+
+  /// No description provided for @addFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une image, vidéo, audio ou PDF'**
+  String get addFile;
+
+  /// No description provided for @fileTooBig.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier trop lourd ({size} Mo). Maximum : 25 Mo.'**
+  String fileTooBig(int size);
+
+  /// No description provided for @videoTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'La vidéo dépasse une minute.'**
+  String get videoTooLong;
+
+  /// No description provided for @unsupportedFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier ne peut pas être lu.'**
+  String get unsupportedFile;
+
+  /// No description provided for @invalidLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est pas valide.'**
+  String get invalidLink;
 }
 
 class _AppLocalizationsDelegate

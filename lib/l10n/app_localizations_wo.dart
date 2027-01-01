@@ -986,4 +986,24 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get visibleToAll => 'Gan yi itam mën nañu ko gis';
+
+  @override
+  String get postHint => 'Bindal ab kàddu walla nga taf ab lien';
+
+  @override
+  String get addFile => 'Yokk nataal, video, audio walla PDF';
+
+  @override
+  String fileTooBig(int size) {
+    return 'Fichier bi diis na lool ($size Mo). 25 Mo lañu nangu.';
+  }
+
+  @override
+  String get videoTooLong => 'Video bi romb na benn simili.';
+
+  @override
+  String get unsupportedFile => 'Mënuñu jàng fichier bii.';
+
+  @override
+  String get invalidLink => 'Lien bi baaxul.';
 }

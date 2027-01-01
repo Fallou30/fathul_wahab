@@ -392,5 +392,12 @@
   "addPost": "Ajouter une publication",
   "addChannel": "Ajouter une chaîne",
   "titleAndLink": "Saisissez un titre ; le lien doit commencer par https://",
-  "visibleToAll": "Visible aussi par les visiteurs"
+  "visibleToAll": "Visible aussi par les visiteurs",
+  "postHint": "Écrivez une légende ou collez un lien",
+  "addFile": "Ajouter une image, vidéo, audio ou PDF",
+  "fileTooBig": "Fichier trop lourd ({size} Mo). Maximum : 25 Mo.",
+  "videoTooLong": "La vidéo dépasse une minute.",
+  "unsupportedFile": "Ce fichier ne peut pas être lu.",
+  "invalidLink": "Ce lien n'est pas valide.",
+  "@fileTooBig": {"placeholders": {"size": {"type": "int"}}}
 }

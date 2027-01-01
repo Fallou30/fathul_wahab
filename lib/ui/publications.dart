@@ -1,27 +1,24 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
+import '../files.dart';
 import 'announcements_screen.dart';
 import 'common.dart';
 import 'notifications_screen.dart';
+import 'post_composer.dart';
 
 typedef _Row = Map<String, dynamic>;
+
+final _postImageProvider = FutureProvider.autoDispose
+    .family<Uint8List, String>((ref, path) => fileBytes('posts', path));
 
 final postsProvider = FutureProvider.autoDispose<List<_Row>>(
     (ref) async => db.from('posts').select().order('created_at', ascending: false).limit(30));
 final channelsProvider = FutureProvider.autoDispose<List<_Row>>(
     (ref) async => db.from('channels').select().order('name'));
-
-Map<String, String> _kinds(BuildContext c) => {
-      'event': c.t.kindEvent,
-      'khassida': 'Khassida',
-      'chant': c.t.kindChant,
-      'video': c.t.kindVideo,
-      'dua': c.t.kindDua,
-      'conference': c.t.kindConference,
-    };
 
 Future<void> _open(String url) =>
     launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
@@ -47,13 +44,21 @@ class Publications extends ConsumerWidget {
     final list = ref.watch(postsProvider).valueOrNull ?? const <_Row>[];
     final heading = Theme.of(context).textTheme.titleMedium;
 
-    Future<void> remove(String table, Object id) async {
-      await guard(context, () => db.from(table).delete().eq('id', id));
+    Future<void> remove(String table, Object id, [String? path]) async {
+      await guard(context, () async {
+        if (path != null) await db.storage.from('posts').remove([path]);
+        await db.from(table).delete().eq('id', id);
+      });
       ref.invalidate(table == 'posts' ? postsProvider : channelsProvider);
     }
 
     Future<void> add({required bool channel}) async {
-      await showDialog<void>(context: context, builder: (_) => _AddDialog(channel: channel));
+      if (channel) {
+        await showDialog<void>(context: context, builder: (_) => const _ChannelDialog());
+      } else {
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const PostComposer()));
+      }
       ref.invalidate(channel ? channelsProvider : postsProvider);
     }
 
@@ -61,36 +66,18 @@ class Publications extends ConsumerWidget {
       if (channels.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text(t.channels, style: heading),
-        Wrap(spacing: 8, children: [
-          for (final c in channels)
-            InputChip(
-              avatar: const Icon(Icons.public, size: 18),
-              label: Text(c['name'] as String),
-              onPressed: () => _open(c['url'] as String),
-              onDeleted: manages ? () => remove('channels', c['id'] as Object) : null,
-            ),
-        ]),
+        for (final c in channels)
+          _LinkCard(c['url'] as String,
+              onDelete: manages ? () => remove('channels', c['id'] as Object) : null),
       ],
       if (list.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text(t.publications, style: heading),
         for (final p in list.take(10))
-          Card(
-            child: ListTile(
-              title: Text(p['title'] as String),
-              subtitle: Text([_kinds(context)[p['kind']], p['body']]
-                  .where((s) => (s as String?)?.isNotEmpty ?? false)
-                  .join(' · ')),
-              leading: Icon(p['link'] == '' ? Icons.article : Icons.play_circle),
-              onTap: p['link'] == '' ? null : () => _open(p['link'] as String),
-              trailing: manages || (posts && p['author_id'] == me?.id)
-                  ? IconButton(
-                      tooltip: t.delete,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => remove('posts', p['id'] as Object))
-                  : null,
-            ),
-          ),
+          _PostCard(p,
+              onDelete: manages || (posts && p['author_id'] == me?.id)
+                  ? () => remove('posts', p['id'] as Object, p['file_path'] as String?)
+                  : null),
       ],
       if (posts)
         OutlinedButton.icon(
@@ -144,82 +131,135 @@ class ImportantNews extends ConsumerWidget {
   }
 }
 
-class _AddDialog extends StatefulWidget {
-  const _AddDialog({required this.channel});
-  final bool channel;
+/// Un lien avec le logo du site, comme dans une discussion.
+class _LinkCard extends StatelessWidget {
+  const _LinkCard(this.url, {this.onDelete});
+  final String url;
+  final VoidCallback? onDelete;
 
   @override
-  State<_AddDialog> createState() => _AddDialogState();
+  Widget build(BuildContext context) {
+    final host = Uri.tryParse(url)?.host.replaceFirst('www.', '') ?? url;
+    return Card(
+      child: ListTile(
+        leading: Image.network('https://www.google.com/s2/favicons?sz=64&domain=$host',
+            width: 40, height: 40, errorBuilder: (_, __, ___) => const Icon(Icons.public, size: 40)),
+        title: Text(host),
+        subtitle: Text(url, maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: onDelete == null
+            ? null
+            : IconButton(
+                tooltip: context.t.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onDelete),
+        onTap: () => _open(url),
+      ),
+    );
+  }
 }
 
-class _AddDialogState extends State<_AddDialog> {
-  final title = TextEditingController(), body = TextEditingController();
+class _PostCard extends StatelessWidget {
+  const _PostCard(this.post, {this.onDelete});
+  final _Row post;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = post['file_path'] as String?;
+    final name = post['file_name'] as String? ?? '';
+    final mime = path == null ? '' : postMimes[extensionOf(path)] ?? '';
+    final link = post['link'] as String? ?? '';
+    final text = [post['title'], post['body']]
+        .where((s) => (s as String?)?.isNotEmpty ?? false)
+        .join('\n');
+
+    Future<void> openFile() => guard(context, () async {
+          if (kIsWeb) {
+            await _open(await db.storage.from('posts').createSignedUrl(path!, 3600));
+          } else if (!await openSaved('posts', path!)) {
+            throw StateError('ouverture');
+          }
+        });
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (mime.startsWith('image/'))
+          Consumer(builder: (_, ref, __) {
+            final bytes = ref.watch(_postImageProvider(path!)).valueOrNull;
+            return bytes == null
+                ? const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()))
+                : InkWell(
+                    onTap: openFile,
+                    child: Image.memory(bytes, height: 240, fit: BoxFit.cover));
+          })
+        else if (path != null)
+          ListTile(
+            leading: Icon(mime.startsWith('video/')
+                ? Icons.play_circle
+                : mime.startsWith('audio/')
+                    ? Icons.headphones
+                    : Icons.picture_as_pdf),
+            title: Text(name),
+            onTap: openFile,
+          ),
+        if (text.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(text, textDirection: directionOf(text)),
+          ),
+        if (link.isNotEmpty) _LinkCard(link),
+        if (onDelete != null)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: IconButton(
+                tooltip: context.t.delete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onDelete),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Une chaîne ou une page : on colle seulement son lien.
+class _ChannelDialog extends StatefulWidget {
+  const _ChannelDialog();
+
+  @override
+  State<_ChannelDialog> createState() => _ChannelDialogState();
+}
+
+class _ChannelDialogState extends State<_ChannelDialog> {
   final link = TextEditingController();
-  String kind = 'event';
-  bool public = false;
 
   @override
   void dispose() {
-    title.dispose();
-    body.dispose();
     link.dispose();
     super.dispose();
   }
 
   Future<void> save() async {
-    final url = link.text.trim(), name = title.text.trim();
-    if (name.length < 2 ||
-        (url.isEmpty ? widget.channel : !url.startsWith('https://'))) {
+    final found = linkPattern.firstMatch(link.text.trim())?[0];
+    final url = found == null ? null : secureLink(found);
+    final host = Uri.tryParse(url ?? '')?.host ?? '';
+    if (host.length < 2) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.t.titleAndLink)));
+          .showSnackBar(SnackBar(content: Text(context.t.invalidLink)));
       return;
     }
     final ok = await guard(
-        context,
-        () => widget.channel
-            ? db.from('channels').insert({'name': name, 'url': url})
-            : db.from('posts').insert({
-                'kind': kind,
-                'title': name,
-                'body': body.text.trim(),
-                'link': url,
-                'public': public,
-              }));
+        context, () => db.from('channels').insert({'name': host, 'url': url}));
     if (ok && mounted) Navigator.pop(context);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    return AlertDialog(
-      title: Text(widget.channel ? t.addChannel : t.addPost),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (!widget.channel)
-            DropdownButtonFormField<String>(
-              initialValue: kind,
-              items: [
-                for (final k in _kinds(context).entries)
-                  DropdownMenuItem(value: k.key, child: Text(k.value)),
-              ],
-              onChanged: (v) => kind = v!,
-            ),
-          TextField(controller: title, decoration: InputDecoration(labelText: t.title)),
-          if (!widget.channel)
-            TextField(
-                controller: body,
-                maxLines: 3,
-                decoration: InputDecoration(labelText: t.message)),
-          TextField(controller: link, decoration: const InputDecoration(labelText: 'https://')),
-          if (!widget.channel)
-            SwitchListTile(
-              title: Text(t.visibleToAll),
-              value: public,
-              onChanged: (v) => setState(() => public = v),
-            ),
-        ]),
-      ),
-      actions: [FilledButton(onPressed: save, child: Text(t.publish))],
-    );
-  }
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(context.t.addChannel),
+        content: TextField(
+            controller: link,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(labelText: 'https://')),
+        actions: [FilledButton(onPressed: save, child: Text(context.t.publish))],
+      );
 }

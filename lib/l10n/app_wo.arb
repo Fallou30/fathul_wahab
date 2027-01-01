@@ -336,5 +336,11 @@
   "addPost": "Yokk li ñuy siiwal",
   "addChannel": "Yokk chaîne",
   "titleAndLink": "Bindal bopp bi ; lien bi dafa wara tàmbali ci https://",
-  "visibleToAll": "Gan yi itam mën nañu ko gis"
+  "visibleToAll": "Gan yi itam mën nañu ko gis",
+  "postHint": "Bindal ab kàddu walla nga taf ab lien",
+  "addFile": "Yokk nataal, video, audio walla PDF",
+  "fileTooBig": "Fichier bi diis na lool ({size} Mo). 25 Mo lañu nangu.",
+  "videoTooLong": "Video bi romb na benn simili.",
+  "unsupportedFile": "Mënuñu jàng fichier bii.",
+  "invalidLink": "Lien bi baaxul."
 }

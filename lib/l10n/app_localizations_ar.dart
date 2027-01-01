@@ -981,4 +981,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visibleToAll => 'مرئي للزوار أيضاً';
+
+  @override
+  String get postHint => 'اكتبوا تعليقاً أو ألصقوا رابطاً';
+
+  @override
+  String get addFile => 'إضافة صورة أو فيديو أو صوت أو PDF';
+
+  @override
+  String fileTooBig(int size) {
+    return 'الملف كبير جداً ($size ميغابايت). الحد الأقصى 25.';
+  }
+
+  @override
+  String get videoTooLong => 'مدة الفيديو تتجاوز دقيقة.';
+
+  @override
+  String get unsupportedFile => 'لا يمكن قراءة هذا الملف.';
+
+  @override
+  String get invalidLink => 'هذا الرابط غير صالح.';
 }
