@@ -6,11 +6,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../data.dart';
+import '../video_trim.dart';
 import '../files.dart';
 import '../link_preview.dart';
 import '../offline.dart';
 import 'common.dart';
 import 'pdf_thumb.dart';
+
+String clock(int s) => '${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}';
 
 const maxPostBytes = 25 * 1024 * 1024;
 
@@ -104,6 +107,7 @@ class PostComposer extends StatefulWidget {
 class _PostComposerState extends State<PostComposer> {
   final text = TextEditingController(), title = TextEditingController();
   XFile? file;
+  int start = 0;
   Uint8List? image, pdf;
   VideoPlayerController? video;
   bool public = false, busy = false, emojis = false;
@@ -192,7 +196,9 @@ class _PostComposerState extends State<PostComposer> {
     }
     // Une seconde de marge : un clip « d'une minute » dépasse souvent de quelques images.
     final tooLong = (player?.value.duration.inSeconds ?? 0) > 60;
-    if (!mounted || tooLong || size > maxPostBytes) {
+    // Sur le téléphone, la vidéo est découpée et compressée à l'envoi au lieu d'être refusée.
+    final trims = canTrimVideo && player != null;
+    if (!mounted || (!trims && (tooLong || size > maxPostBytes))) {
       await player?.dispose();
       if (mounted) {
         say(tooLong
@@ -211,6 +217,7 @@ class _PostComposerState extends State<PostComposer> {
     final old = video;
     setState(() {
       file = picked;
+      start = 0;
       image = mime.startsWith('image/') ? bytes : null;
       pdf = mime == 'application/pdf' ? bytes : null;
       video = player;
@@ -226,6 +233,27 @@ class _PostComposerState extends State<PostComposer> {
     if (body.isEmpty && found == null && file == null && post?['file_path'] == null) return;
     final end = DateTime.now().toUtc().add(Duration(days: days)).toIso8601String();
     setState(() => busy = true);
+    var upload = file;
+    final player = video;
+    final seconds = player?.value.duration.inSeconds ?? 0;
+    if (canTrimVideo && upload != null && player != null) {
+      if (seconds > 60 || await upload.length() > maxPostBytes) {
+        if (!mounted) return;
+        XFile? cut;
+        final done = await guard(context, () async {
+          cut = await trimVideo(file!.path, start, seconds);
+        });
+        final size = done ? await cut!.length() : 0;
+        if (!mounted) return;
+        if (!done || size > maxPostBytes) {
+          setState(() => busy = false);
+          if (done) say(context.t.fileTooBig((size / 1048576).ceil()));
+          return;
+        }
+        upload = cut;
+      }
+    }
+    if (!mounted) return;
     final ok = await guard(context, () async {
       final link = found == null ? '' : secureLink(found);
       // Le titre saisi, sinon celui de la page. L'aperçu n'est cherché que pour un nouveau lien.
@@ -251,8 +279,8 @@ class _PostComposerState extends State<PostComposer> {
         }).eq('id', post['id'] as Object);
       }
       String? path;
-      if (file != null) {
-        final extension = extensionOf(file!.name);
+      if (upload != null) {
+        final extension = extensionOf(upload.name);
         path = '${db.auth.currentUser!.id}/${DateTime.now().microsecondsSinceEpoch}.$extension';
       }
       if (post != null) {
@@ -260,12 +288,12 @@ class _PostComposerState extends State<PostComposer> {
         // Nouveau fichier : la ligne, puis l'envoi, puis l'ancien est effacé.
         final id = post['id'] as Object;
         final old = post['file_path'] as String?;
-        final bytes = await file!.readAsBytes();
+        final bytes = await upload!.readAsBytes();
         await keepFile('posts', path, bytes);
-        await db.from('posts').update({'file_path': path, 'file_name': file!.name}).eq('id', id);
+        await db.from('posts').update({'file_path': path, 'file_name': upload.name}).eq('id', id);
         try {
           await db.storage.from('posts').uploadBinary(path, bytes,
-              fileOptions: FileOptions(contentType: postMimes[extensionOf(file!.name)]));
+              fileOptions: FileOptions(contentType: postMimes[extensionOf(upload.name)]));
         } catch (_) {
           await db
               .from('posts')
@@ -284,7 +312,7 @@ class _PostComposerState extends State<PostComposer> {
       // La ligne d'abord : la lecture du fichier dépend d'elle. Identifiant fixé ici
       // pour que l'envoi puisse attendre le réseau.
       final id = uuid();
-      final bytes = path == null ? null : await file!.readAsBytes();
+      final bytes = path == null ? null : await upload!.readAsBytes();
       if (path != null) await keepFile('posts', path, bytes!);
       await db.from('posts').insert({
         'id': id,
@@ -295,12 +323,12 @@ class _PostComposerState extends State<PostComposer> {
         'public': public,
         'expires_at': end,
         'file_path': path,
-        'file_name': file?.name,
+        'file_name': upload?.name,
       });
       if (path == null) return;
       try {
         await db.storage.from('posts').uploadBinary(path, bytes!,
-            fileOptions: FileOptions(contentType: postMimes[extensionOf(file!.name)]));
+            fileOptions: FileOptions(contentType: postMimes[extensionOf(upload!.name)]));
       } catch (_) {
         await db.from('posts').delete().eq('id', id);
         rethrow;
@@ -333,7 +361,8 @@ class _PostComposerState extends State<PostComposer> {
       ]);
     }
     if (player != null) {
-      return Center(
+      final length = player.value.duration.inSeconds;
+      final video = Center(
         child: AspectRatio(
           aspectRatio: player.value.aspectRatio,
           child: GestureDetector(
@@ -346,6 +375,22 @@ class _PostComposerState extends State<PostComposer> {
           ),
         ),
       );
+      if (!canTrimVideo || file == null || length <= 60) return video;
+      // Choisir la minute à publier.
+      return Column(children: [
+        Expanded(child: video),
+        Slider(
+          value: start.toDouble(),
+          max: (length - 60).toDouble(),
+          onChanged: busy
+              ? null
+              : (v) {
+                  setState(() => start = v.round());
+                  player.seekTo(Duration(seconds: start));
+                },
+        ),
+        Text('${clock(start)} → ${clock(start + 60)}', textDirection: TextDirection.ltr),
+      ]);
     }
     final name = file?.name ?? widget.post?['file_name'] as String?;
     if (name == null) return const SizedBox.shrink();

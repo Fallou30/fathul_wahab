@@ -11,6 +11,7 @@ import '../data.dart';
 import '../dates.dart';
 import 'collection_screen.dart';
 import 'common.dart';
+import 'method_icon.dart';
 
 typedef Row_ = Map<String, dynamic>;
 
@@ -258,9 +259,9 @@ class MoneyScreen extends ConsumerWidget {
               Builder(builder: (_) {
                 final label = (p['campaigns'] as Map?)?['title'] as String? ?? t.weeklyFee;
                 final text = '${francs(p['amount'])} · $label · '
-                    '${methodLabel(context, p['method'] as String)} · '
                     '${formatDay(DateTime.parse(p['paid_on'] as String), lang)}';
                 return ListTile(
+                  leading: MethodIcon(p['method'] as String),
                   title: Text(text),
                   subtitle: Text([
                     paymentStatus(context, p['status'] as String),
@@ -382,6 +383,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               ? ref.watch(collectorsProvider).valueOrNull ?? const <Row_>[]
               : const <Row_>[];
           final chosen = collectors.where((c) => c['member_id'] == collector).firstOrNull ??
+              // Sinon, le collecteur du même sexe que le membre.
+              collectors
+                  .where((c) => c['gender'] == ref.watch(profileProvider).valueOrNull?.gender)
+                  .firstOrNull ??
               collectors.firstOrNull;
           collector = chosen?['member_id'] as String?;
           final om = campaign == null ? '' : settings['treasurer_om'] as String;
@@ -413,7 +418,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               SegmentedButton<String>(
                 showSelectedIcon: false,
                 segments: const [
-                  ButtonSegment(value: 'wave', label: Text('Wave')),
+                  ButtonSegment(value: 'wave', label: MethodIcon('wave')),
                   ButtonSegment(value: 'om', label: Text('Orange Money')),
                 ],
                 selected: {method},
@@ -459,7 +464,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 subtitle: SelectableText(number, textDirection: TextDirection.ltr),
               ),
               FilledButton.icon(
-                icon: const Icon(Icons.open_in_new),
+                icon: MethodIcon(method),
                 label: Text(method == 'om' ? t.openOrange : t.openWave),
                 onPressed: () => open(number),
               ),

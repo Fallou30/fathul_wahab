@@ -9,6 +9,7 @@ import 'categories.dart';
 import 'commissions_screen.dart';
 import 'common.dart';
 import 'members_screen.dart';
+import 'method_icon.dart';
 import 'money_screen.dart';
 import 'profile.dart';
 
@@ -111,7 +112,7 @@ Future<(int, String)?> askAmount(BuildContext context, String title,
             Wrap(spacing: 8, children: [
               for (final m in methods)
                 ChoiceChip(
-                    label: Text(methodLabel(context, m)),
+                    label: MethodIcon(m),
                     selected: method == m,
                     onSelected: (_) => setState(() => method = m)),
             ]),
@@ -233,12 +234,16 @@ class _ThursdayTabState extends ConsumerState<_ThursdayTab> {
                   leading: Icon(
                       r['covered'] == true ? Icons.check_circle : Icons.radio_button_unchecked),
                   title: Text(r['full_name'] as String),
-                  subtitle: Text([
-                    if (until != null) t.paidUntil(formatDay(DateTime.parse(until), lang)),
-                    if ((r['cash'] as num) > 0) '${t.cash} ${francs(r['cash'])}',
-                    if ((r['mobile'] as num) > 0) 'Wave ${francs(r['mobile'])}',
-                    if ((r['pending'] as num) > 0) '${t.toCheck} ${francs(r['pending'])}',
-                  ].join(' · ')),
+                  subtitle: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    if (until != null) Text(t.paidUntil(formatDay(DateTime.parse(until), lang))),
+                    for (final (method, value) in [('cash', r['cash']), ('wave', r['mobile'])])
+                      if ((value as num) > 0)
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          MethodIcon(method, size: 18),
+                          Text(' ${francs(value)}'),
+                        ]),
+                    if ((r['pending'] as num) > 0) Text('${t.toCheck} ${francs(r['pending'])}'),
+                  ]),
                   trailing: !collector
                       ? null
                       : IconButton(
@@ -284,10 +289,10 @@ class _PendingTab extends ConsumerWidget {
                           style: Theme.of(context).textTheme.titleMedium),
                       Text([
                         (p['campaigns'] as Map?)?['title'] as String? ?? t.weeklyFee,
-                        methodLabel(context, p['method'] as String),
                         formatDay(DateTime.parse(p['paid_on'] as String), lang),
                         if ((p['reference'] as String).isNotEmpty) p['reference'] as String,
                       ].join(' · ')),
+                      MethodIcon(p['method'] as String),
                       if (p['campaign_id'] == null ? collector : treasurer)
                         Wrap(spacing: 8, children: [
                           for (final ok in const [true, false])
@@ -563,10 +568,10 @@ class _DeskTab extends ConsumerWidget {
         Text(t.confirmed, style: title),
         for (final p in confirmed)
           ListTile(
+            leading: MethodIcon(p['method'] as String),
             title: Text('${names[p['member_id']] ?? '…'} · ${francs(p['amount'])}'),
             subtitle: Text([
               (p['campaigns'] as Map?)?['title'] as String? ?? t.weeklyFee,
-              methodLabel(context, p['method'] as String),
               date(p['paid_on']),
             ].join(' · ')),
             trailing: treasurer

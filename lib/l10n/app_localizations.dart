@@ -2163,6 +2163,7 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vérifiez votre connexion, puis réessayez.'**
   String get checkConnection;
+
   /// No description provided for @upcomingPrograms.
   ///
   /// In fr, this message translates to:
