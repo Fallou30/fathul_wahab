@@ -8,6 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data.dart';
+import 'files.dart';
+
+String uuid() {
+  final r = Random.secure();
+  final h = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-4${h.substring(13, 16)}-'
+      'a${h.substring(17, 20)}-${h.substring(20)}';
+}
 
 /// État affiché dans la barre : hors connexion, actions en attente, résultat du dernier envoi.
 class OfflineState extends ChangeNotifier {
@@ -47,6 +55,7 @@ class OfflineClient extends http.BaseClient {
     _auth ??= db.auth.onAuthStateChange.listen((s) async {
       if (s.event != AuthChangeEvent.signedOut) return;
       final p = await SharedPreferences.getInstance();
+      await clearFiles();
       for (final k in p.getKeys().where((k) => k.startsWith('cache:')).toList()) {
         await p.remove(k);
       }
@@ -85,7 +94,7 @@ class OfflineClient extends http.BaseClient {
       if (json is Map) {
         final r = Random.secure();
         final h = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
-        json['id'] = '${h.substring(0, 8)}-${h.substring(8, 12)}-4${h.substring(13, 16)}-'
+        json['id'] ??= '${h.substring(0, 8)}-${h.substring(8, 12)}-4${h.substring(13, 16)}-'
             'a${h.substring(17, 20)}-${h.substring(20)}';
         body = utf8.encode(jsonEncode(json));
       }

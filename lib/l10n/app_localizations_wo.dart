@@ -189,7 +189,8 @@ class AppLocalizationsWo extends AppLocalizations {
   String get themeDark => 'Lëndëm';
 
   @override
-  String get welcomeText => 'Daayira ji dafay daje ayu-bis bu nekk. Ngir dugg ci appli bi, laajal sa adhésion.';
+  String get welcomeText =>
+      'Daayira ji dafay daje ayu-bis bu nekk. Ngir dugg ci appli bi, laajal sa adhésion.';
 
   @override
   String get cell => 'Selil';
@@ -726,7 +727,8 @@ class AppLocalizationsWo extends AppLocalizations {
   String get openWave => 'Sotti nimero bi, ubbi Wave';
 
   @override
-  String get numberCopied => 'Nimero bi sottiku na. Ci Wave, tànnal « Envoyer » nga taf ko.';
+  String get numberCopied =>
+      'Nimero bi sottiku na. Ci Wave, tànnal « Envoyer » nga taf ko.';
 
   @override
   String get openOrange => 'Orange Money (#144#)';
@@ -941,4 +943,13 @@ class AppLocalizationsWo extends AppLocalizations {
   String percentReached(String percent) {
     return '$percent % dajaloo na';
   }
+
+  @override
+  String get preview => 'Xool ko';
+
+  @override
+  String get editDraft => 'Soppi';
+
+  @override
+  String get stopDraft => 'Jeexal enregistrement bi';
 }

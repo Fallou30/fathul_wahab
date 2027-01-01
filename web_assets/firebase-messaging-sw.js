@@ -13,7 +13,20 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 // Réseau d'abord (pour les mises à jour), copie gardée si le réseau manque.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  const host = new URL(request.url).hostname;
+  const { hostname: host, pathname } = new URL(request.url);
+  // Les fichiers gardés sont effacés à la déconnexion.
+  if (pathname.endsWith('/auth/v1/logout')) event.waitUntil(caches.delete('fw-files'));
+  // Un fichier ne change jamais (nom daté) : la copie gardée d'abord.
+  if (request.method === 'GET' && /\/storage\/v1\/object\/(attachments|voices)\//.test(pathname)) {
+    event.respondWith(caches.open('fw-files').then(async (cache) => {
+      const saved = await cache.match(request, { ignoreVary: true });
+      if (saved) return saved;
+      const response = await fetch(request);
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    }));
+    return;
+  }
   const ours = host === location.hostname || host.endsWith('gstatic.com') || host === 'fonts.googleapis.com';
   if (request.method !== 'GET' || !ours) return;
   event.respondWith(caches.open('fw-v1').then(async (cache) => {

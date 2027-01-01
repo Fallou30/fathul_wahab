@@ -1,4 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,9 +7,10 @@ import 'package:record/record.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data.dart';
+import '../files.dart';
 import 'common.dart';
+import 'voice_draft.dart';
 
-final _player = AudioPlayer();
 
 /// Audios des écrans, dans l'ordre des onglets.
 const screenClips = [
@@ -19,7 +19,9 @@ const screenClips = [
 
 final clipProvider = FutureProvider.autoDispose.family<String?, String>((ref, key) async {
   final row = await db.from('voice_clips').select('path').eq('key', key).maybeSingle();
-  return row?['path'] as String?;
+  final path = row?['path'] as String?;
+  if (path != null) fileBytes('voices', path).ignore();
+  return path;
 });
 
 /// Haut-parleur pour écouter, micro pour enregistrer (un appui démarre, un autre envoie).
@@ -85,8 +87,7 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
           tooltip: context.t.listen,
           icon: const Icon(Icons.volume_up),
           onPressed: () => guard(context, () async {
-            final url = await db.storage.from('voices').createSignedUrl(path, 600);
-            await _player.play(UrlSource(url));
+            await playBytes(await fileBytes('voices', path), audioMime(path));
           }),
         ),
       if (widget.canRecord)

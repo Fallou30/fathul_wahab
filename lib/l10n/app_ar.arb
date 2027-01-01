@@ -322,5 +322,8 @@
   "dahiraDay": "يوم الدائرة",
   "handoverFor": "التسليم من أجل",
   "weeklyCollection": "مساهمة الدائرة",
-  "percentReached": "تم بلوغ {percent} ٪"
+  "percentReached": "تم بلوغ {percent} ٪",
+  "preview": "معاينة",
+  "editDraft": "تعديل",
+  "stopDraft": "إنهاء التسجيل"
 }

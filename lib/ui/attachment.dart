@@ -1,8 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
+import '../files.dart';
+import 'common.dart';
+
+final imageProvider = FutureProvider.autoDispose
+    .family<Uint8List, String>((ref, path) => fileBytes('attachments', path));
 
 /// Type du fichier joint, ou null s'il n'est pas accepté.
 String? mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
@@ -25,16 +31,24 @@ class Attachment extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final url = ref.watch(attachmentUrlProvider(path)).valueOrNull;
     final image = mimeOf(path)?.startsWith('image/') ?? false;
-    void open() {
-      if (url != null) launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    Future<void> open() async {
+      // Téléphone : le fichier gardé. Web : le lien temporaire.
+      if (!kIsWeb) {
+        await guard(context, () async {
+          if (!await openSaved('attachments', path)) throw StateError('ouverture');
+        });
+      } else if (url != null) {
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      }
     }
 
-    if (image && url != null) {
+    final bytes = image ? ref.watch(imageProvider(path)).valueOrNull : null;
+    if (bytes != null) {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: InkWell(
           onTap: open,
-          child: Image.network(url,
+          child: Image.memory(bytes,
               height: 200,
               width: double.infinity,
               fit: BoxFit.cover,

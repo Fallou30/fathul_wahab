@@ -189,7 +189,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
-  String get welcomeText => 'تجتمع الدائرة كل أسبوع. لدخول التطبيق، اطلبوا الانخراط.';
+  String get welcomeText =>
+      'تجتمع الدائرة كل أسبوع. لدخول التطبيق، اطلبوا الانخراط.';
 
   @override
   String get cell => 'الخلية';
@@ -938,4 +939,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String percentReached(String percent) {
     return 'تم بلوغ $percent ٪';
   }
+
+  @override
+  String get preview => 'معاينة';
+
+  @override
+  String get editDraft => 'تعديل';
+
+  @override
+  String get stopDraft => 'إنهاء التسجيل';
 }

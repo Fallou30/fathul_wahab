@@ -378,5 +378,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "preview": "Aperçu",
+  "editDraft": "Modifier",
+  "stopDraft": "Terminer l’enregistrement"
 }

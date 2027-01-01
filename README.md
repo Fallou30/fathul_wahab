@@ -46,7 +46,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Sexe des membres ; sass (montant) ou adiya (libre) pour un projet, un évènement ou du social
 - 🧪 Versement rattaché à une collecte, confirmé par le trésorier seul
 - 🧪 Accueil allégé, rôles dans les réglages, photo agrandie au toucher
-- ⬜ Images et fichiers hors connexion, aperçu et audio avant de publier une annonce
+- 🧪 Images, fichiers et audios consultables hors connexion ; aperçu et audio avant de publier
 - ⬜ Nouvel accueil, publications (vidéos, chants, khassida, conférences) et pages du dahira
 
 ### Phases suivantes (⬜)

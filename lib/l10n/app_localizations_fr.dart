@@ -190,7 +190,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeDark => 'Sombre';
 
   @override
-  String get welcomeText => 'Le dahira se retrouve chaque semaine. Pour accéder à l\'application, demandez votre adhésion.';
+  String get welcomeText =>
+      'Le dahira se retrouve chaque semaine. Pour accéder à l\'application, demandez votre adhésion.';
 
   @override
   String get cell => 'Cellule';
@@ -732,7 +733,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openWave => 'Copier le numéro et ouvrir Wave';
 
   @override
-  String get numberCopied => 'Numéro copié. Dans Wave, choisissez « Envoyer » et collez-le.';
+  String get numberCopied =>
+      'Numéro copié. Dans Wave, choisissez « Envoyer » et collez-le.';
 
   @override
   String get openOrange => 'Orange Money (#144#)';
@@ -947,4 +949,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String percentReached(String percent) {
     return '$percent % atteint';
   }
+
+  @override
+  String get preview => 'Aperçu';
+
+  @override
+  String get editDraft => 'Modifier';
+
+  @override
+  String get stopDraft => 'Terminer l’enregistrement';
 }

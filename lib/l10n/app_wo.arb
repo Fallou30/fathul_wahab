@@ -322,5 +322,8 @@
   "dahiraDay": "Bisu daayira ji",
   "handoverFor": "Xaalis bi dafa jëm ci",
   "weeklyCollection": "Ndawtalu daayira ji",
-  "percentReached": "{percent} % dajaloo na"
+  "percentReached": "{percent} % dajaloo na",
+  "preview": "Xool ko",
+  "editDraft": "Soppi",
+  "stopDraft": "Jeexal enregistrement bi"
 }

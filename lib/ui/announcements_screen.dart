@@ -6,11 +6,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../dates.dart';
+import '../offline.dart';
 import 'attachment.dart';
 import 'cells.dart';
 import 'common.dart';
 import 'members_screen.dart';
 import 'voice.dart';
+import 'voice_draft.dart';
 import 'notifications_screen.dart';
 
 final announcementsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -228,6 +230,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
   late String target = widget.targets.first.$1;
   DateTime? when;
   XFile? file;
+  Draft? voice;
   bool busy = false, urgent = false;
   String repeats = '';
 
@@ -282,6 +285,47 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
     setState(() => file = picked);
   }
 
+  /// Ce que les membres verront, avant d'envoyer.
+  Future<void> preview() async {
+    final t = context.t;
+    final lang = Localizations.localeOf(context).languageCode;
+    final image = file != null && (mimeOf(file!.name)?.startsWith('image/') ?? false)
+        ? await file!.readAsBytes()
+        : null;
+    if (!mounted) return;
+    String text(String key) {
+      final v = fields['${key}_$lang']?.text.trim() ?? '';
+      return v.isNotEmpty ? v : fields['${key}_fr']!.text.trim();
+    }
+
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(text('title')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(text('body')),
+            if (when != null)
+              Text('${formatMoment(when!, lang)} · ${fields['place']!.text.trim()}'),
+            if (image != null) Image.memory(image, height: 180),
+            if (file != null && image == null) Text(file!.name),
+            if (voice != null)
+              TextButton.icon(
+                onPressed: () => playBytes(voice!.bytes, audioMime(voice!.extension)),
+                icon: const Icon(Icons.volume_up),
+                label: Text(t.listen),
+              ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.editDraft)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.publish)),
+        ],
+      ),
+    );
+    if (send == true && mounted) await publish();
+  }
+
   Future<void> publish() async {
     if (fields['title_fr']!.text.trim().length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t.required)));
@@ -289,6 +333,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
     }
     setState(() => busy = true);
     final ok = await guard(context, () async {
+      final id = uuid();
       String? path;
       if (file != null) {
         final extension = file!.name.split('.').last.toLowerCase();
@@ -297,6 +342,7 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
             fileOptions: FileOptions(contentType: mimeOf(file!.name)));
       }
       await db.from('announcements').insert({
+        'id': id,
         for (final e in fields.entries) e.key: e.value.text.trim(),
         if (target.isNotEmpty) target.split(':').first: target.split(':').last,
         'event_at': when?.toUtc().toIso8601String(),
@@ -304,6 +350,13 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
         if (urgent) 'urgent': true,
         if (when != null && repeats.isNotEmpty) 'repeats': repeats,
       });
+      if (voice != null) {
+        final me = db.auth.currentUser!.id;
+        final audio = '$me/${DateTime.now().microsecondsSinceEpoch}.${voice!.extension}';
+        await db.storage.from('voices').uploadBinary(audio, voice!.bytes,
+            fileOptions: FileOptions(contentType: audioMime(voice!.extension)));
+        await db.from('voice_clips').upsert({'key': 'ann:$id', 'path': audio, 'author_id': me});
+      }
     });
     if (!mounted) return;
     setState(() => busy = false);
@@ -381,7 +434,13 @@ class _AnnouncementFormState extends State<AnnouncementForm> {
           label: Text(file?.name ?? t.attach),
         ),
         const SizedBox(height: 12),
-        FilledButton(onPressed: busy ? null : publish, child: Text(t.publish)),
+        VoiceDraft(value: voice, onChanged: (v) => setState(() => voice = v)),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: busy ? null : preview,
+          icon: const Icon(Icons.visibility),
+          label: Text(t.preview),
+        ),
       ]),
     );
   }

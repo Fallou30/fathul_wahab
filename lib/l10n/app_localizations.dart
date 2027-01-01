@@ -463,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeText.
   ///
   /// In fr, this message translates to:
-  /// **'Le dahira se retrouve chaque jeudi. Pour accéder à l\'application, demandez votre adhésion.'**
+  /// **'Le dahira se retrouve chaque semaine. Pour accéder à l\'application, demandez votre adhésion.'**
   String get welcomeText;
 
   /// No description provided for @cell.
@@ -559,7 +559,7 @@ abstract class AppLocalizations {
   /// No description provided for @moneyHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Ce rôle est enregistré. La gestion des cotisations arrive en phase 4.'**
+  /// **'Votre rôle se trouve dans Accueil → Cotisations.'**
   String get moneyHelp;
 
   /// No description provided for @announcements.
@@ -799,7 +799,7 @@ abstract class AppLocalizations {
   /// No description provided for @nThursday.
   ///
   /// In fr, this message translates to:
-  /// **'Demain jeudi : n\'oubliez pas vos 100 francs.'**
+  /// **'Demain dahira : n\'oubliez pas vos 100 francs.'**
   String get nThursday;
 
   /// No description provided for @nEventReminder.
@@ -1251,94 +1251,185 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas de rappel la veille d\'une semaine sans dahira'**
   String get skipNoDahira;
-  /// Tâches
+
+  /// No description provided for @tasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâches'**
   String get tasks;
 
-  /// Mes tâches
+  /// No description provided for @myTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes tâches'**
   String get myTasks;
 
-  /// Toutes les tâches
+  /// No description provided for @allTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les tâches'**
   String get allTasks;
 
-  /// Nouvelle tâche
+  /// No description provided for @newTask.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle tâche'**
   String get newTask;
 
-  /// Aucune tâche
+  /// No description provided for @noTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune tâche'**
   String get noTasks;
 
-  /// Détails
+  /// No description provided for @details.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails'**
   String get details;
 
-  /// Priorité
+  /// No description provided for @priority.
+  ///
+  /// In fr, this message translates to:
+  /// **'Priorité'**
   String get priority;
 
-  /// Basse
+  /// No description provided for @low.
+  ///
+  /// In fr, this message translates to:
+  /// **'Basse'**
   String get low;
 
-  /// Normale
+  /// No description provided for @normal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
   String get normal;
 
-  /// Haute
+  /// No description provided for @high.
+  ///
+  /// In fr, this message translates to:
+  /// **'Haute'**
   String get high;
 
-  /// Échéance (facultative)
+  /// No description provided for @dueDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance (facultative)'**
   String get dueDate;
 
-  /// En retard
+  /// No description provided for @late.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
   String get late;
 
-  /// À faire
+  /// No description provided for @todo.
+  ///
+  /// In fr, this message translates to:
+  /// **'À faire'**
   String get todo;
 
-  /// En cours
+  /// No description provided for @doing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
   String get doing;
 
-  /// Terminée
+  /// No description provided for @done.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
   String get done;
 
-  /// Validée
+  /// No description provided for @validated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validée'**
   String get validated;
 
-  /// Rouvrir
+  /// No description provided for @reopen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouvrir'**
   String get reopen;
 
-  /// Confier à
+  /// No description provided for @assignTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confier à'**
   String get assignTo;
 
-  /// Choisir un membre
+  /// No description provided for @chooseMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un membre'**
   String get chooseMember;
 
-  /// Catégories
+  /// No description provided for @categories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories'**
   String get categories;
 
-  /// Nouvelle catégorie
+  /// No description provided for @newCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle catégorie'**
   String get newCategory;
 
-  /// Gérer les tâches
+  /// No description provided for @manageTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les tâches'**
   String get manageTasks;
 
-  /// Nouvelle tâche
+  /// No description provided for @nTask.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle tâche'**
   String get nTask;
 
-  /// Tâche à finir demain
+  /// No description provided for @nTaskDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche à finir demain'**
   String get nTaskDue;
 
-  /// Tâche terminée
+  /// No description provided for @nTaskDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche terminée'**
   String get nTaskDone;
 
-  /// Tâche validée
+  /// No description provided for @nTaskValidated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche validée'**
   String get nTaskValidated;
 
-  /// Présences du jeudi
+  /// No description provided for @attendance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présences du dahira'**
   String get attendance;
 
-  /// Présent
+  /// No description provided for @present.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présent'**
   String get present;
 
-  /// Absent
+  /// No description provided for @absent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absent'**
   String get absent;
 
-  /// Absences sur les 4 derniers jeudis
+  /// No description provided for @recentAbsences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absences sur les 4 dernières fois'**
   String get recentAbsences;
 
   /// No description provided for @money.
@@ -1350,7 +1441,7 @@ abstract class AppLocalizations {
   /// No description provided for @weeklyFee.
   ///
   /// In fr, this message translates to:
-  /// **'Les 100 francs du jeudi'**
+  /// **'Les 100 francs du dahira'**
   String get weeklyFee;
 
   /// No description provided for @paidUntil.
@@ -1362,7 +1453,7 @@ abstract class AppLocalizations {
   /// No description provided for @notPaid.
   ///
   /// In fr, this message translates to:
-  /// **'Le prochain jeudi n\'est pas encore payé'**
+  /// **'Le prochain dahira n\'est pas encore payé'**
   String get notPaid;
 
   /// No description provided for @pay.
@@ -1380,7 +1471,7 @@ abstract class AppLocalizations {
   /// No description provided for @coversWeeks.
   ///
   /// In fr, this message translates to:
-  /// **'Couvre {count} jeudi(s)'**
+  /// **'Couvre {count} dahira(s)'**
   String coversWeeks(String count);
 
   /// No description provided for @recipient.
@@ -1560,7 +1651,7 @@ abstract class AppLocalizations {
   /// No description provided for @thursdayTab.
   ///
   /// In fr, this message translates to:
-  /// **'Jeudi'**
+  /// **'Dahira'**
   String get thursdayTab;
 
   /// No description provided for @covered.
@@ -1638,7 +1729,7 @@ abstract class AppLocalizations {
   /// No description provided for @weeklyAmount.
   ///
   /// In fr, this message translates to:
-  /// **'Montant du jeudi (F)'**
+  /// **'Montant par dahira (F)'**
   String get weeklyAmount;
 
   /// No description provided for @collectorName.
@@ -1718,6 +1809,7 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouvelle collecte'**
   String get nCampaign;
+
   /// No description provided for @excused.
   ///
   /// In fr, this message translates to:
@@ -1819,6 +1911,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{percent} % atteint'**
   String percentReached(String percent);
+
+  /// No description provided for @preview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu'**
+  String get preview;
+
+  /// No description provided for @editDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editDraft;
+
+  /// No description provided for @stopDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer l’enregistrement'**
+  String get stopDraft;
 }
 
 class _AppLocalizationsDelegate
