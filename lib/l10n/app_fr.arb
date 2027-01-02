@@ -480,5 +480,12 @@
   "totalGoal": "Objectif total",
   "myShare": "Ma part",
   "myObligations": "Mes obligations",
-  "readAloud": "Lire à voix haute"
+  "readAloud": "Lire à voix haute",
+  "editProfile": "Modifier le profil",
+  "previous": "Précédent",
+  "nextProposal": "Suivant",
+  "proposal": "Proposition",
+  "postpone": "Reporter ce dahira",
+  "cancelDahira": "Annuler ce dahira",
+  "exportPdf": "Exporter en PDF"
 }

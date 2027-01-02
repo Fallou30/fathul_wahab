@@ -81,11 +81,13 @@ class MyProfileCard extends ConsumerStatefulWidget {
 class _MyProfileCardState extends ConsumerState<MyProfileCard> {
   late final name = TextEditingController(text: widget.me.fullName);
   late final area = TextEditingController(text: widget.me.neighbourhood);
+  late final phone = TextEditingController(text: widget.me.phone);
 
   @override
   void dispose() {
     name.dispose();
     area.dispose();
+    phone.dispose();
     super.dispose();
   }
 
@@ -114,6 +116,10 @@ class _MyProfileCardState extends ConsumerState<MyProfileCard> {
           TextField(controller: name, decoration: InputDecoration(labelText: t.fullName)),
           const SizedBox(height: 12),
           TextField(controller: area, decoration: InputDecoration(labelText: t.neighbourhood)),
+          TextField(
+              controller: phone,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: t.phone)),
           const SizedBox(height: 12),
           GenderField(me.gender,
               onChanged: (v) =>
@@ -135,6 +141,7 @@ class _MyProfileCardState extends ConsumerState<MyProfileCard> {
                   () => db.from('profiles').update({
                         'full_name': name.text.trim(),
                         'neighbourhood': area.text.trim(),
+                        'phone': phone.text.trim(),
                       }).eq('id', me.id));
               if (ok) messenger.showSnackBar(SnackBar(content: Text(saved)));
               if (mounted) ref.invalidate(profileProvider);

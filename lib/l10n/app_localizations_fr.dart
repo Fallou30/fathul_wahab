@@ -1151,4 +1151,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get readAloud => 'Lire à voix haute';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get previous => 'Précédent';
+
+  @override
+  String get nextProposal => 'Suivant';
+
+  @override
+  String get proposal => 'Proposition';
+
+  @override
+  String get postpone => 'Reporter ce dahira';
+
+  @override
+  String get cancelDahira => 'Annuler ce dahira';
+
+  @override
+  String get exportPdf => 'Exporter en PDF';
 }

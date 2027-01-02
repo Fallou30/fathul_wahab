@@ -5,10 +5,19 @@ import '../data.dart';
 import '../dates.dart';
 import 'commissions_screen.dart';
 import 'common.dart';
+import 'planning_pdf.dart';
+import 'profile.dart';
 
 typedef Rows = List<Map<String, dynamic>>;
 
 final planningProvider = FutureProvider.autoDispose.family<Rows, int>((ref, year) async {
+  // Complète les prochaines semaines ; un échec n'empêche pas d'afficher le planning.
+  try {
+    await db.rpc('ensure_planning');
+    await db.rpc('tidy');
+  } catch (e) {
+    debugPrint('$e');
+  }
   final rows = await db.rpc('planning', params: {'y': year}) as List;
   return rows.map((r) => Map<String, dynamic>.from(r as Map)).toList();
 });
@@ -81,6 +90,8 @@ class PlanningTab extends ConsumerStatefulWidget {
 }
 
 class _PlanningTabState extends ConsumerState<PlanningTab> {
+  /// Année et numéro de la proposition affichée.
+  (int, int)? proposal;
   // Fin décembre, on ouvre directement l'année suivante.
   int year = DateTime.now().add(const Duration(days: 7)).year;
 
@@ -102,13 +113,15 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
     void say(String text) =>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-    Future<void> generate() async {
+    Future<void> generate(int wanted) async {
       var added = 0;
       final ok = await guard(context, () async {
-        added = await db.rpc('generate_planning', params: {'y': year}) as int;
+        added = await db.rpc('generate_planning', params: {'y': year, 'variant': wanted}) as int;
       });
       ref.invalidate(planningProvider);
-      if (ok && context.mounted) say(added == 0 ? t.noHostAvailable : t.planningProposed);
+      if (!ok || !context.mounted) return;
+      setState(() => proposal = (year, wanted));
+      say(added == 0 ? t.noHostAvailable : t.planningProposed);
     }
 
     Future<void> publish() async {
@@ -122,7 +135,21 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
     }
 
     Future<void> manage(Map<String, dynamic> row, String action) async {
-      if (action == 'skip') return run('skip_week', {'d': row['day']});
+      if (action == 'skip') {
+        if (!await confirmAction(context, t.cancelDahira) || !context.mounted) return;
+        return run('cancel_dahira', {'d': row['day']});
+      }
+      if (action == 'postpone') {
+        final now = DateTime.now();
+        final day = DateTime.parse(row['day'] as String);
+        final chosen = await showDatePicker(
+            context: context,
+            initialDate: day.isAfter(now) ? day.add(const Duration(days: 1)) : now,
+            firstDate: now,
+            lastDate: now.add(const Duration(days: 365)));
+        if (chosen == null) return;
+        return run('postpone_dahira', {'d': row['day'], 'new_day': isoDay(chosen)});
+      }
       if (action == 'next') return run('swap_with_next', {'d': row['day']});
       if (action == 'refuse') return run('cancel_swap', {'d': row['day']});
       final choice = await showDialog<(String, String)>(
@@ -140,9 +167,46 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
       ]),
       if (organiser)
         Wrap(spacing: 8, children: [
-          OutlinedButton(onPressed: generate, child: Text(t.generate)),
+          OutlinedButton(onPressed: () => generate(0), child: Text(t.generate)),
           FilledButton(onPressed: publish, child: Text(t.publishPlanning)),
         ]),
+      // Feuilleter les propositions ; « Publier » publie celle qui est affichée.
+      if (organiser && proposal?.$1 == year)
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          TextButton(
+              onPressed: proposal!.$2 > 0 ? () => generate(proposal!.$2 - 1) : null,
+              child: Text(t.previous)),
+          Text('${t.proposal} ${proposal!.$2 + 1}'),
+          TextButton(
+              onPressed: () => generate(proposal!.$2 + 1), child: Text(t.nextProposal)),
+        ]),
+      Wrap(spacing: 8, children: [
+        TextButton.icon(
+          icon: const Icon(Icons.picture_as_pdf),
+          label: Text(t.exportPdf),
+          onPressed: () => guard(context, () async {
+            final rows = await ref.read(planningProvider(year).future);
+            await exportPlanning('$year', [
+              for (final r in rows)
+                [
+                  formatDay(DateTime.parse(r['day'] as String), 'fr'),
+                  r['skipped'] == true ? 'Annulé' : '${r['host_name'] ?? ''}',
+                  '${r['address'] ?? ''}',
+                ]
+            ]);
+          }),
+        ),
+        // Une année terminée peut être effacée, une fois exportée.
+        if (organiser && year < DateTime.now().year)
+          TextButton.icon(
+            icon: const Icon(Icons.delete_outline),
+            label: Text(t.delete),
+            onPressed: () async {
+              if (!await confirmAction(context, '${t.delete} $year') || !context.mounted) return;
+              await run('delete_planning', {'y': year});
+            },
+          ),
+      ]),
       Expanded(
         child: Loaded<Rows>(
           ref.watch(planningProvider(year)),
@@ -170,7 +234,8 @@ class _PlanningTabState extends ConsumerState<PlanningTab> {
                           onSelected: (a) => manage(r, a),
                           itemBuilder: (_) => [
                             PopupMenuItem(value: 'host', child: Text(t.changeHost)),
-                            PopupMenuItem(value: 'skip', child: Text(t.skipWeek)),
+                            PopupMenuItem(value: 'postpone', child: Text(t.postpone)),
+                            PopupMenuItem(value: 'skip', child: Text(t.cancelDahira)),
                             PopupMenuItem(value: 'next', child: Text(t.swapNext)),
                             if (r['swap_requested'] == true)
                               PopupMenuItem(value: 'refuse', child: Text(t.refuseSwap)),
@@ -211,11 +276,22 @@ class _HostPreferenceCardState extends State<HostPreferenceCard> {
           .select()
           .eq('member_id', db.auth.currentUser!.id)
           .maybeSingle();
+      // Sans adresse saisie, on propose le quartier du profil.
+      var fallback = '';
+      if (((row?['address'] ?? '') as String).isEmpty) {
+        final profile = await db
+            .from('profiles')
+            .select('neighbourhood')
+            .eq('id', db.auth.currentUser!.id)
+            .single();
+        fallback = (profile['neighbourhood'] ?? '') as String;
+      }
       if (!mounted) return;
       setState(() {
-        available = (row?['available'] ?? false) as bool;
+        available = (row?['available'] ?? true) as bool;
         locked = (row?['locked'] ?? false) as bool;
         address.text = (row?['address'] ?? '') as String;
+        if (address.text.isEmpty) address.text = fallback;
         blocked.addAll(List<int>.from((row?['blocked_months'] ?? const []) as List));
         ready = true;
       });

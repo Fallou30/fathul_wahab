@@ -505,7 +505,7 @@ class _DeskTab extends ConsumerWidget {
                 VoiceButtons('campaign:${c['id']}',
                     text: '${c['title']}. ${c['details']}',
                     canRecord: treasurer || (me != null && isAdmin(me))),
-                if (c['kind'] == 'sass')
+                if (ref.watch(_byCategoryProvider).valueOrNull?.contains(c['id']) ?? false)
                   TextButton.icon(
                     icon: const Icon(Icons.group_add),
                     label: Text(t.collectors),
@@ -627,16 +627,20 @@ Future<String?> _pickCampaign(BuildContext context, List<Row_> campaigns, String
   );
 }
 
-/// Clé : « colonne:valeur|sexe ».
+final _byCategoryProvider = FutureProvider.autoDispose<Set<String>>((ref) async => {
+      for (final r in await db.from('campaigns').select('id').eq('by_category', true).eq('kind', 'sass'))
+        r['id'] as String
+    });
+
+/// Clé : « colonne:valeur », vide pour tout le dahira.
 final _targetsProvider = FutureProvider.autoDispose.family<int, String>((ref, key) async {
-  final [audience, sex] = key.split('|');
-  final parts = audience.split(':');
+  final parts = key.split(':');
   String? only(String column) => parts.first == column ? parts.last : null;
   return await db.rpc('count_targets', params: {
     'p_commission': only('commission_id'),
     'p_cell': only('cell_id'),
     'p_duty': only('duty'),
-    'p_gender': sex.isEmpty ? null : sex,
+    'p_gender': only('gender'),
     'p_category': only('category_id'),
   }) as int;
 });
@@ -656,7 +660,6 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   final beneficiary = TextEditingController();
   String kind = 'sass';
   String purpose = 'project';
-  String sex = '';
   String audience = '';
   DateTime? due;
   bool busy = false;
@@ -760,7 +763,7 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
                 'p_beneficiary': program.isEmpty ? beneficiary.text.trim() : '',
                 'p_due': due == null ? null : isoDay(due!),
                 'p_program': program.isEmpty ? null : program,
-                'p_sex': sex.isEmpty ? null : sex,
+                'p_sex': null,
                 'p_shares': totals,
               })
             as String
@@ -770,7 +773,6 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               'details': details.text.trim(),
               'kind': kind,
               'purpose': program.isEmpty ? purpose : 'event',
-              'gender': sex.isEmpty ? null : sex,
               'amount': kind == 'sass' ? each : null,
               'goal': kind == 'sass' ? null : int.tryParse(goal.text),
               'beneficiary': program.isEmpty ? beneficiary.text.trim() : '',
@@ -805,6 +807,8 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
         commissions: ref.watch(commissionsProvider).valueOrNull ?? const <Commission>[],
         cells: ref.watch(cellsProvider).valueOrNull ?? const <Cell>[])
       ..addAll([
+        ('gender:m', t.male),
+        ('gender:f', t.female),
         for (final c in ref.watch(categoriesProvider).valueOrNull ?? const <MemberCategory>[])
           ('category_id:${c.id}', '${t.categories} : ${c.name}'),
       ]);
@@ -939,7 +943,7 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
         if (kind == 'adiya') number(goal, t.goal),
         if (kind == 'sass' && !byCategory)
           Builder(builder: (_) {
-            final count = ref.watch(_targetsProvider('$audience|$sex')).valueOrNull;
+            final count = ref.watch(_targetsProvider(audience)).valueOrNull;
             final each = int.tryParse(amount.text) ?? 0;
             return ListTile(
               contentPadding: EdgeInsets.zero,
@@ -965,17 +969,6 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               DropdownMenuItem(value: value, child: Text(label)),
           ],
           onChanged: (v) => setState(() => audience = v!),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: sex,
-          decoration: InputDecoration(labelText: t.gender),
-          items: [
-            DropdownMenuItem(value: '', child: Text(t.bothGenders)),
-            DropdownMenuItem(value: 'm', child: Text(t.male)),
-            DropdownMenuItem(value: 'f', child: Text(t.female)),
-          ],
-          onChanged: (v) => setState(() => sex = v!),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(

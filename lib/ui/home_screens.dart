@@ -39,7 +39,8 @@ class HomeTab extends ConsumerWidget {
         final theme = Theme.of(context);
         final colors = theme.colorScheme;
         final now = DateTime.now();
-        final dahiraToday = now.weekday == ref.watch(dahiraDayProvider);
+        final dahiraToday = ref.watch(dahiraTodayProvider).valueOrNull ??
+            now.weekday == ref.watch(dahiraDayProvider);
         final recent = (ref.watch(announcementsProvider).valueOrNull ?? const <Map<String, dynamic>>[])
             .where((a) => a['status'] == 'published' && !isImportant(a))
             .take(3)

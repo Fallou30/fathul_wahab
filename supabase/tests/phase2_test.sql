@@ -27,6 +27,13 @@ end $$;
 
 -- Le super admin établit le planning de l'an prochain
 set test.uid = '00000000-0000-0000-0000-000000000001';
+-- Tout membre accueille par défaut : on écarte les autres pour ce scénario.
+reset role;
+insert into host_preferences (member_id, available)
+select id, false from profiles
+where id not in ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003')
+on conflict (member_id) do update set available = false;
+set role authenticated;
 select generate_planning(extract(year from current_date)::int + 1);
 set test.uid = '00000000-0000-0000-0000-000000000002';
 do $$ begin

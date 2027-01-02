@@ -1140,4 +1140,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readAloud => 'قراءة بصوت عالٍ';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get previous => 'السابق';
+
+  @override
+  String get nextProposal => 'التالي';
+
+  @override
+  String get proposal => 'اقتراح';
+
+  @override
+  String get postpone => 'تأجيل الداهيرة';
+
+  @override
+  String get cancelDahira => 'إلغاء الداهيرة';
+
+  @override
+  String get exportPdf => 'تصدير PDF';
 }

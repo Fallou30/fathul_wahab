@@ -24,6 +24,12 @@ final moneySettingsProvider = FutureProvider.autoDispose<Row_>(
     (ref) async => _map(await db.from('money_settings').select().single()));
 
 /// Le jour du dahira (1 = lundi … 7 = dimanche), jeudi tant que la base n'a pas répondu.
+/// Tient compte des reports et des annulations.
+final dahiraTodayProvider = FutureProvider.autoDispose<bool>((ref) async {
+  ref.watch(accountProvider);
+  return await db.rpc('dahira_today') as bool;
+});
+
 final dahiraDayProvider = Provider.autoDispose<int>(
     (ref) => ref.watch(moneySettingsProvider).valueOrNull?['dahira_weekday'] as int? ?? 4);
 

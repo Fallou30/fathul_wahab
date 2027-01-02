@@ -385,5 +385,12 @@
   "totalGoal": "الهدف الإجمالي",
   "myShare": "حصتي",
   "myObligations": "التزاماتي",
-  "readAloud": "قراءة بصوت عالٍ"
+  "readAloud": "قراءة بصوت عالٍ",
+  "editProfile": "تعديل الملف الشخصي",
+  "previous": "السابق",
+  "nextProposal": "التالي",
+  "proposal": "اقتراح",
+  "postpone": "تأجيل الداهيرة",
+  "cancelDahira": "إلغاء الداهيرة",
+  "exportPdf": "تصدير PDF"
 }

@@ -39,6 +39,9 @@ do $$ begin
 end $$;
 
 -- Mois impossibles : janvier bloqué pour tous les volontaires
+-- Les membres sans préférence sont volontaires par défaut : on les écarte.
+insert into host_preferences (member_id, available)
+select id, false from profiles on conflict (member_id) do nothing;
 update host_preferences set blocked_months = '{1}';
 set role authenticated;
 set test.uid = '00000000-0000-0000-0000-000000000001';

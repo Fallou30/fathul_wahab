@@ -112,7 +112,7 @@ class HostingDialog extends StatefulWidget {
 class _HostingDialogState extends State<HostingDialog> {
   final address = TextEditingController();
   final blocked = <int>{};
-  bool available = true, locked = true, ready = false;
+  bool available = true, locked = false, ready = false;
 
   @override
   void initState() {
@@ -130,6 +130,7 @@ class _HostingDialogState extends State<HostingDialog> {
         address.text = row['address'] as String;
         blocked.addAll(List<int>.from(row['blocked_months'] as List));
       }
+      if (address.text.isEmpty) address.text = widget.member.neighbourhood;
       if (mounted) setState(() => ready = true);
     } catch (e) {
       debugPrint('$e');

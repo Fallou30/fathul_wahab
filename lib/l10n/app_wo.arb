@@ -385,5 +385,12 @@
   "totalGoal": "Li ñu bëgg lépp",
   "myShare": "Sama wàll",
   "myObligations": "Li ma wara def",
-  "readAloud": "Jàng ko ci kaw"
+  "readAloud": "Jàng ko ci kaw",
+  "editProfile": "Soppi profil bi",
+  "previous": "Bi jiitu",
+  "nextProposal": "Bi ci topp",
+  "proposal": "Proposition",
+  "postpone": "Dëbal dahira ji",
+  "cancelDahira": "Fomm dahira ji",
+  "exportPdf": "Génne ci PDF"
 }

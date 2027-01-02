@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data.dart';
 import 'cells.dart';
 import 'common.dart';
+import 'edit_member.dart';
 import 'member_admin.dart';
 import 'profile.dart';
 
@@ -105,6 +106,10 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                         () => db.functions.invoke('members',
                             body: {'action': 'email', 'member': p.id, 'email': email}));
                     ref.invalidate(provider);
+                  } else if (action == 'edit') {
+                    await Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => EditMemberPage(p)));
+                    ref.invalidate(provider);
                   } else if (action == 'delete') {
                     if (!await confirmAction(context, '${t.deleteMember} : ${p.fullName}') ||
                         !context.mounted) {
@@ -122,10 +127,8 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                   if (manageable && !p.accepted)
                     PopupMenuItem(value: 'accepted', child: Text(t.reactivate)),
                   if (admin && p.accepted) PopupMenuItem(value: 'cell', child: Text(t.cell)),
-                  if (admin && p.accepted && p.gender != 'm')
-                    PopupMenuItem(value: 'm', child: Text('${t.gender} : ${t.male}')),
-                  if (admin && p.accepted && p.gender != 'f')
-                    PopupMenuItem(value: 'f', child: Text('${t.gender} : ${t.female}')),
+                  if (admin && (!p.isSuperAdmin || p.id == me?.id))
+                    PopupMenuItem(value: 'edit', child: Text(t.editProfile)),
                   if (p.accepted && superAdmin)
                     PopupMenuItem(value: 'rights', child: Text(t.adminRights)),
                   if (planner && p.accepted)

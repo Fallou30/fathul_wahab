@@ -1145,4 +1145,25 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get readAloud => 'Jàng ko ci kaw';
+
+  @override
+  String get editProfile => 'Soppi profil bi';
+
+  @override
+  String get previous => 'Bi jiitu';
+
+  @override
+  String get nextProposal => 'Bi ci topp';
+
+  @override
+  String get proposal => 'Proposition';
+
+  @override
+  String get postpone => 'Dëbal dahira ji';
+
+  @override
+  String get cancelDahira => 'Fomm dahira ji';
+
+  @override
+  String get exportPdf => 'Génne ci PDF';
 }

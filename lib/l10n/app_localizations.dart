@@ -2289,6 +2289,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Lire à voix haute'**
   String get readAloud;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le profil'**
+  String get editProfile;
+
+  /// No description provided for @previous.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get previous;
+
+  /// No description provided for @nextProposal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get nextProposal;
+
+  /// No description provided for @proposal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposition'**
+  String get proposal;
+
+  /// No description provided for @postpone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reporter ce dahira'**
+  String get postpone;
+
+  /// No description provided for @cancelDahira.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce dahira'**
+  String get cancelDahira;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter en PDF'**
+  String get exportPdf;
 }
 
 class _AppLocalizationsDelegate
