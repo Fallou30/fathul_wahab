@@ -1198,4 +1198,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seeDues => 'Voir mes sass et assignations';
+
+  @override
+  String get unlockMoney => 'Déverrouillez pour voir l’argent';
+
+  @override
+  String get nNewPost => 'Nouvelle publication';
 }

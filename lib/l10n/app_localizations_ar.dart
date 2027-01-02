@@ -1187,4 +1187,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seeDues => 'عرض مساهماتي ومهامي';
+
+  @override
+  String get unlockMoney => 'افتح القفل لرؤية الأموال';
+
+  @override
+  String get nNewPost => 'منشور جديد';
 }

@@ -514,5 +514,7 @@
   "captionHint": "Ajouter une légende (deux appuis)",
   "moveUp": "Monter",
   "moveDown": "Descendre",
-  "seeDues": "Voir mes sass et assignations"
+  "seeDues": "Voir mes sass et assignations",
+  "unlockMoney": "Déverrouillez pour voir l’argent",
+  "nNewPost": "Nouvelle publication"
 }

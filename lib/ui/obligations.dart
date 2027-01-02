@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
 import 'common.dart';
+import 'lock.dart';
 import 'money_screen.dart';
 import 'voice.dart';
 
@@ -28,7 +29,7 @@ class MyObligations extends ConsumerWidget {
           child: InkWell(
             onTap: () async {
               await Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => const MoneyScreen()));
+                  .push(MaterialPageRoute<void>(builder: (_) => const Locked(MoneyScreen())));
               ref.invalidate(obligationsProvider);
             },
             child: Padding(

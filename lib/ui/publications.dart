@@ -87,17 +87,6 @@ class Publications extends ConsumerWidget {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (channels.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        Text(t.channels, style: heading),
-        for (final c in channels)
-          LinkPreviewCard(c['url'] as String,
-              title: c['name'] as String?,
-              text: c['link_text'] as String?,
-              image: c['link_image'] as String?,
-              onEdit: manages ? () => editChannel(c) : null,
-              onDelete: manages ? () => remove('channels', c['id'] as Object) : null),
-      ],
       if (posts || list.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text(t.publications, style: heading),
@@ -124,6 +113,17 @@ class Publications extends ConsumerWidget {
               onDelete: isAdmin(me) || (me != null && p['author_id'] == me.id)
                   ? () => remove('posts', p['id'] as Object, p['file_path'] as String?)
                   : null),
+      ],
+      if (channels.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(t.channels, style: heading),
+        for (final c in channels)
+          LinkPreviewCard(c['url'] as String,
+              title: c['name'] as String?,
+              text: c['link_text'] as String?,
+              image: c['link_image'] as String?,
+              onEdit: manages ? () => editChannel(c) : null,
+              onDelete: manages ? () => remove('channels', c['id'] as Object) : null),
       ],
       if (manages)
         TextButton.icon(

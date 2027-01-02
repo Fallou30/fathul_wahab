@@ -11,6 +11,7 @@ import '../data.dart';
 import '../dates.dart';
 import 'collection_screen.dart';
 import 'common.dart';
+import 'lock.dart';
 import 'method_icon.dart';
 import 'voice.dart';
 import 'sass_collectors.dart';
@@ -141,7 +142,7 @@ class MoneyCard extends ConsumerWidget {
               ? context.t.seeDues
               : weeklyStatus(context, weekly)),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => open(const MoneyScreen()),
+          onTap: () => open(const Locked(MoneyScreen())),
         ),
         if (payToday)
           Padding(
@@ -207,7 +208,7 @@ class MoneyScreen extends ConsumerWidget {
                 label: Text(t.cashDesk),
                 onPressed: () async {
                   await Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const CollectionScreen()));
+                      MaterialPageRoute<void>(builder: (_) => const Locked(CollectionScreen())));
                   refreshMoney(ref);
                   ref.invalidate(moneySettingsProvider);
                 },

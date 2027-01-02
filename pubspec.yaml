@@ -20,6 +20,7 @@ dependencies:
   pdf: ^3.11.1
   printing: 5.14.3
   audioplayers: ^6.5.0
+  local_auth: ^2.3.0
   open_filex: ^4.5.0
   path_provider: ^2.1.0
   cross_file: ^0.3.4

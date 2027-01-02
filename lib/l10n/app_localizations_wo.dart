@@ -1192,4 +1192,10 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get seeDues => 'Xool sama sass ak li ñu ma dénk';
+
+  @override
+  String get unlockMoney => 'Tijjil ngir gis xaalis bi';
+
+  @override
+  String get nNewPost => 'Am na lu bees lu ñu siiwal';
 }

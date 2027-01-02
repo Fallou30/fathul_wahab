@@ -2379,6 +2379,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir mes sass et assignations'**
   String get seeDues;
+
+  /// No description provided for @unlockMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déverrouillez pour voir l’argent'**
+  String get unlockMoney;
+
+  /// No description provided for @nNewPost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle publication'**
+  String get nNewPost;
 }
 
 class _AppLocalizationsDelegate

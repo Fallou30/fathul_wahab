@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data.dart';
+import '../offline.dart';
 import '../l10n/app_localizations.dart';
 
 extension Tr on BuildContext {
@@ -19,8 +20,14 @@ bool isNetworkError(Object e) => RegExp('SocketException|ClientException|Timeout
 Future<bool> guard(BuildContext context, Future<void> Function() action) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = context.t.error, noNetwork = context.t.checkConnection;
+  final before = offlineState.pending;
   try {
     await action();
+    // Gardé pour plus tard : l'horloge le confirme, comme sur WhatsApp.
+    if (offlineState.pending > before) {
+      messenger.showSnackBar(const SnackBar(
+          duration: Duration(seconds: 2), content: Icon(Icons.schedule, color: Colors.white70)));
+    }
     return true;
   } catch (e) {
     debugPrint('$e');

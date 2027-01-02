@@ -14,7 +14,8 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Photo et cellule souhaitée à l'adhésion
 - 🧪 Inscription d'un membre par le bureau (avec ou sans e-mail), suppression d'un compte
 - 🧪 Profil, numéro visible ou non, taille du texte, « À propos »
-- ⬜ Verrouillage par empreinte des écrans d'argent
+- 🧪 Verrouillage par empreinte des écrans d'argent (Android)
+- 🧪 Notification d'une nouvelle publication (`0035`) des écrans d'argent
 
 ### Phase 2 : annonces, planning, rappels, audio
 - ✅ Annonces, « je viens / je ne viens pas », planning d'accueil, échanges

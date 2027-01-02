@@ -36,6 +36,7 @@ String notificationText(BuildContext context, Map<String, dynamic> n) {
     'host_assigned' => t.nHostAssigned(date),
     'host_reminder' => t.nHostReminder(date),
     'thursday' => t.nThursday,
+    'new_post' => '${t.nNewPost} : ${data['title_fr'] ?? ''}',
     'swap_request' => t.nSwapRequest((data['name'] ?? '') as String, date),
     'swap_refused' => t.nSwapRefused(date),
     'swap_done' => t.nSwapDone(date),

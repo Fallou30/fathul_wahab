@@ -8,6 +8,7 @@ import 'announcements_screen.dart';
 import 'attendance_screen.dart';
 import 'about.dart';
 import 'common.dart';
+import 'lock.dart';
 import 'money_screen.dart';
 import 'notification_prefs.dart';
 import 'notifications_screen.dart';
@@ -222,7 +223,7 @@ class SettingsTab extends ConsumerWidget {
             leading: const Icon(Icons.payments),
             title: Text(t.money),
             onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => const MoneyScreen())),
+                .push(MaterialPageRoute<void>(builder: (_) => const Locked(MoneyScreen()))),
           ),
         ),
         if (takesAttendance(ref, me))
