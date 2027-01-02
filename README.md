@@ -74,6 +74,20 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Modifier une publication : aperçu du fichier actuel et remplacement
 - 🧪 Lecteur audio placé sous le texte, sans l'écraser
 
+### Collectes détaillées (`0022` à `0027`)
+- 🧪 Collecteur proposé selon le sexe ; collecteurs de sass par catégorie, qui ne voient et ne confirment que les leurs
+- 🧪 Collecte liée à un programme annuel ; sass : montant par membre de chaque catégorie, objectif calculé et affiché
+- 🧪 Adiya avec diayanté (avec ou sans montant) ; obligations et collectes qui me concernent
+- 🧪 Saisie des montants, message vocal d'une collecte, lecture à voix haute, notifications ciblées
+
+### Accueil et planning (`0028` à `0030`)
+- 🧪 Tout membre peut accueillir sauf indisponibilité ; 8 prochaines semaines attribuées et publiées seules
+- 🧪 Profil : un admin des membres corrige les informations d'un membre
+- 🧪 Plusieurs propositions de planning à comparer avant publication
+- 🧪 Reporter (l'hôte, les présences et le paiement suivent) ou annuler un dahira (les hôtes sont décalés)
+- 🧪 Export PDF du planning ; notifications de plus de 90 jours effacées ; planning d'une année terminée effaçable
+- ⬜ À décider : durée de conservation des anciennes annonces, publications et audios
+
 ### Phases suivantes (⬜)
 5. Discussions et sondages
 6. Pilote puis version 1.0
@@ -99,9 +113,10 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0021`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0030`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
-2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql` et `supabase/photos_storage.sql`.
+2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql`,
+   `supabase/photos_storage.sql` et `supabase/publications_storage.sql`.
 3. Authentication > Providers > Email : désactiver « Confirm email ».
 4. JWT : « Access token expiry » = `604800` (usage hors connexion).
 5. E-mails : SMTP personnalisé (Brevo : `smtp-relay.brevo.com`, port `587`, login et clé SMTP,
