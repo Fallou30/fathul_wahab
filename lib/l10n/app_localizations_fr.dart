@@ -1113,4 +1113,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get program => 'Programme annuel';
+
+  @override
+  String get mySass => 'Mes sass à collecter';
+
+  @override
+  String get sendNotice => 'Envoyer une notification';
+
+  @override
+  String get onlyUnpaid => 'Seulement ceux qui n\'ont pas fini de payer';
+
+  @override
+  String get handToTreasurer => 'Remettre au trésorier';
+
+  @override
+  String noticeSent(int count) {
+    return 'Envoyé à $count personne(s)';
+  }
+
+  @override
+  String get noCollector => 'Sans collecteur (trésorier)';
 }

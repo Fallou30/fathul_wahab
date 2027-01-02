@@ -12,6 +12,7 @@ import '../dates.dart';
 import 'collection_screen.dart';
 import 'common.dart';
 import 'method_icon.dart';
+import 'sass_collectors.dart';
 
 typedef Row_ = Map<String, dynamic>;
 
@@ -95,6 +96,7 @@ void refreshMoney(WidgetRef ref) {
   ref.invalidate(myWeeklyProvider);
   ref.invalidate(campaignsProvider);
   ref.invalidate(myPaymentsProvider);
+  ref.invalidate(mySassMembersProvider);
 }
 
 bool handlesMoney(Profile? me) =>
@@ -114,7 +116,8 @@ class MoneyCard extends ConsumerWidget {
         c['amount'] != null &&
         (c['my_paid'] as num) + (c['my_pending'] as num) < (c['amount'] as num));
     final payToday = weekly?['pay_today'] == true;
-    if (!payToday && !due && !handlesMoney(ref.watch(profileProvider).valueOrNull)) {
+    final collects = (ref.watch(mySassMembersProvider).valueOrNull ?? const <Row_>[]).isNotEmpty;
+    if (!payToday && !due && !collects && !handlesMoney(ref.watch(profileProvider).valueOrNull)) {
       return const SizedBox.shrink();
     }
     Future<void> open(Widget page) async {
@@ -200,6 +203,7 @@ class MoneyScreen extends ConsumerWidget {
                   ref.invalidate(moneySettingsProvider);
                 },
               ),
+            const MySassButton(),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -358,7 +362,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               'p_amount': value,
               'p_method': method,
               'p_reference': reference.text.trim(),
-              'p_collector': widget.campaign == null ? collector : null,
+              'p_collector': collector,
             }));
     if (!mounted) return;
     setState(() => busy = false);
@@ -381,7 +385,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           final unit = settings['weekly_amount'] as int;
           final collectors = campaign == null
               ? ref.watch(collectorsProvider).valueOrNull ?? const <Row_>[]
-              : const <Row_>[];
+              : ref.watch(mySassCollectorsProvider(campaign['id'] as String)).valueOrNull ??
+                  const <Row_>[];
+          // Un sass avec collecteur de catégorie s'envoie à lui, sinon au trésorier.
+          final viaCollector = campaign == null || collectors.isNotEmpty;
           final chosen = collectors.where((c) => c['member_id'] == collector).firstOrNull ??
               // Sinon, le collecteur du même sexe que le membre.
               collectors
@@ -389,8 +396,8 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                   .firstOrNull ??
               collectors.firstOrNull;
           collector = chosen?['member_id'] as String?;
-          final om = campaign == null ? '' : settings['treasurer_om'] as String;
-          final name = (campaign == null
+          final om = viaCollector ? '' : settings['treasurer_om'] as String;
+          final name = (viaCollector
                   ? (chosen?['full_name'] as String?)
                   : (settings['treasurer_name'] as String?)) ??
               '';
@@ -398,7 +405,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               chosen == null ? null : chosen['phone'] as String?;
           final number = method == 'om'
               ? om
-              : (campaign == null
+              : (viaCollector
                       ? collectorNumber
                       : settings['treasurer_wave'] as String?) ??
                   '';

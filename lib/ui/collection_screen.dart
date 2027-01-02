@@ -13,6 +13,7 @@ import 'method_icon.dart';
 import 'money_screen.dart';
 import 'notifications_screen.dart' show localized;
 import 'programs.dart';
+import 'sass_collectors.dart';
 import 'profile.dart';
 
 Row_ _map(dynamic r) => Map<String, dynamic>.from(r as Map);
@@ -498,6 +499,13 @@ class _DeskTab extends ConsumerWidget {
                         }));
                   },
                 ),
+                if (c['kind'] == 'sass')
+                  TextButton.icon(
+                    icon: const Icon(Icons.group_add),
+                    label: Text(t.collectors),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => SassCollectorsScreen(c['id'] as String))),
+                  ),
                 TextButton.icon(
                   icon: const Icon(Icons.lock),
                   label: Text(t.closeCampaign),

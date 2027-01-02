@@ -2217,6 +2217,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Programme annuel'**
   String get program;
+
+  /// No description provided for @mySass.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes sass à collecter'**
+  String get mySass;
+
+  /// No description provided for @sendNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer une notification'**
+  String get sendNotice;
+
+  /// No description provided for @onlyUnpaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seulement ceux qui n\'ont pas fini de payer'**
+  String get onlyUnpaid;
+
+  /// No description provided for @handToTreasurer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre au trésorier'**
+  String get handToTreasurer;
+
+  /// No description provided for @noticeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé à {count} personne(s)'**
+  String noticeSent(int count);
+
+  /// No description provided for @noCollector.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans collecteur (trésorier)'**
+  String get noCollector;
 }
 
 class _AppLocalizationsDelegate

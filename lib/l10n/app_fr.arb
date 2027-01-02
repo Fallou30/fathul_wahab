@@ -467,5 +467,12 @@
   "dateUnknown": "Date à confirmer",
   "removeDate": "Retirer la date",
   "amountByCategory": "Montant par catégorie",
-  "program": "Programme annuel"
+  "program": "Programme annuel",
+  "mySass": "Mes sass à collecter",
+  "sendNotice": "Envoyer une notification",
+  "onlyUnpaid": "Seulement ceux qui n'ont pas fini de payer",
+  "handToTreasurer": "Remettre au trésorier",
+  "noticeSent": "Envoyé à {count} personne(s)",
+  "noCollector": "Sans collecteur (trésorier)",
+  "@noticeSent": {"placeholders": {"count": {"type": "int"}}}
 }

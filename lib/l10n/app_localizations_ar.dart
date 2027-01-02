@@ -1102,4 +1102,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get program => 'البرنامج السنوي';
+
+  @override
+  String get mySass => 'مساهمات أجمعها';
+
+  @override
+  String get sendNotice => 'إرسال إشعار';
+
+  @override
+  String get onlyUnpaid => 'فقط من لم يكمل الدفع';
+
+  @override
+  String get handToTreasurer => 'تسليم إلى أمين المال';
+
+  @override
+  String noticeSent(int count) {
+    return 'أُرسل إلى $count';
+  }
+
+  @override
+  String get noCollector => 'بدون جامع (أمين المال)';
 }

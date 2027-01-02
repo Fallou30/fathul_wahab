@@ -47,6 +47,7 @@ String notificationText(BuildContext context, Map<String, dynamic> n) {
     'payment_declared' => '${t.nPaymentDeclared} : ${localized(data, 'title', lang)}',
     'payment_confirmed' => '${t.nPaymentConfirmed} : ${localized(data, 'title', lang)}',
     'payment_rejected' => '${t.nPaymentRejected} : ${localized(data, 'title', lang)}',
+    'sass_message' => localized(data, 'title', lang),
     'campaign' => '${t.nCampaign} : ${localized(data, 'title', lang)}',
     'approval' => '${t.annToApprove} : ${localized(data, 'title', lang)}',
     'rejected' => '${t.annRejected} : ${localized(data, 'title', lang)}',

@@ -373,5 +373,11 @@
   "dateUnknown": "Bis bi xamagunu ko",
   "removeDate": "Dindi bis bi",
   "amountByCategory": "Xaalis ci kategori bu nekk",
-  "program": "Porogaraamu at mi"
+  "program": "Porogaraamu at mi",
+  "mySass": "Sass yi ma wara dajale",
+  "sendNotice": "Yónnee yégle",
+  "onlyUnpaid": "Ñi ñu des fey rekk",
+  "handToTreasurer": "Jox trésorier bi",
+  "noticeSent": "Yónnee nañu ko {count} nit",
+  "noCollector": "Amul collecteur (trésorier)"
 }

@@ -373,5 +373,11 @@
   "dateUnknown": "التاريخ يُحدد لاحقا",
   "removeDate": "إزالة التاريخ",
   "amountByCategory": "مبلغ لكل فئة",
-  "program": "البرنامج السنوي"
+  "program": "البرنامج السنوي",
+  "mySass": "مساهمات أجمعها",
+  "sendNotice": "إرسال إشعار",
+  "onlyUnpaid": "فقط من لم يكمل الدفع",
+  "handToTreasurer": "تسليم إلى أمين المال",
+  "noticeSent": "أُرسل إلى {count}",
+  "noCollector": "بدون جامع (أمين المال)"
 }

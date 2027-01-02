@@ -1107,4 +1107,24 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get program => 'Porogaraamu at mi';
+
+  @override
+  String get mySass => 'Sass yi ma wara dajale';
+
+  @override
+  String get sendNotice => 'Yónnee yégle';
+
+  @override
+  String get onlyUnpaid => 'Ñi ñu des fey rekk';
+
+  @override
+  String get handToTreasurer => 'Jox trésorier bi';
+
+  @override
+  String noticeSent(int count) {
+    return 'Yónnee nañu ko $count nit';
+  }
+
+  @override
+  String get noCollector => 'Amul collecteur (trésorier)';
 }
