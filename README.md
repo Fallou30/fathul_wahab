@@ -86,7 +86,8 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Plusieurs propositions de planning à comparer avant publication
 - 🧪 Reporter (l'hôte, les présences et le paiement suivent) ou annuler un dahira (les hôtes sont décalés)
 - 🧪 Export PDF du planning ; notifications de plus de 90 jours effacées ; planning d'une année terminée effaçable
-- ⬜ À décider : durée de conservation des anciennes annonces, publications et audios
+- 🧪 Annonces (avec leurs audios et fichiers) et publications périmées effacées après un an (`0031`) ;
+  publications sans date de fin, paiements et collectes conservés
 
 ### Phases suivantes (⬜)
 5. Discussions et sondages
@@ -113,7 +114,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ## 3. Installation
 
 ### Supabase
-1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0030`.
+1. SQL Editor : exécuter dans l'ordre, une seule fois, les fichiers `supabase/migrations/0001` à `0031`.
    Après une mise à jour du projet, exécuter seulement les nouveaux fichiers, **avant** d'installer la nouvelle version.
 2. Puis `supabase/cron.sql`, `supabase/voix_storage.sql` et `supabase/pieces_storage.sql`,
    `supabase/photos_storage.sql` et `supabase/publications_storage.sql`.

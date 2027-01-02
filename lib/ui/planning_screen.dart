@@ -10,11 +10,25 @@ import 'profile.dart';
 
 typedef Rows = List<Map<String, dynamic>>;
 
+/// Retire du stockage les fichiers des contenus effacés. La liste est vide pour les non-admins.
+Future<void> _emptyTrash() async {
+  final rows = await db.from('file_trash').select().limit(100);
+  for (final row in rows) {
+    final bucket = row['bucket'] as String, path = row['path'] as String;
+    final removed = await db.storage.from(bucket).remove([path]);
+    // Gardé dans la liste si le stockage n'a rien effacé : on réessaiera.
+    if (removed.isNotEmpty) {
+      await db.from('file_trash').delete().eq('bucket', bucket).eq('path', path);
+    }
+  }
+}
+
 final planningProvider = FutureProvider.autoDispose.family<Rows, int>((ref, year) async {
   // Complète les prochaines semaines ; un échec n'empêche pas d'afficher le planning.
   try {
     await db.rpc('ensure_planning');
     await db.rpc('tidy');
+    await _emptyTrash();
   } catch (e) {
     debugPrint('$e');
   }
