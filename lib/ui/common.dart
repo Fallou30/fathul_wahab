@@ -37,7 +37,6 @@ class Loaded<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => value.when(
-        skipError: true,
         skipLoadingOnReload: true,
         // Une mise à jour ratée laisse l'ancienne liste à l'écran.
         skipError: true,
