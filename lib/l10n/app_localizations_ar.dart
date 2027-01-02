@@ -1161,4 +1161,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportPdf => 'تصدير PDF';
+
+  @override
+  String get aboutDahira => 'الدائرة';
+
+  @override
+  String get qadrChoose => 'اختر أول يوم من رمضان';
+
+  @override
+  String qadrNight(String d, String f, String n) {
+    return 'ليلة الخميس $d إلى الجمعة $f (الليلة $n)';
+  }
 }

@@ -392,5 +392,21 @@
   "proposal": "اقتراح",
   "postpone": "تأجيل الداهيرة",
   "cancelDahira": "إلغاء الداهيرة",
-  "exportPdf": "تصدير PDF"
+  "exportPdf": "تصدير PDF",
+  "aboutDahira": "الدائرة",
+  "qadrChoose": "اختر أول يوم من رمضان",
+  "qadrNight": "ليلة الخميس {d} إلى الجمعة {f} (الليلة {n})",
+  "@qadrNight": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -392,5 +392,21 @@
   "proposal": "Proposition",
   "postpone": "Dëbal dahira ji",
   "cancelDahira": "Fomm dahira ji",
-  "exportPdf": "Génne ci PDF"
+  "exportPdf": "Génne ci PDF",
+  "aboutDahira": "Daayira ji",
+  "qadrChoose": "Tànnal bis bu njëkk bi ci koor",
+  "qadrNight": "Guddig alxames {d} jàpp àjjuma {f} (guddi {n})",
+  "@qadrNight": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

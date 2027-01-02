@@ -95,6 +95,11 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Annonces, publications et réponses en attente visibles avec une horloge, envoyées au retour du réseau
 - ⬜ Horloge sur les autres actions (paiements, tâches, présences) ; connexion et mot de passe exigent le réseau
 
+### Page « Le dahira » (`0033`)
+- 🧪 Présentation et albums (photos, vidéos, audios avec légende), modifiables par les admins
+- 🧪 Laylatoul Qadr : tableau de Cheikh Ahmadou Bamba et calcul de la nuit, sans réseau
+- ⬜ Traductions arabe et wolof du texte
+
 ### Phases suivantes (⬜)
 5. Discussions et sondages
 6. Pilote puis version 1.0

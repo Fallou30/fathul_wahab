@@ -6,6 +6,7 @@ import '../data.dart';
 import '../dates.dart';
 import 'announcements_screen.dart';
 import 'attendance_screen.dart';
+import 'about.dart';
 import 'common.dart';
 import 'money_screen.dart';
 import 'notification_prefs.dart';
@@ -118,6 +119,7 @@ class HomeTab extends ConsumerWidget {
                       ),
                     ),
                 ],
+                const AboutTile(),
                 const Publications(),
                 if (mine.isNotEmpty) ...[
                   const SizedBox(height: 16),

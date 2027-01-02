@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'about.dart';
 import 'common.dart';
 import 'publications.dart';
 
@@ -23,6 +24,7 @@ class WelcomeScreen extends StatelessWidget {
           FilledButton(onPressed: () => context.go('/signup'), child: Text(t.requestMembership)),
           const SizedBox(height: 8),
           OutlinedButton(onPressed: () => context.go('/login'), child: Text(t.signIn)),
+          const AboutTile(),
           const Publications(),
         ]),
       ),

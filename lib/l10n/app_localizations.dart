@@ -2331,6 +2331,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Exporter en PDF'**
   String get exportPdf;
+
+  /// No description provided for @aboutDahira.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le dahira'**
+  String get aboutDahira;
+
+  /// No description provided for @qadrChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le 1er jour du Ramadan'**
+  String get qadrChoose;
+
+  /// No description provided for @qadrNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit du jeudi {d} au vendredi {f} ({n}e nuit)'**
+  String qadrNight(String d, String f, String n);
 }
 
 class _AppLocalizationsDelegate

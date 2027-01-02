@@ -474,7 +474,13 @@
   "handToTreasurer": "Remettre au trésorier",
   "noticeSent": "Envoyé à {count} personne(s)",
   "noCollector": "Sans collecteur (trésorier)",
-  "@noticeSent": {"placeholders": {"count": {"type": "int"}}},
+  "@noticeSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "solicit": "Solliciter des diayanté",
   "eachMember": "Montant par membre",
   "totalGoal": "Objectif total",
@@ -487,5 +493,21 @@
   "proposal": "Proposition",
   "postpone": "Reporter ce dahira",
   "cancelDahira": "Annuler ce dahira",
-  "exportPdf": "Exporter en PDF"
+  "exportPdf": "Exporter en PDF",
+  "aboutDahira": "Le dahira",
+  "qadrChoose": "Choisir le 1er jour du Ramadan",
+  "qadrNight": "Nuit du jeudi {d} au vendredi {f} ({n}e nuit)",
+  "@qadrNight": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      },
+      "f": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

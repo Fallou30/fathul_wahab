@@ -1172,4 +1172,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exportPdf => 'Exporter en PDF';
+
+  @override
+  String get aboutDahira => 'Le dahira';
+
+  @override
+  String get qadrChoose => 'Choisir le 1er jour du Ramadan';
+
+  @override
+  String qadrNight(String d, String f, String n) {
+    return 'Nuit du jeudi $d au vendredi $f (${n}e nuit)';
+  }
 }

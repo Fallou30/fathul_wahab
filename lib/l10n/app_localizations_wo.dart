@@ -1166,4 +1166,15 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get exportPdf => 'Génne ci PDF';
+
+  @override
+  String get aboutDahira => 'Daayira ji';
+
+  @override
+  String get qadrChoose => 'Tànnal bis bu njëkk bi ci koor';
+
+  @override
+  String qadrNight(String d, String f, String n) {
+    return 'Guddig alxames $d jàpp àjjuma $f (guddi $n)';
+  }
 }
