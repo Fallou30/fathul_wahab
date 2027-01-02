@@ -8,6 +8,7 @@ import '../dates.dart';
 import 'announcements_screen.dart';
 import 'categories.dart';
 import 'commissions_screen.dart';
+import 'cash_export.dart';
 import 'common.dart';
 import 'members_screen.dart';
 import 'method_icon.dart';
@@ -362,6 +363,14 @@ class _DeskTab extends ConsumerWidget {
       if (totals != null)
         Card(
           child: ListTile(
+            trailing: (me?.isSuperAdmin ?? false) ||
+                    (me?.has('treasurer') ?? false) ||
+                    (me?.has('auditor') ?? false)
+                ? IconButton(
+                    tooltip: 'PDF',
+                    icon: const Icon(Icons.picture_as_pdf),
+                    onPressed: () => guard(context, exportCash))
+                : null,
             title: Text(
                 '${t.balance} : ${francs((totals['collected'] as num) - (totals['spent'] as num))}'),
             subtitle: Text('${t.collected} : ${francs(totals['collected'])} · '

@@ -233,6 +233,8 @@ class _PostCard extends StatelessWidget {
           ),
         if (path != null && !mime.startsWith('image/'))
           Align(alignment: AlignmentDirectional.centerStart, child: SaveButton('posts', path)),
+        if (post['_pending'] == true)
+          const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.schedule, size: 16)),
         if (text.isNotEmpty)
           Padding(
             padding: const EdgeInsets.all(12),

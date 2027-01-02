@@ -182,6 +182,7 @@ class AnnouncementsTab extends ConsumerWidget {
                         if (audience != null)
                           Text(audience, style: Theme.of(context).textTheme.labelMedium),
                         Text(localized(a, 'body', lang)),
+                        if (a['_pending'] == true) const Icon(Icons.schedule, size: 16),
                         if (linkPattern.firstMatch(localized(a, 'body', lang))?[0] case final link?)
                           LinkPreviewCard(secureLink(link)),
                         if (a['attachment_path'] != null)

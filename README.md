@@ -37,7 +37,8 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Collectes (sass, adiya, projet) avec objectif, montant par membre, échéance et destinataires
 - 🧪 Caisse : vérification des envois, versements du collecteur, dépenses, solde, annulation avec motif
 - 🧪 Le bureau du dahira (membres et fonctions), nommé par le super admin
-- ⬜ Verrouillage par empreinte, export de la caisse
+- 🧪 Export PDF de la caisse (trésorier, commissaire aux comptes, super admin)
+- ⬜ Verrouillage par empreinte
 
 ### Ajustements après essais
 - 🧪 Jour du dahira réglable ; présences et « Payer » proposés ce jour-là seulement
@@ -88,6 +89,11 @@ Flutter, Supabase, Firebase Cloud Messaging.
 - 🧪 Export PDF du planning ; notifications de plus de 90 jours effacées ; planning d'une année terminée effaçable
 - 🧪 Annonces (avec leurs audios et fichiers) et publications périmées effacées après un an (`0031`) ;
   publications sans date de fin, paiements et collectes conservés
+
+### Hors connexion : règle
+- 🧪 Pas d'écran d'erreur faute de réseau ; les données gardées restent, sinon l'écran attend en silence
+- 🧪 Annonces, publications et réponses en attente visibles avec une horloge, envoyées au retour du réseau
+- ⬜ Horloge sur les autres actions (paiements, tâches, présences) ; connexion et mot de passe exigent le réseau
 
 ### Phases suivantes (⬜)
 5. Discussions et sondages

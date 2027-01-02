@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,21 +37,25 @@ class Loaded<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => value.when(
+        skipError: true,
+        skipLoadingOnReload: true,
         // Une mise à jour ratée laisse l'ancienne liste à l'écran.
         skipError: true,
         data: builder,
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(isNetworkError(e) ? context.t.checkConnection : context.t.error,
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton(onPressed: onRetry, child: Text(context.t.refresh)),
-            ]),
-          ),
-        ),
+        // Sans réseau : rien d'alarmant, on réessaie tout seul.
+        error: (e, _) => isNetworkError(e)
+            ? _Later(onRetry)
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(context.t.error, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    FilledButton(onPressed: onRetry, child: Text(context.t.refresh)),
+                  ]),
+                ),
+              ),
       );
 }
 
@@ -82,3 +88,30 @@ Future<bool> confirm(BuildContext context, String action) async =>
               ],
             )) ??
     false;
+
+class _Later extends StatefulWidget {
+  const _Later(this.retry);
+  final VoidCallback retry;
+
+  @override
+  State<_Later> createState() => _LaterState();
+}
+
+class _LaterState extends State<_Later> {
+  late final Timer timer = Timer.periodic(const Duration(seconds: 10), (_) => widget.retry());
+
+  @override
+  void initState() {
+    super.initState();
+    timer.isActive;
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}

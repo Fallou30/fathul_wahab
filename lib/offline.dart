@@ -77,14 +77,15 @@ class OfflineClient extends http.BaseClient {
       '/rpc/planning', '/rpc/member_directory', '/rpc/my_cell_members',
       '/rpc/cell_names', '/rpc/get_hosting', '/rpc/attendance_members',
       '/rpc/my_weekly', '/rpc/campaign_summary', '/rpc/thursday_list', '/rpc/money_totals',
-      '/rpc/collector_list',
+      '/rpc/collector_list', '/rpc/dahira_today', '/rpc/my_obligations',
+      '/rpc/my_sass_collectors', '/rpc/my_sass_members', '/rpc/count_targets',
     ];
     final read = rest && (method == 'GET' || readRpc.any(path.endsWith));
     // Tout le reste (connexion, liens de fichiers...) exige le réseau.
     final write = !read &&
         (rest || upload || erase) &&
         // Jamais différés : il faut la réponse du serveur.
-        !const ['generate_planning', 'register_device', 'delete_my_account', 'delete_member']
+        !const ['generate_planning', 'ensure_planning', 'tidy', 'register_device', 'delete_my_account', 'delete_member']
             .any((f) => path.endsWith('/rpc/$f'));
     if (!read && !write) return _inner.send(request);
 
@@ -123,6 +124,10 @@ class OfflineClient extends http.BaseClient {
             await p.setString(key, response.body);
           } catch (_) {} // Cache plein : la lecture en ligne reste valable.
         }
+        if (read && response.statusCode < 300) {
+          return _reply(request, response.statusCode,
+              utf8.encode(await _withPending(p, request.url, response.body)), response.headers);
+        }
         return _reply(request, response.statusCode, response.bodyBytes, response.headers);
       } catch (e) {
         if (e is! http.ClientException && e is! TimeoutException) rethrow;
@@ -130,8 +135,10 @@ class OfflineClient extends http.BaseClient {
         offlineState.changed();
         if (read) {
           final cached = p.getString(key);
-          if (cached == null) rethrow;
-          return _reply(request, 200, utf8.encode(cached));
+          // Jamais consulté : une liste vide plutôt qu'une erreur.
+          if (cached == null && (headers['accept'] ?? '').contains('pgrst.object')) rethrow;
+          return _reply(
+              request, 200, utf8.encode(await _withPending(p, request.url, cached ?? '[]')));
         }
       }
     }
@@ -151,6 +158,43 @@ class OfflineClient extends http.BaseClient {
     if (upload) return _reply(request, 200, utf8.encode('{"Key":"attente","Id":"attente"}'));
     if (erase) return _reply(request, 200, utf8.encode('[]'));
     return _reply(request, method == 'POST' ? 201 : 204, const []);
+  }
+
+  /// Ajoute aux listes ce qui attend d'être envoyé, marqué « _pending » (icône horloge).
+  Future<String> _withPending(SharedPreferences p, Uri url, String body) async {
+    final table = url.pathSegments.last;
+    if (table != 'announcements' && table != 'posts') return body;
+    final queue = (await _queue(p)).where((e) => e['u'] == _user && e['m'] == 'POST').toList();
+    if (queue.isEmpty) return body;
+    final rows = jsonDecode(body);
+    if (rows is! List) return body;
+    for (final e in queue) {
+      final target = Uri.parse(e['url'] as String).pathSegments.last;
+      if (e['b'] == null || (target != table && target != 'event_responses')) continue;
+      final data = jsonDecode(utf8.decode(base64Decode(e['b'] as String)));
+      if (data is! Map) continue;
+      if (target == table) {
+        rows.insert(0, {
+          ...data,
+          // Le fichier n'est pas encore en ligne : pas d'aperçu cassé.
+          'file_path': null,
+          'attachment_path': null,
+          'author_id': _user,
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+          '_pending': true,
+        });
+      } else if (table == 'announcements') {
+        for (final row in rows) {
+          if (row['id'] != data['announcement_id']) continue;
+          final answers = List.of((row['event_responses'] ?? []) as List)
+            ..removeWhere((r) => r['member_id'] == data['member_id'])
+            ..add(data);
+          row['event_responses'] = answers;
+          row['_pending'] = true;
+        }
+      }
+    }
+    return jsonEncode(rows);
   }
 
   http.StreamedResponse _reply(http.BaseRequest request, int status, List<int> body,
