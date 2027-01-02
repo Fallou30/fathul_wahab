@@ -14,6 +14,7 @@ import 'pdf_thumb.dart';
 import 'post_composer.dart';
 import 'save_button.dart';
 import 'viewer.dart';
+import 'voice.dart';
 import 'voice_draft.dart';
 
 typedef _Row = Map<String, dynamic>;
@@ -66,6 +67,7 @@ class Publications extends ConsumerWidget {
     final heading = Theme.of(context).textTheme.titleMedium;
 
     Future<void> remove(String table, Object id, [String? path]) async {
+      if (!await confirm(context, t.delete) || !context.mounted) return;
       await guard(context, () async {
         if (path != null) await db.storage.from('posts').remove([path]);
         await db.from(table).delete().eq('id', id);
@@ -119,7 +121,7 @@ class Publications extends ConsumerWidget {
               onEdit: posts && (manages || p['author_id'] == me?.id)
                   ? () => compose(post: p)
                   : null,
-              onDelete: manages || (posts && p['author_id'] == me?.id)
+              onDelete: isAdmin(me) || (me != null && p['author_id'] == me.id)
                   ? () => remove('posts', p['id'] as Object, p['file_path'] as String?)
                   : null),
       ],
