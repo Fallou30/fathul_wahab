@@ -12,6 +12,7 @@ import '../dates.dart';
 import 'collection_screen.dart';
 import 'common.dart';
 import 'method_icon.dart';
+import 'voice.dart';
 import 'sass_collectors.dart';
 
 typedef Row_ = Map<String, dynamic>;
@@ -231,6 +232,8 @@ class MoneyScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(12),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(c['title'] as String, style: title),
+                      VoiceButtons('campaign:${c['id']}',
+                          canRecord: me != null && (me.has('treasurer') || isAdmin(me))),
                       if ((c['details'] as String).isNotEmpty) Text(c['details'] as String),
                       if (c['due'] != null)
                         Text(formatDay(DateTime.parse(c['due'] as String), lang)),

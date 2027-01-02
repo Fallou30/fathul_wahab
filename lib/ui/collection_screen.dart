@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data.dart';
 import '../dates.dart';
@@ -11,6 +12,8 @@ import 'common.dart';
 import 'members_screen.dart';
 import 'method_icon.dart';
 import 'money_screen.dart';
+import 'voice.dart';
+import 'voice_draft.dart';
 import 'notifications_screen.dart' show localized;
 import 'programs.dart';
 import 'sass_collectors.dart';
@@ -499,6 +502,7 @@ class _DeskTab extends ConsumerWidget {
                         }));
                   },
                 ),
+                VoiceButtons('campaign:${c['id']}', canRecord: treasurer || (me != null && isAdmin(me))),
                 if (c['kind'] == 'sass')
                   TextButton.icon(
                     icon: const Icon(Icons.group_add),
@@ -641,6 +645,7 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   DateTime? due;
   bool busy = false;
   String program = '';
+  Draft? voice;
   bool byCategory = false;
   final shares = <String, TextEditingController>{};
 
@@ -650,6 +655,37 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> newCategory() async {
+    final name = await askText(context, context.t.name);
+    if (name == null || name.length < 2 || !mounted) return;
+    String? id;
+    await guard(context, () async {
+      id = (await db.from('categories').insert({'name': name}).select('id').single())['id']
+          as String;
+    });
+    ref.invalidate(categoriesProvider);
+    if (id != null && mounted) await chooseMembers(id!, <String>{});
+  }
+
+  Future<void> chooseMembers(String category, Set<String> current) async {
+    final people = await ref.read(directoryProvider.future);
+    if (!mounted) return;
+    final chosen = await showDialog<Set<String>>(
+        context: context, builder: (_) => PickMembers(people, current));
+    if (chosen == null || !mounted) return;
+    await guard(context, () async {
+      final added = chosen.difference(current);
+      if (added.isNotEmpty) {
+        await db.from('category_members').insert(
+            [for (final m in added) {'category_id': category, 'member_id': m}]);
+      }
+      for (final m in current.difference(chosen)) {
+        await db.from('category_members').delete().eq('category_id', category).eq('member_id', m);
+      }
+    });
+    ref.invalidate(categoriesProvider);
   }
 
   Future<void> save() async {
@@ -667,32 +703,46 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
     }
     setState(() => busy = true);
     final parts = audience.split(':');
-    final ok = await guard(
-        context,
-        () => split
-            ? db.rpc('create_category_sass', params: {
+    final ok = await guard(context, () async {
+      final String id = split
+            ? await db.rpc('create_category_sass', params: {
                 'p_title': title.text.trim(),
                 'p_details': details.text.trim(),
-                'p_purpose': purpose,
-                'p_beneficiary': beneficiary.text.trim(),
+                'p_purpose': program.isEmpty ? purpose : 'event',
+                'p_beneficiary': program.isEmpty ? beneficiary.text.trim() : '',
                 'p_due': due == null ? null : isoDay(due!),
                 'p_program': program.isEmpty ? null : program,
                 'p_sex': sex.isEmpty ? null : sex,
                 'p_shares': totals,
               })
-            : db.from('campaigns').insert({
+            as String
+            : (await db.from('campaigns').insert({
               'program_id': program.isEmpty ? null : program,
               'title': title.text.trim(),
               'details': details.text.trim(),
               'kind': kind,
-              'purpose': purpose,
+              'purpose': program.isEmpty ? purpose : 'event',
               'gender': sex.isEmpty ? null : sex,
               'amount': kind == 'sass' ? each : null,
               'goal': int.tryParse(goal.text),
-              'beneficiary': beneficiary.text.trim(),
+              'beneficiary': program.isEmpty ? beneficiary.text.trim() : '',
               'due': due == null ? null : isoDay(due!),
               if (audience.isNotEmpty) parts.first: parts.last,
-            }));
+            }).select('id').single())['id'] as String;
+      final clip = voice;
+      if (clip == null) return;
+      // La collecte existe déjà : un vocal qui échoue se réenregistre depuis sa carte.
+      try {
+        final me = db.auth.currentUser!.id;
+        final path = '$me/${DateTime.now().microsecondsSinceEpoch}.${clip.extension}';
+        await db.storage.from('voices').uploadBinary(path, clip.bytes,
+            fileOptions: FileOptions(contentType: audioMime(clip.extension)));
+        await db.from('voice_clips').upsert({'key': 'campaign:$id', 'path': path, 'author_id': me});
+        ref.invalidate(clipsProvider);
+      } catch (e) {
+        debugPrint('$e');
+      }
+    });
     if (!mounted) return;
     setState(() => busy = false);
     if (ok) Navigator.pop(context);
@@ -712,15 +762,19 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
       ]);
 
     Widget number(TextEditingController c, String label) => TextField(
+        key: ObjectKey(c),
         controller: c,
         keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        inputFormatters: [DigitsFormatter()],
         decoration: InputDecoration(labelText: label));
 
     return Scaffold(
       appBar: AppBar(title: Text(t.newCampaign)),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        TextField(controller: title, decoration: InputDecoration(labelText: t.title)),
+        TextField(
+            controller: title,
+            readOnly: program.isNotEmpty,
+            decoration: InputDecoration(labelText: t.title)),
         TextField(
             controller: details,
             minLines: 2,
@@ -743,25 +797,39 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               onChanged: (v) => setState(() => byCategory = v)),
           if (!byCategory)
             number(amount, t.amount)
-          else
+          else ...[
+            if (ref.watch(categoriesProvider).hasError)
+              Text('${ref.watch(categoriesProvider).error}'),
             for (final c in ref.watch(categoriesProvider).valueOrNull ?? const <MemberCategory>[])
-              Builder(builder: (_) {
+              Builder(key: ValueKey(c.id), builder: (_) {
                 final field = shares.putIfAbsent(c.id, TextEditingController.new);
                 final total = int.tryParse(field.text) ?? 0;
                 final count = c.members.length;
-                return TextField(
-                  controller: field,
-                  enabled: count > 0,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: '${c.name} ($count)',
-                    // Aperçu de la part ; le filtre par sexe est appliqué à la publication.
-                    helperText: total > 0 && count > 0 ? '≈ ${francs((total / count).ceil())}' : null,
+                return Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: field,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [DigitsFormatter()],
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: '${c.name} ($count)',
+                        helperText:
+                            total > 0 && count > 0 ? '≈ ${francs((total / count).ceil())}' : null,
+                      ),
+                    ),
                   ),
-                );
+                  IconButton(
+                      tooltip: t.members,
+                      icon: const Icon(Icons.group_add),
+                      onPressed: () => chooseMembers(c.id, c.members)),
+                ]);
               }),
+            TextButton.icon(
+                icon: const Icon(Icons.add),
+                label: Text(t.newCategory),
+                onPressed: newCategory),
+          ],
         ],
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
@@ -778,12 +846,11 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
             final chosen = (ref.read(programsProvider).valueOrNull ?? const [])
                 .where((p) => p['id'] == v)
                 .firstOrNull;
-            if (chosen != null && title.text.trim().isEmpty) {
-              title.text = localized(chosen, 'name', lang);
-            }
+            title.text = chosen == null ? '' : localized(chosen, 'name', lang);
           }),
         ),
         const SizedBox(height: 12),
+        if (program.isEmpty)
         DropdownButtonFormField<String>(
           initialValue: purpose,
           decoration: InputDecoration(labelText: t.purpose),
@@ -795,6 +862,7 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
           onChanged: (v) => setState(() => purpose = v!),
         ),
         if (!(kind == 'sass' && byCategory)) number(goal, t.goal),
+        if (program.isEmpty)
         TextField(
             controller: beneficiary,
             decoration: InputDecoration(labelText: t.beneficiary)),
@@ -835,6 +903,8 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
             if (chosen != null && mounted) setState(() => due = chosen);
           },
         ),
+        const SizedBox(height: 12),
+        VoiceDraft(value: voice, onChanged: (v) => setState(() => voice = v)),
         const SizedBox(height: 24),
         FilledButton(onPressed: busy ? null : save, child: Text(t.publish)),
       ]),
@@ -956,5 +1026,22 @@ class _MoneySettingsScreenState extends ConsumerState<MoneySettingsScreen> {
         },
       ),
     );
+  }
+}
+
+/// Chiffres seulement. Accepte aussi la rangée d'un clavier AZERTY sans Majuscule
+/// et les chiffres arabes, que le filtre simple effaçait sans rien dire.
+class DigitsFormatter extends TextInputFormatter {
+  static const _other = ['à0٠', '&1١', 'é2٢', '"3٣', "'4٤", '(5٥', '-6٦', 'è7٧', '_8٨', 'ç9٩'];
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final digits = newValue.text.split('').map((ch) {
+      if ('0123456789'.contains(ch)) return ch;
+      final i = _other.indexWhere((group) => group.contains(ch));
+      return i < 0 ? '' : '$i';
+    }).join();
+    return TextEditingValue(
+        text: digits, selection: TextSelection.collapsed(offset: digits.length));
   }
 }
