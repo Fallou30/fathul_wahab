@@ -290,10 +290,10 @@ class _PostComposerState extends State<PostComposer> {
         final old = post['file_path'] as String?;
         final bytes = await upload!.readAsBytes();
         await keepFile('posts', path, bytes);
-        await db.from('posts').update({'file_path': path, 'file_name': upload.name}).eq('id', id);
+        await db.from('posts').update({'file_path': path, 'file_name': upload!.name}).eq('id', id);
         try {
           await db.storage.from('posts').uploadBinary(path, bytes,
-              fileOptions: FileOptions(contentType: postMimes[extensionOf(upload.name)]));
+              fileOptions: FileOptions(contentType: postMimes[extensionOf(upload!.name)]));
         } catch (_) {
           await db
               .from('posts')
