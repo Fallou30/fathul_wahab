@@ -509,5 +509,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "captionLabel": "Légende",
+  "captionHint": "Ajouter une légende (deux appuis)",
+  "moveUp": "Monter",
+  "moveDown": "Descendre"
 }

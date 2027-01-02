@@ -2349,6 +2349,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nuit du jeudi {d} au vendredi {f} ({n}e nuit)'**
   String qadrNight(String d, String f, String n);
+
+  /// No description provided for @captionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légende'**
+  String get captionLabel;
+
+  /// No description provided for @captionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une légende (deux appuis)'**
+  String get captionHint;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monter'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Descendre'**
+  String get moveDown;
 }
 
 class _AppLocalizationsDelegate

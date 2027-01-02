@@ -408,5 +408,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "captionLabel": "التعليق",
+  "captionHint": "أضف تعليقًا (نقرتان)",
+  "moveUp": "إلى الأعلى",
+  "moveDown": "إلى الأسفل"
 }

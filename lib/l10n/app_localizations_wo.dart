@@ -1177,4 +1177,16 @@ class AppLocalizationsWo extends AppLocalizations {
   String qadrNight(String d, String f, String n) {
     return 'Guddig alxames $d jàpp àjjuma $f (guddi $n)';
   }
+
+  @override
+  String get captionLabel => 'Tekki nataal bi';
+
+  @override
+  String get captionHint => 'Bësal ñaari yoon ngir bind';
+
+  @override
+  String get moveUp => 'Yéegal';
+
+  @override
+  String get moveDown => 'Wàcceel';
 }

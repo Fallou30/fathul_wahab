@@ -1172,4 +1172,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String qadrNight(String d, String f, String n) {
     return 'ليلة الخميس $d إلى الجمعة $f (الليلة $n)';
   }
+
+  @override
+  String get captionLabel => 'التعليق';
+
+  @override
+  String get captionHint => 'أضف تعليقًا (نقرتان)';
+
+  @override
+  String get moveUp => 'إلى الأعلى';
+
+  @override
+  String get moveDown => 'إلى الأسفل';
 }

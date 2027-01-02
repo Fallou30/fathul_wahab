@@ -98,6 +98,7 @@ Flutter, Supabase, Firebase Cloud Messaging.
 ### Page « Le dahira » (`0033`)
 - 🧪 Présentation et albums (photos, vidéos, audios avec légende), modifiables par les admins
 - 🧪 Laylatoul Qadr : tableau de Cheikh Ahmadou Bamba et calcul de la nuit, sans réseau
+- 🧪 Sections déplaçables, médias en haut ou en bas, légendes par double appui (`0034`)
 - ⬜ Traductions arabe et wolof du texte
 
 ### Phases suivantes (⬜)

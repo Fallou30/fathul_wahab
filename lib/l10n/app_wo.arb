@@ -408,5 +408,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "captionLabel": "Tekki nataal bi",
+  "captionHint": "Bësal ñaari yoon ngir bind",
+  "moveUp": "Yéegal",
+  "moveDown": "Wàcceel"
 }

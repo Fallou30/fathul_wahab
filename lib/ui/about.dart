@@ -93,9 +93,29 @@ class AboutScreen extends ConsumerWidget {
           'section_id': section,
           'path': path,
           'name': file.name,
-          'caption': file.name.split('.').first,
+          'caption': '',
         });
       });
+    }
+
+    Future<void> caption(Map<String, dynamic> m) async {
+      final text = TextEditingController(text: m['caption'] as String);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: TextField(
+              controller: text,
+              autofocus: true,
+              maxLines: 3,
+              minLines: 1,
+              decoration: InputDecoration(labelText: t.captionLabel)),
+          actions: [FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.publish))],
+        ),
+      );
+      if (ok != true) return;
+      await run(() => db
+          .from('about_media')
+          .update({'caption': text.text.trim()}).eq('id', m['id'] as String));
     }
 
     Widget media(Map<String, dynamic> m) {
@@ -109,9 +129,18 @@ class AboutScreen extends ConsumerWidget {
           InkWell(
               onTap: () => openMedia(context, 'about', path, name),
               child: Image.memory(bytes, height: 220, width: double.infinity, fit: BoxFit.contain)),
+        if (admin || !image || (m['caption'] as String).isNotEmpty)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(m['caption'] as String),
+          // Deux appuis sur la légende pour la modifier (admins).
+          title: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: admin ? () => caption(m) : null,
+            child: (m['caption'] as String).isNotEmpty
+                ? Text(m['caption'] as String)
+                : Text(admin ? t.captionHint : '',
+                    style: TextStyle(color: Theme.of(context).hintColor)),
+          ),
           leading: image
               ? null
               : audio
@@ -127,7 +156,16 @@ class AboutScreen extends ConsumerWidget {
           onTap: image || audio ? null : () => openMedia(context, 'about', path, name),
           trailing: !admin
               ? null
-              : IconButton(
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                      tooltip: m['top'] == true ? t.moveDown : t.moveUp,
+                      icon: Icon(m['top'] == true
+                          ? Icons.vertical_align_bottom
+                          : Icons.vertical_align_top),
+                      onPressed: () => run(() => db
+                          .from('about_media')
+                          .update({'top': m['top'] != true}).eq('id', m['id'] as String))),
+                  IconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {
                     if (!await confirm(context, t.delete)) return;
@@ -136,8 +174,32 @@ class AboutScreen extends ConsumerWidget {
                       await db.from('about_media').delete().eq('id', m['id'] as String);
                     });
                   }),
+                ]),
         ),
       ]);
+    }
+
+    // Monte ou descend une section, puis renumérote.
+    List<Widget> arrows(List<Map<String, dynamic>> all, int i) {
+      Future<void> move(int to) => run(() async {
+            final order = [...all];
+            order.insert(to, order.removeAt(i));
+            for (var n = 0; n < order.length; n++) {
+              await db
+                  .from('about_sections')
+                  .update({'position': (n + 1) * 10}).eq('id', order[n]['id'] as String);
+            }
+          });
+      return [
+        IconButton(
+            tooltip: t.moveUp,
+            icon: const Icon(Icons.arrow_upward),
+            onPressed: i == 0 ? null : () => move(i - 1)),
+        IconButton(
+            tooltip: t.moveDown,
+            icon: const Icon(Icons.arrow_downward),
+            onPressed: i == all.length - 1 ? null : () => move(i + 1)),
+      ];
     }
 
     return Scaffold(
@@ -149,18 +211,25 @@ class AboutScreen extends ConsumerWidget {
         ref.watch(aboutProvider),
         onRetry: () => ref.invalidate(aboutProvider),
         (sections) => ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 88), children: [
-          const QadrCard(),
-          for (final s in sections)
+          for (final (i, s) in sections.indexed)
+            if (s['kind'] == 'qadr') ...[
+              const QadrCard(),
+              if (admin) OverflowBar(children: arrows(sections, i)),
+            ] else
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(s['title'] as String, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
+                  for (final m in s['about_media'] as List)
+                    if (m['top'] == true) media(m as Map<String, dynamic>),
                   Text(s['body'] as String),
-                  for (final m in s['about_media'] as List) media(m as Map<String, dynamic>),
+                  for (final m in s['about_media'] as List)
+                    if (m['top'] != true) media(m as Map<String, dynamic>),
                   if (admin)
                     OverflowBar(children: [
+                      ...arrows(sections, i),
                       IconButton(icon: const Icon(Icons.edit), onPressed: () => edit(s)),
                       IconButton(
                           icon: const Icon(Icons.add_photo_alternate),

@@ -1183,4 +1183,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String qadrNight(String d, String f, String n) {
     return 'Nuit du jeudi $d au vendredi $f (${n}e nuit)';
   }
+
+  @override
+  String get captionLabel => 'Légende';
+
+  @override
+  String get captionHint => 'Ajouter une légende (deux appuis)';
+
+  @override
+  String get moveUp => 'Monter';
+
+  @override
+  String get moveDown => 'Descendre';
 }
