@@ -513,5 +513,6 @@
   "captionLabel": "Légende",
   "captionHint": "Ajouter une légende (deux appuis)",
   "moveUp": "Monter",
-  "moveDown": "Descendre"
+  "moveDown": "Descendre",
+  "seeDues": "Voir mes sass et assignations"
 }

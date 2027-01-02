@@ -1189,4 +1189,7 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get moveDown => 'Wàcceel';
+
+  @override
+  String get seeDues => 'Xool sama sass ak li ñu ma dénk';
 }

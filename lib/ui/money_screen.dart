@@ -137,7 +137,9 @@ class MoneyCard extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.payments),
           title: Text(t.money),
-          subtitle: Text(weeklyStatus(context, weekly)),
+          subtitle: Text(weeklyStatus(context, weekly) == context.t.notPaid
+              ? context.t.seeDues
+              : weeklyStatus(context, weekly)),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => open(const MoneyScreen()),
         ),

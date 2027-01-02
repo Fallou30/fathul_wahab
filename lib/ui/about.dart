@@ -124,12 +124,14 @@ class AboutScreen extends ConsumerWidget {
       final image = const ['jpg', 'jpeg', 'png', 'webp'].contains(extension);
       final audio = const ['mp3', 'm4a', 'ogg', 'opus'].contains(extension);
       final bytes = image ? ref.watch(_imageProvider(path)).valueOrNull : null;
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      final video = !image && !audio;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (video) VideoTile('about', path, name),
         if (bytes != null)
           InkWell(
               onTap: () => openMedia(context, 'about', path, name),
               child: Image.memory(bytes, height: 220, width: double.infinity, fit: BoxFit.contain)),
-        if (admin || !image || (m['caption'] as String).isNotEmpty)
+        if (admin || audio || (m['caption'] as String).isNotEmpty)
         ListTile(
           contentPadding: EdgeInsets.zero,
           // Deux appuis sur la légende pour la modifier (admins).
@@ -137,14 +139,14 @@ class AboutScreen extends ConsumerWidget {
             behavior: HitTestBehavior.opaque,
             onDoubleTap: admin ? () => caption(m) : null,
             child: (m['caption'] as String).isNotEmpty
-                ? Text(m['caption'] as String)
+                ? Text(m['caption'] as String,
+                    textAlign: audio ? TextAlign.start : TextAlign.center)
                 : Text(admin ? t.captionHint : '',
+                    textAlign: audio ? TextAlign.start : TextAlign.center,
                     style: TextStyle(color: Theme.of(context).hintColor)),
           ),
-          leading: image
-              ? null
-              : audio
-                  ? PlayButtons(path, () async => (
+          leading: audio
+              ? PlayButtons(path, () async => (
                         await fileBytes('about', path),
                         switch (extension) {
                           'mp3' => 'audio/mpeg',
@@ -152,8 +154,7 @@ class AboutScreen extends ConsumerWidget {
                           _ => audioMime(extension),
                         }
                       ))
-                  : const Icon(Icons.play_circle, size: 40),
-          onTap: image || audio ? null : () => openMedia(context, 'about', path, name),
+              : null,
           trailing: !admin
               ? null
               : Row(mainAxisSize: MainAxisSize.min, children: [
@@ -220,11 +221,17 @@ class AboutScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(s['title'] as String, style: Theme.of(context).textTheme.titleLarge),
+                  Text(s['title'] as String,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
                   for (final m in s['about_media'] as List)
                     if (m['top'] == true) media(m as Map<String, dynamic>),
-                  Text(s['body'] as String),
+                  // Un texte court est centré ; un long reste à gauche, plus lisible.
+                  Text(s['body'] as String,
+                      textAlign: (s['body'] as String).length <= 120
+                          ? TextAlign.center
+                          : TextAlign.start),
                   for (final m in s['about_media'] as List)
                     if (m['top'] != true) media(m as Map<String, dynamic>),
                   if (admin)

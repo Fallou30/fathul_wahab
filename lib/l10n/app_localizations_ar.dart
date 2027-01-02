@@ -1184,4 +1184,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moveDown => 'إلى الأسفل';
+
+  @override
+  String get seeDues => 'عرض مساهماتي ومهامي';
 }

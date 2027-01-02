@@ -2373,6 +2373,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Descendre'**
   String get moveDown;
+
+  /// No description provided for @seeDues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir mes sass et assignations'**
+  String get seeDues;
 }
 
 class _AppLocalizationsDelegate

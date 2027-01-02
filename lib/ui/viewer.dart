@@ -178,3 +178,116 @@ class _VideoScreenState extends State<_VideoScreen> {
               ),
       ));
 }
+
+/// Vidéo dans la page, comme sur YouTube : image 16:9, bouton lecture, durée, plein écran.
+class VideoTile extends StatefulWidget {
+  const VideoTile(this.bucket, this.path, this.name, {super.key});
+  final String bucket, path, name;
+
+  @override
+  State<VideoTile> createState() => _VideoTileState();
+}
+
+class _VideoTileState extends State<VideoTile> {
+  VideoPlayerController? player;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    try {
+      final uri = await savedUri(widget.bucket, widget.path) ??
+          Uri.parse(await db.storage.from(widget.bucket).createSignedUrl(widget.path, 3600));
+      if (!mounted) return;
+      final next = VideoPlayerController.networkUrl(uri);
+      player = next;
+      await next.initialize();
+      if (mounted) setState(() {});
+    } catch (e) {
+      debugPrint('$e'); // Sans réseau : le cadre reste, un appui réessaie.
+    }
+  }
+
+  @override
+  void dispose() {
+    player?.dispose();
+    super.dispose();
+  }
+
+  void toggle() {
+    final current = player;
+    if (current == null || !current.value.isInitialized) {
+      current?.dispose();
+      player = null;
+      load();
+    } else {
+      current.value.isPlaying ? current.pause() : current.play();
+    }
+  }
+
+  String clock(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final current = player;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ColoredBox(
+            color: Colors.black,
+            child: current == null
+                ? IconButton(
+                    onPressed: toggle,
+                    icon: const Icon(Icons.play_circle, size: 64, color: Colors.white))
+                : ValueListenableBuilder(
+                    valueListenable: current,
+                    builder: (context, value, _) => GestureDetector(
+                      onTap: toggle,
+                      child: Stack(alignment: Alignment.center, children: [
+                        if (value.isInitialized)
+                          AspectRatio(
+                              aspectRatio: value.aspectRatio, child: VideoPlayer(current)),
+                        if (!value.isPlaying)
+                          const Icon(Icons.play_circle, size: 64, color: Colors.white),
+                        if (value.isInitialized) ...[
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: VideoProgressIndicator(current, allowScrubbing: true),
+                          ),
+                          Positioned(
+                            left: 8,
+                            bottom: 12,
+                            child: Text(clock(value.duration),
+                                style: const TextStyle(
+                                    color: Colors.white, backgroundColor: Colors.black54)),
+                          ),
+                          Positioned(
+                            right: 0,
+                            bottom: 4,
+                            child: IconButton(
+                              icon: const Icon(Icons.fullscreen, color: Colors.white),
+                              onPressed: () {
+                                current.pause();
+                                openMedia(context, widget.bucket, widget.path, widget.name);
+                              },
+                            ),
+                          ),
+                        ],
+                      ]),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}

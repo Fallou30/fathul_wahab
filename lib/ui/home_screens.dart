@@ -38,7 +38,6 @@ class HomeTab extends ConsumerWidget {
         final roleNames = {'head': t.head, 'deputy': t.deputy, 'member': t.member};
         final lang = Localizations.localeOf(context).languageCode;
         final theme = Theme.of(context);
-        final colors = theme.colorScheme;
         final now = DateTime.now();
         final dahiraToday = ref.watch(dahiraTodayProvider).valueOrNull ??
             now.weekday == ref.watch(dahiraDayProvider);
@@ -64,26 +63,38 @@ class HomeTab extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 Card(
-                  color: colors.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(children: [
-                      Avatar(me.photoPath, me.fullName, radius: 30),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(t.greeting),
-                          Text(me.fullName, style: theme.textTheme.titleLarge),
-                          if (me.adminTitle != null) Text(me.adminTitle!),
-                          Text(formatDay(now, lang), style: theme.textTheme.bodySmall),
-                          if (dahiraToday)
-                            Chip(
-                              avatar: const Icon(Icons.event_available, size: 18),
-                              label: Text(t.dahiraDay),
-                            ),
-                        ]),
+                  clipBehavior: Clip.antiAlias,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF0B4D2E), Color(0xFF1B7F4E)],
                       ),
-                    ]),
+                    ),
+                    padding: const EdgeInsets.all(20),
+                    child: DefaultTextStyle.merge(
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white),
+                      child: Column(children: [
+                        CircleAvatar(
+                          radius: 47,
+                          backgroundColor: const Color(0xFFE8C66A),
+                          child: Avatar(me.photoPath, me.fullName, radius: 44),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(t.greeting),
+                        Text(me.fullName,
+                            style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
+                        if (me.adminTitle != null) Text(me.adminTitle!),
+                        Text(formatDay(now, lang)),
+                        if (dahiraToday)
+                          Chip(
+                            avatar: const Icon(Icons.event_available, size: 18),
+                            label: Text(t.dahiraDay),
+                          ),
+                      ]),
+                    ),
                   ),
                 ),
                 // Les programmes dont la date est connue passent en tête.

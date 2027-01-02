@@ -1195,4 +1195,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moveDown => 'Descendre';
+
+  @override
+  String get seeDues => 'Voir mes sass et assignations';
 }
