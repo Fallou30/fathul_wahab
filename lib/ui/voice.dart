@@ -10,6 +10,7 @@ import '../data.dart';
 import '../files.dart';
 import 'common.dart';
 import 'save_button.dart';
+import 'speak_button.dart';
 import 'voice_draft.dart';
 
 
@@ -29,7 +30,10 @@ final clipsProvider = FutureProvider<Map<String, String>>((ref) async {
 
 /// Haut-parleur pour écouter, micro pour enregistrer (un appui démarre, un autre envoie).
 class VoiceButtons extends ConsumerStatefulWidget {
-  const VoiceButtons(this.clip, {super.key, this.canRecord = false, this.savable = false, this.compact = false});
+  const VoiceButtons(this.clip, {super.key, this.canRecord = false, this.savable = false, this.compact = false, this.text});
+
+  /// Texte lu par une voix automatique tant qu'aucun vocal n'est enregistré.
+  final String? text;
   final String clip;
   final bool canRecord, savable;
 
@@ -89,6 +93,7 @@ class _VoiceButtonsState extends ConsumerState<VoiceButtons> {
   Widget build(BuildContext context) {
     final path = ref.watch(clipsProvider).valueOrNull?[widget.clip];
     final row = Row(mainAxisSize: MainAxisSize.min, children: [
+      if (path == null && (widget.text?.trim().isNotEmpty ?? false)) SpeakButton(widget.text!),
       if (path != null)
         PlayButtons(widget.clip, compact: widget.compact, () async {
           final bytes = await fileBytes('voices', path);

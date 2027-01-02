@@ -97,7 +97,8 @@ class NotificationsList extends ConsumerWidget {
                   subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(formatMoment(
                         DateTime.parse(n['created_at'] as String).toLocal(), lang)),
-                    VoiceButtons(((n['data'] as Map?)?['clip'] ?? n['kind']) as String),
+                    VoiceButtons(((n['data'] as Map?)?['clip'] ?? n['kind']) as String,
+                        text: (n['data'] as Map?)?['title_fr'] as String?),
                   ]),
                   onTap: () => guard(
                       context,

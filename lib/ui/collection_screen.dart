@@ -502,7 +502,9 @@ class _DeskTab extends ConsumerWidget {
                         }));
                   },
                 ),
-                VoiceButtons('campaign:${c['id']}', canRecord: treasurer || (me != null && isAdmin(me))),
+                VoiceButtons('campaign:${c['id']}',
+                    text: '${c['title']}. ${c['details']}',
+                    canRecord: treasurer || (me != null && isAdmin(me))),
                 if (c['kind'] == 'sass')
                   TextButton.icon(
                     icon: const Icon(Icons.group_add),
@@ -625,6 +627,20 @@ Future<String?> _pickCampaign(BuildContext context, List<Row_> campaigns, String
   );
 }
 
+/// Clé : « colonne:valeur|sexe ».
+final _targetsProvider = FutureProvider.autoDispose.family<int, String>((ref, key) async {
+  final [audience, sex] = key.split('|');
+  final parts = audience.split(':');
+  String? only(String column) => parts.first == column ? parts.last : null;
+  return await db.rpc('count_targets', params: {
+    'p_commission': only('commission_id'),
+    'p_cell': only('cell_id'),
+    'p_duty': only('duty'),
+    'p_gender': sex.isEmpty ? null : sex,
+    'p_category': only('category_id'),
+  }) as int;
+});
+
 class CampaignForm extends ConsumerStatefulWidget {
   const CampaignForm({super.key});
 
@@ -647,14 +663,32 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
   String program = '';
   Draft? voice;
   bool byCategory = false;
+  bool solicit = false;
+  final helpers = <String, TextEditingController>{};
+  final helperNames = <String, String>{};
   final shares = <String, TextEditingController>{};
 
   @override
   void dispose() {
-    for (final c in [title, details, amount, goal, beneficiary, ...shares.values]) {
+    for (final c in [title, details, amount, goal, beneficiary, ...shares.values, ...helpers.values]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> chooseHelpers() async {
+    final people = await ref.read(directoryProvider.future);
+    if (!mounted) return;
+    final chosen = await showDialog<Set<String>>(
+        context: context, builder: (_) => PickMembers(people, helpers.keys.toSet()));
+    if (chosen == null || !mounted) return;
+    setState(() {
+      helpers.removeWhere((id, _) => !chosen.contains(id));
+      for (final p in people.where((p) => chosen.contains(p.id))) {
+        helpers.putIfAbsent(p.id, TextEditingController.new);
+        helperNames[p.id] = p.fullName;
+      }
+    });
   }
 
   Future<void> newCategory() async {
@@ -692,11 +726,13 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
     // Un sass a un montant par membre ; un adiya n'en demande aucun.
     final each = int.tryParse(amount.text) ?? 0;
     final split = kind == 'sass' && byCategory;
+    final asked = kind == 'adiya' && solicit;
     final totals = {
       for (final e in shares.entries)
         if ((int.tryParse(e.value.text) ?? 0) > 0) e.key: int.parse(e.value.text),
     };
     if (title.text.trim().length < 2 ||
+        (asked && helpers.isEmpty) ||
         (kind == 'sass' && (split ? totals.isEmpty : each < 1))) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t.required)));
       return;
@@ -704,7 +740,19 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
     setState(() => busy = true);
     final parts = audience.split(':');
     final ok = await guard(context, () async {
-      final String id = split
+      final String id = asked
+            ? await db.rpc('create_solicitation', params: {
+                'p_title': title.text.trim(),
+                'p_details': details.text.trim(),
+                'p_due': due == null ? null : isoDay(due!),
+                'p_program': program.isEmpty ? null : program,
+                'p_goal': int.tryParse(goal.text),
+                'p_people': {
+                  for (final e in helpers.entries) e.key: int.tryParse(e.value.text) ?? 0,
+                },
+              })
+            as String
+            : split
             ? await db.rpc('create_category_sass', params: {
                 'p_title': title.text.trim(),
                 'p_details': details.text.trim(),
@@ -724,7 +772,7 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               'purpose': program.isEmpty ? purpose : 'event',
               'gender': sex.isEmpty ? null : sex,
               'amount': kind == 'sass' ? each : null,
-              'goal': int.tryParse(goal.text),
+              'goal': kind == 'sass' ? null : int.tryParse(goal.text),
               'beneficiary': program.isEmpty ? beneficiary.text.trim() : '',
               'due': due == null ? null : isoDay(due!),
               if (audience.isNotEmpty) parts.first: parts.last,
@@ -796,7 +844,12 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
               value: byCategory,
               onChanged: (v) => setState(() => byCategory = v)),
           if (!byCategory)
-            number(amount, t.amount)
+            TextField(
+                controller: amount,
+                keyboardType: TextInputType.number,
+                inputFormatters: [DigitsFormatter()],
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(labelText: t.eachMember))
           else ...[
             if (ref.watch(categoriesProvider).hasError)
               Text('${ref.watch(categoriesProvider).error}'),
@@ -814,8 +867,9 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         labelText: '${c.name} ($count)',
-                        helperText:
-                            total > 0 && count > 0 ? '≈ ${francs((total / count).ceil())}' : null,
+                        helperText: total > 0
+                            ? '${t.eachMember} : $count × $total = ${francs(total * count)}'
+                            : t.eachMember,
                       ),
                     ),
                   ),
@@ -829,6 +883,27 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
                 icon: const Icon(Icons.add),
                 label: Text(t.newCategory),
                 onPressed: newCategory),
+            Text(
+                '${t.totalGoal} : ${francs([
+                  for (final c
+                      in ref.watch(categoriesProvider).valueOrNull ?? const <MemberCategory>[])
+                    (int.tryParse(shares[c.id]?.text ?? '') ?? 0) * c.members.length
+                ].fold<int>(0, (a, b) => a + b))}',
+                style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ],
+        if (kind == 'adiya') ...[
+          SwitchListTile(
+              title: Text(t.solicit),
+              value: solicit,
+              onChanged: (v) => setState(() => solicit = v)),
+          if (solicit) ...[
+            OutlinedButton.icon(
+                icon: const Icon(Icons.group_add),
+                label: Text(t.members),
+                onPressed: chooseHelpers),
+            for (final e in helpers.entries)
+              number(e.value, '${helperNames[e.key]} (${t.amount})'),
           ],
         ],
         const SizedBox(height: 12),
@@ -861,13 +936,26 @@ class _CampaignFormState extends ConsumerState<CampaignForm> {
           ],
           onChanged: (v) => setState(() => purpose = v!),
         ),
-        if (!(kind == 'sass' && byCategory)) number(goal, t.goal),
+        if (kind == 'adiya') number(goal, t.goal),
+        if (kind == 'sass' && !byCategory)
+          Builder(builder: (_) {
+            final count = ref.watch(_targetsProvider('$audience|$sex')).valueOrNull;
+            final each = int.tryParse(amount.text) ?? 0;
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.totalGoal),
+              subtitle: count == null ? null : Text('$count × ${francs(each)}'),
+              trailing: count == null
+                  ? null
+                  : Text(francs(count * each), style: Theme.of(context).textTheme.titleMedium),
+            );
+          }),
         if (program.isEmpty)
         TextField(
             controller: beneficiary,
             decoration: InputDecoration(labelText: t.beneficiary)),
         const SizedBox(height: 12),
-        if (!(kind == 'sass' && byCategory))
+        if (!(kind == 'sass' && byCategory) && !(kind == 'adiya' && solicit))
         DropdownButtonFormField<String>(
           initialValue: audience,
           isExpanded: true,

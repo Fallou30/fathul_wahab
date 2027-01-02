@@ -1122,4 +1122,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noCollector => 'بدون جامع (أمين المال)';
+
+  @override
+  String get solicit => 'طلب المساهمة من متطوعين';
+
+  @override
+  String get eachMember => 'المبلغ لكل عضو';
+
+  @override
+  String get totalGoal => 'الهدف الإجمالي';
+
+  @override
+  String get myShare => 'حصتي';
+
+  @override
+  String get myObligations => 'التزاماتي';
+
+  @override
+  String get readAloud => 'قراءة بصوت عالٍ';
 }

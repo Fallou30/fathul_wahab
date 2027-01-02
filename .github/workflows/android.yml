@@ -35,7 +35,7 @@ jobs:
           supabase/tests/phase9_test.sql
           supabase/tests/phase10_test.sql
           supabase/tests/phase11_test.sql
-          supabase/tests/phase12_test.sql supabase/tests/phase13_test.sql supabase/tests/phase14_test.sql supabase/tests/phase15_test.sql |
+          supabase/tests/phase12_test.sql supabase/tests/phase13_test.sql supabase/tests/phase14_test.sql supabase/tests/phase15_test.sql supabase/tests/phase16_test.sql |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f -
 
   apk:

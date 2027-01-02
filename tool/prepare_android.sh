@@ -12,6 +12,9 @@ grep -q 'android.permission.RECORD_AUDIO' "$MANIFEST" ||
 # Pour que l'application puisse ouvrir Wave.
 grep -q 'com.wave.personal' "$MANIFEST" ||
   sed -i 's|<application|<queries><package android:name="com.wave.personal"/></queries>\n    <application|' "$MANIFEST"
+# Lecture à voix haute : Android 11+ doit pouvoir voir le moteur vocal.
+grep -q 'TTS_SERVICE' "$MANIFEST" ||
+  sed -i 's|<application|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n    <application|' "$MANIFEST"
 sed -i 's|android:label="fathoul_wahab"|android:label="Fathoul Wahab"|' "$MANIFEST"
 flutter pub get
 dart run flutter_launcher_icons

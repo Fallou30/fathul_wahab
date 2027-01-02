@@ -379,5 +379,11 @@
   "onlyUnpaid": "فقط من لم يكمل الدفع",
   "handToTreasurer": "تسليم إلى أمين المال",
   "noticeSent": "أُرسل إلى {count}",
-  "noCollector": "بدون جامع (أمين المال)"
+  "noCollector": "بدون جامع (أمين المال)",
+  "solicit": "طلب المساهمة من متطوعين",
+  "eachMember": "المبلغ لكل عضو",
+  "totalGoal": "الهدف الإجمالي",
+  "myShare": "حصتي",
+  "myObligations": "التزاماتي",
+  "readAloud": "قراءة بصوت عالٍ"
 }

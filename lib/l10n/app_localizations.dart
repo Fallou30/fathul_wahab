@@ -2253,6 +2253,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sans collecteur (trésorier)'**
   String get noCollector;
+
+  /// No description provided for @solicit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solliciter des diayanté'**
+  String get solicit;
+
+  /// No description provided for @eachMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant par membre'**
+  String get eachMember;
+
+  /// No description provided for @totalGoal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif total'**
+  String get totalGoal;
+
+  /// No description provided for @myShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma part'**
+  String get myShare;
+
+  /// No description provided for @myObligations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes obligations'**
+  String get myObligations;
+
+  /// No description provided for @readAloud.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire à voix haute'**
+  String get readAloud;
 }
 
 class _AppLocalizationsDelegate

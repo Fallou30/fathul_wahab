@@ -10,6 +10,7 @@ import 'common.dart';
 import 'money_screen.dart';
 import 'notification_prefs.dart';
 import 'notifications_screen.dart';
+import 'obligations.dart';
 import 'phone_field.dart';
 import 'planning_screen.dart';
 import 'profile.dart';
@@ -51,6 +52,7 @@ class HomeTab extends ConsumerWidget {
             ref.invalidate(announcementsProvider);
             ref.invalidate(tasksProvider);
             ref.invalidate(postsProvider);
+            ref.invalidate(obligationsProvider);
             ref.invalidate(channelsProvider);
             ref.invalidate(programsProvider);
             refreshMoney(ref);
@@ -84,6 +86,7 @@ class HomeTab extends ConsumerWidget {
                 ),
                 // Les programmes dont la date est connue passent en tête.
                 const Programs(upcoming: true),
+                const MyObligations(),
                 const ImportantNews(),
                 // Les présences ne se proposent que le jour du dahira, à ceux qui les prennent.
                 if (dahiraToday && takesAttendance(ref, me))

@@ -233,6 +233,7 @@ class MoneyScreen extends ConsumerWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(c['title'] as String, style: title),
                       VoiceButtons('campaign:${c['id']}',
+                          text: '${c['title']}. ${c['details']}',
                           canRecord: me != null && (me.has('treasurer') || isAdmin(me))),
                       if ((c['details'] as String).isNotEmpty) Text(c['details'] as String),
                       if (c['due'] != null)

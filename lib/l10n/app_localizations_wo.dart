@@ -1127,4 +1127,22 @@ class AppLocalizationsWo extends AppLocalizations {
 
   @override
   String get noCollector => 'Amul collecteur (trésorier)';
+
+  @override
+  String get solicit => 'Ñaan diayanté';
+
+  @override
+  String get eachMember => 'Lu ku nekk di fey';
+
+  @override
+  String get totalGoal => 'Li ñu bëgg lépp';
+
+  @override
+  String get myShare => 'Sama wàll';
+
+  @override
+  String get myObligations => 'Li ma wara def';
+
+  @override
+  String get readAloud => 'Jàng ko ci kaw';
 }

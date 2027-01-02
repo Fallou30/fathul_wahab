@@ -13,6 +13,7 @@ import 'cells.dart';
 import 'common.dart';
 import 'link_card.dart';
 import 'members_screen.dart';
+import 'speak_button.dart';
 import 'voice.dart';
 import 'voice_draft.dart';
 import 'notifications_screen.dart';
@@ -185,7 +186,10 @@ class AnnouncementsTab extends ConsumerWidget {
                           LinkPreviewCard(secureLink(link)),
                         if (a['attachment_path'] != null)
                           Attachment(a['attachment_path'] as String, a['attachment_name'] as String),
-                        VoiceButtons('ann:${a['id']}', canRecord: a['author_id'] == me?.id || isAdmin(me), savable: true),
+                        VoiceButtons('ann:${a['id']}',
+                            text: '${localized(a, 'title', speechLanguage(context))}. '
+                                '${localized(a, 'body', speechLanguage(context))}',
+                            canRecord: a['author_id'] == me?.id || isAdmin(me), savable: true),
                         if (when != null) ...[
                           const SizedBox(height: 8),
                           Text([

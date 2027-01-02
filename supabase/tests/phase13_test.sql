@@ -17,7 +17,7 @@ select create_category_sass('Sass parts', '', 'event', '', null, null, null,
   '{"9b000000-0000-0000-0000-000000000001": 1000}');
 set test.uid = '9a000000-0000-0000-0000-000000000002';
 do $$ begin
-  assert (select amount = 334 and expected = 3 from campaign_summary() where title = 'Sass parts');
+  assert (select amount = 1000 and expected = 3 from campaign_summary() where title = 'Sass parts');
 end $$;
 set test.uid = '9a000000-0000-0000-0000-000000000001';
 do $$ begin

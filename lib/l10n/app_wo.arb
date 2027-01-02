@@ -379,5 +379,11 @@
   "onlyUnpaid": "Ñi ñu des fey rekk",
   "handToTreasurer": "Jox trésorier bi",
   "noticeSent": "Yónnee nañu ko {count} nit",
-  "noCollector": "Amul collecteur (trésorier)"
+  "noCollector": "Amul collecteur (trésorier)",
+  "solicit": "Ñaan diayanté",
+  "eachMember": "Lu ku nekk di fey",
+  "totalGoal": "Li ñu bëgg lépp",
+  "myShare": "Sama wàll",
+  "myObligations": "Li ma wara def",
+  "readAloud": "Jàng ko ci kaw"
 }

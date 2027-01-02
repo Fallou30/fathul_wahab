@@ -474,5 +474,11 @@
   "handToTreasurer": "Remettre au trésorier",
   "noticeSent": "Envoyé à {count} personne(s)",
   "noCollector": "Sans collecteur (trésorier)",
-  "@noticeSent": {"placeholders": {"count": {"type": "int"}}}
+  "@noticeSent": {"placeholders": {"count": {"type": "int"}}},
+  "solicit": "Solliciter des diayanté",
+  "eachMember": "Montant par membre",
+  "totalGoal": "Objectif total",
+  "myShare": "Ma part",
+  "myObligations": "Mes obligations",
+  "readAloud": "Lire à voix haute"
 }

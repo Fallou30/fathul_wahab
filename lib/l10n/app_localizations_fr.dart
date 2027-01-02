@@ -1133,4 +1133,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noCollector => 'Sans collecteur (trésorier)';
+
+  @override
+  String get solicit => 'Solliciter des diayanté';
+
+  @override
+  String get eachMember => 'Montant par membre';
+
+  @override
+  String get totalGoal => 'Objectif total';
+
+  @override
+  String get myShare => 'Ma part';
+
+  @override
+  String get myObligations => 'Mes obligations';
+
+  @override
+  String get readAloud => 'Lire à voix haute';
 }
